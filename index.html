@@ -830,12 +830,12 @@
 
       <div class="titan-card rounded-2xl p-4 space-y-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-zinc-200"><i class="fa-brands fa-line text-[#06C755] mr-1.5"></i>พรีวิวการ์ด LINE</span>
+          <span class="text-xs font-semibold text-zinc-200"><i class="fa-brands fa-line text-[#06C755] mr-1.5"></i>พรีวิวข้อความ LINE</span>
           <button type="button" onclick="sendFlexSummaryToLine()" class="press-fx px-3 py-1 rounded-lg bg-[#06C755] text-white text-[11px] font-semibold">
             ส่งเข้า LINE
           </button>
         </div>
-        <div id="lineFlexPreviewCard" class="rounded-xl overflow-hidden bg-white text-zinc-900 border border-[#26282f] max-w-xs mx-auto text-xs"></div>
+        <div id="lineFlexPreviewCard" class="rounded-xl bg-[#0d0e11] text-zinc-100 border border-[#26282f] p-3 text-xs whitespace-pre-line font-sans leading-relaxed"></div>
       </div>
     </section>
 
@@ -1383,8 +1383,14 @@
     const LEGACY_GAS_URLS = [
       "https://script.google.com/macros/s/AKfycbwOXRJRBfeTTN-JnYdLKK_epT-TsrfIMoKLckXxh0GyY07VP7JVSLrAqinOAUwLpmZ6ng/exec"
     ];
-    const DEFAULT_LINE_USER_ID = "Ud5963af9c3d1c6ba32435f33a4c3b99a";
-    const DEFAULT_LINE_CHANNEL_TOKEN = "cmBVEJJAyjh8Yd+nCr9/1m9lTeIy0YirO1GmnzeD1iGpCpsBIScEi4Zj1tTiZkUtGeWtrWTC0jW/Sst19Y45QoNG3N9NregkaF7MxY9QZYa3JK35lDtveuN92l1uQ5hh8yME1hbHIiYc6wLdRh6F/QdB04t89/1O/w1cDnyilFU=";
+    const DEFAULT_LINE_USER_ID = "U2fd9fade0d6d5c8b5df8582841fbbb9e";
+    const LEGACY_LINE_USER_IDS = [
+      "Ud5963af9c3d1c6ba32435f33a4c3b99a"
+    ];
+    const DEFAULT_LINE_CHANNEL_TOKEN = "NCURffVn9SZ4I+MpbibQluWUNeLs5BM7xXT9lrs7HnE+IlDaKy9muokRv3gvBqsNDH0quqVo/PqSvf9kebRHZEPfLx7I4RJzjBUTEwSHbRewZ61/uhLgQjfUWjY1LpA8khVSbngeM6ewKPB5bw8qdAdB04t89/1O/w1cDnyilFU=";
+    const LEGACY_LINE_CHANNEL_TOKENS = [
+      "cmBVEJJAyjh8Yd+nCr9/1m9lTeIy0YirO1GmnzeD1iGpCpsBIScEi4Zj1tTiZkUtGeWtrWTC0jW/Sst19Y45QoNG3N9NregkaF7MxY9QZYa3JK35lDtveuN92l1uQ5hh8yME1hbHIiYc6wLdRh6F/QdB04t89/1O/w1cDnyilFU="
+    ];
 
     const COMPANY_WORKING_SATURDAYS_2026 = new Set([
       "2026-11-07", "2026-11-14", "2026-11-21", "2026-11-28",
@@ -1513,10 +1519,12 @@
       if (!curGas || LEGACY_GAS_URLS.includes(curGas)) {
         appState.settings.gasUrl = DEFAULT_GAS_URL;
       }
-      if (!appState.settings.lineTarget || !String(appState.settings.lineTarget).trim()) {
+      const curUid = String(appState.settings.lineTarget || "").trim();
+      if (!curUid || LEGACY_LINE_USER_IDS.includes(curUid)) {
         appState.settings.lineTarget = DEFAULT_LINE_USER_ID;
       }
-      if (!appState.settings.lineToken || !String(appState.settings.lineToken).trim()) {
+      const curTok = String(appState.settings.lineToken || "").trim();
+      if (!curTok || LEGACY_LINE_CHANNEL_TOKENS.includes(curTok)) {
         appState.settings.lineToken = DEFAULT_LINE_CHANNEL_TOKEN;
       }
     }
@@ -2360,15 +2368,10 @@
         appState.activeSession.gpsIn = gps;
         saveState();
       }
-      const flexBubble = buildLineFlexCard({
-        mode: "CHECK_IN", shift: liveShift, date: dateStr, timeIn: timeStr,
-        timeOut: "--:--", netPay: 0, otHours: 0, gpsUrl: gps ? gps.mapsUrl : ""
-      });
       sendToGAS({
         action: "checkIn",
         sendLine: true,
-        lineFlexMessage: flexBubble,
-        lineMessage: `⚡ [CHECK IN • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nวันที่ ${toThaiBE(dateStr)} เวลา ${timeStr} น.${gps ? "\n📍 " + gps.mapsUrl : ""}`
+        lineMessage: `⏰ [เข้างาน]\nพนักงาน: ${appState.settings.empName} (${appState.settings.empId})\nวันที่: ${toThaiBE(dateStr)} (${liveShift === "NIGHT" ? "กะดึก" : "กะเช้า"})\nเวลาเข้า: ${timeStr} น.${gps ? "\n📍 พิกัด: " + gps.mapsUrl : ""}`
       }, true);
     }
 
@@ -2398,16 +2401,10 @@
         rec.gpsOut = gpsOut;
         saveState();
       }
-      const flexBubble = buildLineFlexCard({
-        mode: "CHECK_OUT", shift: rec.shift, date: rec.date, timeIn: rec.checkIn,
-        timeOut: rec.checkOut, netPay: rec.totalSalary, otHours: rec.otHours,
-        gpsUrl: gpsOut ? gpsOut.mapsUrl : ""
-      });
       sendToGAS({
         sendLine: true,
         payrolls: [buildGasPayrollItem(rec)],
-        lineFlexMessage: flexBubble,
-        lineMessage: `🏁 [CHECK OUT • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nวันที่ ${toThaiBE(rec.date)} (${rec.checkIn}-${rec.checkOut})\n💰 รวมวันนี้: ${fmtMoney(rec.totalSalary)} ฿${gpsOut ? "\n📍 " + gpsOut.mapsUrl : ""}`
+        lineMessage: `✅ [ออกงาน]\nพนักงาน: ${appState.settings.empName} (${appState.settings.empId})\nวันที่: ${toThaiBE(rec.date)} (${rec.shift === "NIGHT" ? "กะดึก" : "กะเช้า"} / ${rec.dayType === "HOLIDAY" ? "วันหยุด" : "วันปกติ"})\nเวลา: ${rec.checkIn} - ${rec.checkOut} (${rec.workedHours} ชม. | OT ${rec.otHours} ชม.)\n💰 สุทธิวันนี้: ${fmtMoney(rec.totalSalary)} บาท${gpsOut ? "\n📍 พิกัด: " + gpsOut.mapsUrl : ""}`
       }, true);
     }
 
@@ -2622,15 +2619,10 @@
       loadExistingManualDate();
       showToast(`บันทึกวันที่ ${toThaiBE(date)} (${fmtMoney(rec.totalSalary)} ฿) สำเร็จ`);
 
-      const flexBubble = buildLineFlexCard({
-        mode: "MANUAL", shift, date, timeIn: checkIn, timeOut: checkOut,
-        netPay: rec.totalSalary, otHours: rec.otHours, gpsUrl: ""
-      });
       sendToGAS({
         sendLine: true,
         payrolls: [buildGasPayrollItem(rec)],
-        lineFlexMessage: flexBubble,
-        lineMessage: `📝 [บันทึกย้อนหลัง • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nวันที่ ${toThaiBE(date)} (${checkIn}-${checkOut})\n💰 รวม: ${fmtMoney(rec.totalSalary)} ฿`
+        lineMessage: `📝 [บันทึกเวลาย้อนหลัง]\nพนักงาน: ${appState.settings.empName} (${appState.settings.empId})\nวันที่: ${toThaiBE(date)} (${shift === "NIGHT" ? "กะดึก" : "กะเช้า"} / ${dayType === "HOLIDAY" ? "วันหยุด" : "วันปกติ"})\nเวลา: ${checkIn} - ${checkOut} (${rec.workedHours} ชม. | OT ${rec.otHours} ชม.)\n💰 สุทธิวันนี้: ${fmtMoney(rec.totalSalary)} บาท`
       }, true);
     }
 
@@ -3250,24 +3242,13 @@
 
     function renderLineFlexPreview(projNet, daysCount) {
       const isNight = liveShift === "NIGHT";
-      const headerCls = isNight ? "bg-rose-800" : "bg-amber-600";
-      document.getElementById("lineFlexPreviewCard").innerHTML = `
-        <div class="${headerCls} text-white px-3 py-2">
-          <div class="text-[9px] font-mono opacity-90">${APP_BRAND}</div>
-          <div class="font-bold text-xs">📊 สรุปรายได้ &amp; คาดการณ์งวด</div>
-        </div>
-        <div class="p-3 space-y-1">
-          <div class="font-bold text-zinc-900">${esc(appState.settings.empName)} (${esc(appState.settings.empId)})</div>
-          <div class="text-[11px] text-zinc-600">${isNight ? "🌙 โหมดกะดึก" : "☀ โหมดกะเช้า"} • รวม ${daysCount} วันทำงาน</div>
-          <div class="border-t border-zinc-200 my-1.5 pt-1.5">
-            <div class="text-[10px] text-zinc-500">ยอดคาดการณ์รับสุทธิ</div>
-            <div class="text-xl font-extrabold text-emerald-600 font-mono money-val">${fmtMoney(projNet)} ฿</div>
-          </div>
-          <div class="pt-1">
-            <div class="w-full py-1.5 rounded-lg bg-rose-600 text-white text-center font-bold text-[11px]">เปิดดูสลิปเงินเดือน A5</div>
-          </div>
-        </div>
-      `;
+      const previewEl = document.getElementById("lineFlexPreviewCard");
+      if (!previewEl) return;
+      previewEl.textContent =
+        `📊 [สรุปรายได้งวดปัจจุบัน]\n` +
+        `พนักงาน: ${appState.settings.empName} (${appState.settings.empId})\n` +
+        `โหมดกะ: ${isNight ? "กะดึก" : "กะเช้า"} • รวม ${daysCount} วันทำงาน\n` +
+        `💰 คาดการณ์รับสุทธิ: ${fmtMoney(projNet)} บาท`;
     }
 
     function sendFlexSummaryToLine() {
@@ -3275,16 +3256,10 @@
       const recs = appState.records.filter(r => r.date >= start && r.date <= end);
       const sum = recs.reduce((s, r) => s + (Number(r.totalSalary) || 0), 0);
       const ot = recs.reduce((s, r) => s + (Number(r.otHours) || 0), 0);
-      const flex = buildLineFlexCard({
-        mode: "SUMMARY", shift: liveShift, date: toISO(),
-        timeIn: `${recs.length} วัน`, timeOut: "งวดปัจจุบัน",
-        netPay: sum, otHours: ot.toFixed(1), gpsUrl: ""
-      });
       sendToGAS({
         action: "sendFlexSummary",
         sendLine: true,
-        lineFlexMessage: flex,
-        lineMessage: `📊 [สรุปรายได้ • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nทำงาน ${recs.length} วัน | OT ${ot.toFixed(1)} ชม.\n💰 ยอดรวม: ${fmtMoney(sum)} ฿`
+        lineMessage: `📊 [สรุปรายได้งวดปัจจุบัน]\nพนักงาน: ${appState.settings.empName} (${appState.settings.empId})\nทำงาน: ${recs.length} วัน | OT: ${ot.toFixed(1)} ชม.\n💰 ยอดรวม: ${fmtMoney(sum)} บาท`
       }, false);
     }
 
@@ -3586,12 +3561,7 @@
       const periodLabel = sel?.options[sel.selectedIndex]?.text || `${toThaiBE(d.start)} - ${toThaiBE(d.end)}`;
       const payDateBE = toThaiBE(d.payDateISO);
 
-      const flex = buildLineFlexCard({
-        mode: "SUMMARY", shift: liveShift, date: d.payDateISO,
-        timeIn: `${d.normDays} วัน`, timeOut: `จ่าย ${payDateBE}`,
-        netPay: d.netPay, otHours: (d.ot15H + d.ot20H + d.ot30H).toFixed(1), gpsUrl: ""
-      });
-      const textMsg = `🧾 [ใบจ่ายเงินเดือน • ${APP_BRAND}]\nบริษัท โพร์ไวด์ เพาเวอร์เอ้าท์ซอร์สซิ่ง จำกัด\n👤 ${appState.settings.empName} (${appState.settings.empId})\n📅 งวด: ${periodLabel}\n🗓 วันที่จ่าย: ${payDateBE}\n➕ รวมรายได้: ${fmtMoney(d.totalEarn)} ฿\n➖ รวมรายการหัก: ${fmtMoney(d.totalDed)} ฿\n💰 เงินรับสุทธิ: ${fmtMoney(d.netPay)} ฿`;
+      const textMsg = `🧾 [ใบจ่ายเงินเดือน]\nบริษัท โพร์ไวด์ เพาเวอร์เอ้าท์ซอร์สซิ่ง จำกัด\nพนักงาน: ${appState.settings.empName} (${appState.settings.empId})\nงวด: ${periodLabel}\nวันที่จ่าย: ${payDateBE}\nรวมรายได้: ${fmtMoney(d.totalEarn)} บาท\nรวมรายการหัก: ${fmtMoney(d.totalDed)} บาท\n💰 เงินรับสุทธิ: ${fmtMoney(d.netPay)} บาท`;
 
       const payslipPayload = {
         id: appState.settings.empId,
@@ -3640,7 +3610,6 @@
             payslip: payslipPayload,
             slipImageBase64,
             slipFileName: fileName,
-            lineFlexMessage: flex,
             lineMessage: textMsg
           }, false);
         } catch (err) {
@@ -3648,7 +3617,6 @@
           await sendToGAS({
             sendLine: true,
             payslip: payslipPayload,
-            lineFlexMessage: flex,
             lineMessage: textMsg
           }, false);
         } finally {
@@ -3787,16 +3755,10 @@
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> กำลังทดสอบ...`;
 
       const now = new Date();
-      const flex = buildLineFlexCard({
-        mode: "TEST", shift: liveShift, date: toISO(now),
-        timeIn: toHHMM(now), timeOut: "OK", netPay: 0, otHours: 0, gpsUrl: ""
-      });
-
       const result = await sendToGAS({
         action: "testLine",
         sendLine: true,
-        lineFlexMessage: flex,
-        lineMessage: `🔔 [TEST LINE • ${APP_BRAND}]\nทดสอบการเชื่อมต่อ LINE & Google Apps Script สำเร็จ!\n👤 ${appState.settings.empName} (${appState.settings.empId})\n⏰ เวลา: ${toThaiBE(toISO(now))} ${toHHMM(now)} น.`
+        lineMessage: `🔔 [ทดสอบการเชื่อมต่อ LINE]\nพนักงาน: ${appState.settings.empName} (${appState.settings.empId})\nเวลา: ${toThaiBE(toISO(now))} ${toHHMM(now)} น.\nสถานะ: เชื่อมต่อสำเร็จพร้อมใช้งาน`
       }, true);
 
       btn.disabled = false;
