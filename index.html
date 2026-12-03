@@ -572,12 +572,16 @@
       if (outM < inM) outM = (inM - outM) < 60 ? inM : outM + 1440;
       let regM = 0, otA = 0;
       if (shift === "DAY") {
-        regM = Math.max(0, Math.max(0, Math.min(outM, 1010) - Math.max(inM, 480)) - 50);
+        const sM = Math.max(inM, 480), eM = Math.min(outM, 1010);
+        const brk = Math.max(0, Math.min(eM, 770) - Math.max(sM, 720));
+        regM = Math.max(0, Math.max(0, eM - sM) - brk);
         otA = Math.min(outM, 1150) > 1030 ? (Math.min(outM, 1150) - 1030) / 60 : 0;
       } else {
         let nIn = inM < 720 ? inM + 1440 : inM, nOut = outM < 720 ? outM + 1440 : outM;
         if (nOut < nIn) nOut += 1440;
-        regM = Math.max(0, Math.max(0, Math.min(nOut, 1730) - Math.max(nIn, 1200)) - 50);
+        const sM = Math.max(nIn, 1200), eM = Math.min(nOut, 1730);
+        const brk = Math.max(0, Math.min(eM, 1490) - Math.max(sM, 1440));
+        regM = Math.max(0, Math.max(0, eM - sM) - brk);
         otA = Math.min(nOut, 1870) > 1750 ? (Math.min(nOut, 1870) - 1750) / 60 : 0;
       }
       const wh = Math.round((regM / 60) * 100) / 100;
@@ -601,7 +605,7 @@
     }
     const isNonBiz = dt => { const iso = toISO(dt); if (SPEC_WORK.has(iso)) return false; if (HOLIDAYS.has(iso) || dt.getDay() === 0) return true; if (dt.getDay() === 6) return (iso.startsWith("2026-11") || iso.startsWith("2026-12")) ? !WORK_SATS.has(iso) : true; return false; };
     const payDateISO = start => { const [y, m, d] = (start && start !== "2000-01-01" ? start : toISO()).split("-").map(Number), t = d <= 15 ? new Date(y, m - 1, 25) : new Date(y, m, 10); while (isNonBiz(t)) t.setDate(t.getDate() - 1); return toISO(t); };
-    const calcHazard = (pool, start) => { if (!start || start === "2000-01-01") return { amount: 0, days: 0 }; const [y, m, d] = start.split("-").map(Number); if (d < 16) return { amount: 0, days: 0 }; const ym = `${y}-${String(m).padStart(2,"0")}`, days = new Set(pool.filter(r => r.date?.startsWith(ym) && (+r.workedHours >= 4 || +r.totalSalary > 0)).map(r => r.date)).size; return { amount: Math.round(days * (+appState.settings.hazardRate || 20) * 100) / 100, days }; };
+    const calcHazard = (pool, start) => { if (!start || start === "2000-01-01") return { amount: 0, days: 0 }; const [y, m, d] = start.split("-").map(Number); if (d < 16) return { amount: 0, days: 0 }; const ym = `${y}-${String(m).padStart(2,"0")}`, days = new Set(pool.filter(r => r.date?.startsWith(ym) && (+r.workedHours >= 4 || +r.totalSalary > 0)).map(r => r.date)).size; const hr = (appState.settings.hazardRate === "" || appState.settings.hazardRate == null) ? 20 : Number(appState.settings.hazardRate); return { amount: Math.round(days * (Number.isFinite(hr) ? hr : 20) * 100) / 100, days }; };
     const hasBadLeave = (pool, lvs, y, m) => { const s = `${y}-${String(m).padStart(2,"0")}-01`, e = `${y}-${String(m).padStart(2,"0")}-${String(new Date(y, m, 0).getDate()).padStart(2,"0")}`; return lvs.some(l => l.leaveType !== "ลาพักร้อน" && l.startDate <= e && (l.endDate || l.startDate) >= s) || pool.some(r => r.date >= s && r.date <= e && r.workType === "HALF"); };
     const calcDiligence = (pool, lvs, start) => {
       if (!start || start === "2000-01-01") return 0;
@@ -776,14 +780,6 @@
       sendToGAS({ sendLine: true, leaves: [item], lineMessage: `🏖️ [ใบลา • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nประเภท: ${item.leaveType}\nวันที่: ${toBE(startDate)} - ${toBE(endDate)}\nเหตุผล: ${item.reason || "-"}` }, true)
         .then(r => { if (r.data?.lineError) showToast(`บันทึกใบลาแล้ว • LINE: ${r.data.lineError}`); });
     }
-    function submitLeaveForm(e) {
-      e.preventDefault();
-      const startDate = $("leaveStart").value, endDate = $("leaveEnd").value; if (endDate < startDate) return showToast("วันที่สิ้นสุดไม่ถูกต้อง");
-      const item = { uid: "LV_" + Date.now(), id: appState.settings.empId, employeeName: appState.settings.empName, leaveType: $("leaveType").value, startDate, endDate, reason: $("leaveReason").value.trim(), createdAt: new Date().toISOString() };
-      appState.leaves = appState.leaves.filter(l => !(l.startDate === startDate && l.leaveType === item.leaveType)); appState.leaves.push(item);
-      saveState(); $("leaveReason").value = ""; playSound("ignite"); refreshAll(); showToast("บันทึกใบลาแล้ว");
-      sendToGAS({ sendLine: true, leaves: [item], lineMessage: `🏖️ [ใบลา • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nประเภท: ${item.leaveType}\nวันที่: ${toBE(startDate)} - ${toBE(endDate)}\nเหตุผล: ${item.reason || "-"}` }, true);
-    }
     async function deleteLeave(startDate, leaveType) {
       if (!(await openConfirm(`ลบใบลา "${leaveType}" วันที่ ${toBE(startDate)}?`))) return;
       appState.leaves = appState.leaves.filter(l => !(l.startDate === startDate && l.leaveType === leaveType)); saveState(); refreshAll();
@@ -810,7 +806,8 @@
     const getCutoff = () => { const k = $("cutoffSelect")?.value || "2000-01-01|2099-12-31", [start, end] = k.split("|"); return { key: k, start, end }; };
     function renderSummaryTab() {
       const { start, end } = getCutoff(), rows = appState.records.filter(r => r.date >= start && r.date <= end).sort((a,b) => b.date.localeCompare(a.date));
-      const inc = rows.reduce((s, r) => s + (+r.totalSalary || 0), 0), ot = rows.reduce((s, r) => s + (+r.otHours || 0), 0), meal = rows.reduce((s, r) => s + (+r.totalMealAllowance || 0), 0);
+      const vacAmt = paidVacDays(appState.leaves, start, end) * 400;
+      const inc = rows.reduce((s, r) => s + (+r.totalSalary || 0), 0) + vacAmt, ot = rows.reduce((s, r) => s + (+r.otHours || 0), 0), meal = rows.reduce((s, r) => s + (+r.totalMealAllowance || 0), 0);
       const estNet = Math.max(0, inc + calcHazard(appState.records, start).amount + calcDiligence(appState.records, appState.leaves, start) - calcSSO(appState.records, start));
       $("sumWorkDaysBadge").textContent = `${rows.length} วันทำงาน`; $("sumTotalIncome").textContent = `${fmt(inc)} ฿`;
       const pct = Math.min(100, Math.round((inc / 10000) * 100)); $("sumTargetPct").textContent = `${pct}%`; $("sumTargetBar").style.width = `${pct}%`;
@@ -843,7 +840,7 @@
       const sel = $("annualYearSelect"), cy = new Date().getFullYear(), prev = +sel.value || cy, yrs = new Set([cy, cy-1, cy+1, ...appState.records.map(r => +r.date.slice(0,4))]);
       sel.innerHTML = [...yrs].sort((a,b) => b - a).map(y => `<option value="${y}" ${y===prev?"selected":""}>พ.ศ. ${y+543}</option>`).join("");
       const y = +sel.value || cy, ms = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
-      const stats = ms.map((lbl, i) => { const ym = `${y}-${String(i+1).padStart(2,"0")}`, mr = appState.records.filter(r => r.date.startsWith(ym)), bm = mr.reduce((s,r)=>s+(+r.baseSalary||0),0); return { lbl, gross: mr.reduce((s,r)=>s+(+r.totalSalary||0),0) + (mr.length ? calcHazard(appState.records, `${ym}-16`).amount + calcDiligence(appState.records, appState.leaves, `${ym}-16`) : 0), ot: mr.reduce((s,r)=>s+(+r.otHours||0),0), sso: bm > 0 ? Math.min(SSO_CAP, Math.round(bm*.05)) : 0 }; });
+      const stats = ms.map((lbl, i) => { const ym = `${y}-${String(i+1).padStart(2,"0")}`, last = String(new Date(y, i + 1, 0).getDate()).padStart(2,"0"), mr = appState.records.filter(r => r.date.startsWith(ym)), bm = mr.reduce((s,r)=>s+(+r.baseSalary||0),0), vm = paidVacDays(appState.leaves, `${ym}-01`, `${ym}-${last}`) * 400; return { lbl, gross: mr.reduce((s,r)=>s+(+r.totalSalary||0),0) + vm + (mr.length ? calcHazard(appState.records, `${ym}-16`).amount + calcDiligence(appState.records, appState.leaves, `${ym}-16`) : 0), ot: mr.reduce((s,r)=>s+(+r.otHours||0),0), sso: bm > 0 ? Math.min(SSO_CAP, Math.round(bm*.05)) : 0 }; });
       const maxG = Math.max(...stats.map(s => s.gross), 1), peak = [...stats].sort((a,b) => b.ot - a.ot)[0];
       $("annual12Bars").innerHTML = stats.map(s => `<div title="${s.lbl}: ${fmt(s.gross)} ฿" class="h-full flex flex-col items-center justify-end gap-1"><div class="w-full rounded-t-sm ${s.gross>0?"bg-amber-500":"bg-zinc-800"}" style="height:${s.gross>0?Math.max(12,Math.round((s.gross/maxG)*100)):5}%"></div><span class="text-[8.5px] font-mono text-zinc-500">${s.lbl.replace(".","")}</span></div>`).join("");
       $("peakOtMonth").textContent = peak?.ot > 0 ? `${peak.lbl} ${y+543}` : "-"; $("peakOtVal").textContent = `${(peak?.ot||0).toFixed(1)} ชม.`;
@@ -878,7 +875,7 @@
       appState.records.forEach(r => r.date >= cs && r.date <= ce && (merged.set(r.date, r), ac++));
       Object.entries(appState.rosterPlans).forEach(([iso, k]) => { if (iso >= cs && iso <= ce && !merged.has(iso)) { const p = ROSTER_PRESETS.find(x => x.key === k); if (p?.shift) { merged.set(iso, { date: iso, shift: p.shift, dayType: p.dayType, workType: "FULL", ...calcPayroll(p.shift, p.dayType, p.inTime, p.outTime, "FULL") }); pc++; } } });
       const plist = [...merged.values()], pool = [...appState.records.filter(r => r.date < cs || r.date > ce), ...plist];
-      const haz = calcHazard(pool, cs).amount, dil = calcDiligence(pool, appState.leaves, cs), sso = calcSSO(pool, cs), gross = Math.round((plist.reduce((s,r)=>s+(+r.totalSalary||0),0) + haz + dil)*100)/100, net = Math.max(0, Math.round((gross - sso)*100)/100);
+      const haz = calcHazard(pool, cs).amount, dil = calcDiligence(pool, appState.leaves, cs), sso = calcSSO(pool, cs), vac = paidVacDays(appState.leaves, cs, ce) * 400, gross = Math.round((plist.reduce((s,r)=>s+(+r.totalSalary||0),0) + vac + haz + dil)*100)/100, net = Math.max(0, Math.round((gross - sso)*100)/100);
       $("fcGross").textContent = `${fmt(gross)} ฿`; $("fcDaysSplit").textContent = `จริง ${ac} วัน + แผน ${pc} วัน`; $("fcNet").textContent = `${fmt(net)} ฿`; $("fcAllowDed").textContent = `ขยัน+เสี่ยง ${fmt(haz+dil)} / ปกส. -${fmt(sso)}`;
       const tgt = +$("otTargetInput").value || 0, gap = tgt - net;
       $("otSolverResult").innerHTML = tgt <= 0 ? `<span class="text-zinc-400">พิมพ์เป้าหมายเพื่อคำนวณ OT</span>` : gap <= 0 ? `<span class="text-emerald-400 font-bold">ถึงเป้าหมายแล้ว!</span> เกินเป้า <strong class="font-mono text-amber-300 money-val">${fmt(-gap)} ฿</strong>` : `ขาดอีก <strong class="text-rose-400 font-mono money-val">${fmt(gap)} ฿</strong> • ทำ OT1.5x เพิ่ม <strong class="font-mono text-amber-300">${(Math.ceil((gap/75)*10)/10).toFixed(1)} ชม.</strong> หรือวันหยุด 8 ชม. <strong class="font-mono text-emerald-300">${Math.ceil(gap/885)} วัน</strong>`;
@@ -894,7 +891,7 @@
       const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" })), download: `TITAN_V2_${ym.slice(0,7)}.ics` }); a.click(); URL.revokeObjectURL(a.href); showToast(`สร้างไฟล์ปฏิทิน (${items.length} กะ) แล้ว`);
     }
     function sendFlexSummaryToLine() {
-      const { start, end } = getCutoff(), recs = appState.records.filter(r => r.date >= start && r.date <= end), sum = recs.reduce((s,r)=>s+(+r.totalSalary||0),0), ot = recs.reduce((s,r)=>s+(+r.otHours||0),0);
+      const { start, end } = getCutoff(), recs = appState.records.filter(r => r.date >= start && r.date <= end), sum = recs.reduce((s,r)=>s+(+r.totalSalary||0),0) + paidVacDays(appState.leaves, start, end) * 400, ot = recs.reduce((s,r)=>s+(+r.otHours||0),0);
       sendToGAS({ action: "sendFlexSummary", sendLine: true, lineMessage: `📊 [สรุปรายได้ • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nงวด ${toBE(start)} - ${toBE(end)}\nทำงาน ${recs.length} วัน | OT ${ot.toFixed(1)} ชม.\n💰 ยอดรวม: ${fmt(sum)} ฿` }, false);
     }
 
@@ -954,7 +951,8 @@
     }
     function saveSettings() {
       const pin = $("cfgPin").value.trim(); if (pin && !/^\d{4}$/.test(pin)) return showToast("PIN ต้องเป็นตัวเลข 4 หลัก");
-      Object.assign(appState.settings, { empId: $("cfgEmpId").value.trim()||"50001024", empName: $("cfgEmpName").value.trim()||"นายพันธกานต์  จูมจันทร์", empDept: $("cfgEmpDept").value.trim()||"MAT", startDate: $("cfgStartDate").value.trim(), bankAcc: $("cfgBankAcc").value.trim(), hazardRate: Math.max(0, +$("cfgHazardRate").value||20), gasUrl: $("cfgGasUrl").value.trim()||DEF_GAS, lineTarget: $("cfgLineTarget").value.trim()||DEF_UID, pinCode: pin });
+      const rawHr = $("cfgHazardRate").value.trim();
+      Object.assign(appState.settings, { empId: $("cfgEmpId").value.trim()||"50001024", empName: $("cfgEmpName").value.trim()||"นายพันธกานต์  จูมจันทร์", empDept: $("cfgEmpDept").value.trim()||"MAT", startDate: $("cfgStartDate").value.trim(), bankAcc: $("cfgBankAcc").value.trim(), hazardRate: rawHr === "" ? 20 : Math.max(0, Number(rawHr) || 0), gasUrl: $("cfgGasUrl").value.trim()||DEF_GAS, lineTarget: $("cfgLineTarget").value.trim()||DEF_UID, pinCode: pin });
       const idx = appState.employees.findIndex(e => e.id === appState.settings.empId);
       if (idx >= 0) Object.assign(appState.employees[idx], { name: appState.settings.empName, dept: appState.settings.empDept, startDate: appState.settings.startDate, bankAcc: appState.settings.bankAcc });
       saveState(); applyHeader(); refreshAll(); $("settingsModal").classList.add("hidden"); playSound("ignite"); showToast("บันทึกการตั้งค่าแล้ว");
@@ -985,13 +983,13 @@
     async function sendToGAS(payload, silent = false) {
       const url = appState.settings.gasUrl || DEF_GAS, body = { sendLine: false, lineMessage: "", ...payload, userId: appState.settings.lineTarget || DEF_UID };
       setConnBadge("SYNCING");
-      if (hasGas()) return new Promise(res => google.script.run.withSuccessHandler(r => { const d = typeof r === "string" ? JSON.parse(r) : r, ok = !d || d.status !== "error"; setConnBadge(ok ? "LINKED" : "ERROR"); if (!silent) showToast(d?.message || (ok ? "ซิงค์เรียบร้อย" : "ผิดพลาด")); res({ ok, message: d?.message || "", data: d }); }).withFailureHandler(() => { setConnBadge("ERROR"); res({ ok: false, message: "GAS Error" }); }).processWebAppPayload(body));
+      if (hasGas()) return new Promise(res => google.script.run.withSuccessHandler(r => { const d = typeof r === "string" ? JSON.parse(r) : r, ok = Boolean(d && d.status !== "error"); setConnBadge(ok ? "LINKED" : "ERROR"); if (!silent) showToast(d?.message || (ok ? "ซิงค์เรียบร้อย" : "ผิดพลาด")); res({ ok, message: d?.message || "", data: d }); }).withFailureHandler(() => { setConnBadge("ERROR"); res({ ok: false, message: "GAS Error" }); }).processWebAppPayload(body));
       if (isSandbox()) { setConnBadge("SANDBOX"); if (!silent) showToast("โหมดพรีวิว Sandbox บันทึกในเครื่องแล้ว"); return { ok: false, message: "Sandbox mode" }; }
       try {
         const r = await fetch(url, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
         let data = null; try { data = await r.json(); } catch (_) {}
-        const ok = r.ok && data?.status !== "error";
-        const msg = data?.lineError ? `บันทึก Sheets แล้ว • LINE: ${data.lineError}` : (data?.line?.error || data?.message || (ok ? "ส่งข้อมูลเรียบร้อย" : "ส่งไม่สำเร็จ"));
+        const ok = r.ok && !!data && data.status !== "error";
+        const msg = !data ? "เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง (ตรวจ URL / Deploy)" : (data?.lineError ? `บันทึก Sheets แล้ว • LINE: ${data.lineError}` : (data?.line?.error || data?.message || (ok ? "ส่งข้อมูลเรียบร้อย" : "ส่งไม่สำเร็จ")));
         setConnBadge(ok ? "LINKED" : "ERROR"); if (!silent) showToast(msg); return { ok, message: msg, data };
       } catch (_) { setConnBadge("ERROR"); if (!silent) showToast("เชื่อมต่อ GAS ไม่สำเร็จ (บันทึกในเครื่องแล้ว)"); return { ok: false, message: "Network error" }; }
     }
@@ -1017,7 +1015,8 @@
         renderSwitches(); updateSim();
       } else if (appState.activeSession) {
         const alreadyDone = appState.records.some(r => r.date === appState.activeSession.date);
-        if (appState.activeSession.synced || alreadyDone) appState.activeSession = null;
+        const wrongEmp = appState.activeSession.id && String(appState.activeSession.id) !== String(id);
+        if (appState.activeSession.synced || alreadyDone || wrongEmp) appState.activeSession = null;
         else sendToGAS({ action: "checkIn", activeSession: { id, ...appState.activeSession }, sendLine: false }, true).then(r => { if (r.ok && appState.activeSession) { appState.activeSession.synced = true; saveState(); } });
       }
       saveState(); refreshAll(); if (!$("payslipModal").classList.contains("hidden")) renderSlip(true);
