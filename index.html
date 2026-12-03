@@ -445,7 +445,7 @@
       { id: "50001024", name: "นายพันธกานต์  จูมจันทร์", dept: "MAT", startDate: "2026-08-03", bankAcc: "5052911817", refPeriod: "2026-10-31", refYtdEarnings: 43625, refYtdSocial: 1200 },
       { id: "TEST", name: "TEST SYSTEM", dept: "QA", startDate: "2026-01-01", bankAcc: "0000000000", refPeriod: "", refYtdEarnings: 0, refYtdSocial: 0 }
     ];
-    const WORK_SATS = new Set(["2026-11-07","2026-11-14","2026-11-21","2026-11-28","2026-12-12","2026-12-19","2026-12-26"]);
+    const WORK_SATS = new Set(["2026-11-07","2026-11-14","2026-11-21","2026-11-28","2026-12-12","2026-12-19"]);
     const SPEC_WORK = new Set(["2026-12-07"]);
     const HOLIDAYS = new Set(["2026-01-01","2026-01-02","2026-03-02","2026-03-03","2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-05-01","2026-05-04","2026-05-31","2026-06-01","2026-06-02","2026-06-03","2026-07-11","2026-07-27","2026-07-28","2026-07-29","2026-08-12","2026-10-12","2026-10-13","2026-10-23","2026-12-05","2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-02-22","2027-04-06","2027-04-13","2027-04-14","2027-04-15","2027-05-01","2027-05-04","2027-05-20","2027-06-03","2027-07-28","2027-08-12","2027-10-13","2027-10-23","2027-12-05","2027-12-10","2027-12-31"]);
     const ROSTER_PRESETS = [
@@ -475,6 +475,7 @@
     const toBE = iso => iso && iso.includes("-") ? (p => `${p[2]}/${p[1]}/${+p[0]+543}`)(iso.split("-")) : "--/--/----";
     const fmt = n => (+n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const toMins = t => t && t.includes(":") ? (p => +p[0]*60 + +p[1])(t.split(":")) : 0;
+    const padTime = t => { const m = String(t || "").match(/^(\d{1,2}):(\d{2})/); return m ? `${m[1].padStart(2,"0")}:${m[2]}` : ""; };
     const showToast = msg => { $("toastText").textContent = msg; $("toastBox").classList.remove("hidden"); clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toastBox").classList.add("hidden"), 2800); };
     const openConfirm = msg => new Promise(res => { confirmResolver = res; $("confirmMessage").textContent = msg; $("confirmModal").classList.remove("hidden"); });
     const resolveConfirm = ans => { $("confirmModal").classList.add("hidden"); if (confirmResolver) { const f = confirmResolver; confirmResolver = null; f(ans); } };
@@ -543,6 +544,7 @@
       const emp = appState.employees.find(e => e.id === id);
       if (!emp) return;
       Object.assign(appState.settings, { empId: emp.id, empName: emp.name, empDept: emp.dept || "MAT", startDate: emp.startDate || "2026-08-03", bankAcc: emp.bankAcc || "" });
+      appState.activeSession = null;
       saveState(); applyHeader(); pullFromGoogleSheets(false);
     }
     function setConnBadge(st = "READY") {
@@ -679,17 +681,19 @@
     const gasPayrollObj = r => ({ id: appState.settings.empId, date: r.date, employeeName: appState.settings.empName, shift: r.shift, dayType: r.dayType, checkIn: r.checkIn, checkOut: r.checkOut, baseSalary: +r.baseSalary||0, otHours: +r.otHours||0, otRate: +r.otRate||1.5, otPay: +r.otPay||0, shiftAllowance: +r.shiftAllowance||0, totalMealAllowance: +r.totalMealAllowance||0, totalSalary: +r.totalSalary||0 });
     function handleCheckIn() {
       const now = new Date(), date = toISO(now), time = toHHMM(now); playSound("ignite");
-      appState.activeSession = { date, time, shift: liveShift, dayType: liveDayType, workType: liveWorkType };
+      appState.activeSession = { id: appState.settings.empId, date, time, shift: liveShift, dayType: liveDayType, workType: liveWorkType, synced: false };
       saveState(); refreshLive(); showToast(`ลงเวลาเข้างาน ${time} น. สำเร็จ`);
-      sendToGAS({ action: "checkIn", sendLine: true, lineMessage: `⚡ [เข้างาน • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nวันที่ ${toBE(date)} เวลา ${time} น.` }, true);
+      sendToGAS({ action: "checkIn", activeSession: { ...appState.activeSession }, sendLine: true, lineMessage: `⚡ [เข้างาน • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nวันที่ ${toBE(date)} เวลา ${time} น.` }, true)
+        .then(r => { if (r.ok && appState.activeSession) { appState.activeSession.synced = true; saveState(); } if (r.data?.lineError) showToast(`บันทึกเข้างานแล้ว • LINE: ${r.data.lineError}`); });
     }
     function handleCheckOut() {
       const s = appState.activeSession; if (!s) return;
       const outTime = toHHMM(new Date()); playSound("ignite");
-      const rec = { date: s.date, shift: s.shift, dayType: s.dayType, workType: s.workType, checkIn: s.time, checkOut: outTime, ...calcPayroll(s.shift, s.dayType, s.time, outTime, s.workType) };
+      const rec = { date: s.date, shift: s.shift, dayType: s.dayType, workType: s.workType, checkIn: padTime(s.time) || s.time, checkOut: outTime, ...calcPayroll(s.shift, s.dayType, s.time, outTime, s.workType) };
       appState.records = appState.records.filter(r => r.date !== rec.date); appState.records.push(rec); appState.activeSession = null;
       saveState(); refreshAll(); showToast(`ออกงาน ${outTime} น. • รับ ${fmt(rec.totalSalary)} ฿`);
-      sendToGAS({ sendLine: true, payrolls: [gasPayrollObj(rec)], lineMessage: `🏁 [ออกงาน • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nวันที่ ${toBE(rec.date)} (${rec.checkIn}-${rec.checkOut})\n💰 รวมวันนี้: ${fmt(rec.totalSalary)} ฿` }, true);
+      sendToGAS({ action: "checkOut", id: appState.settings.empId, clearActiveSession: true, sendLine: true, payrolls: [gasPayrollObj(rec)], lineMessage: `🏁 [ออกงาน • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nวันที่ ${toBE(rec.date)} (${rec.checkIn}-${rec.checkOut})\n💰 รวมวันนี้: ${fmt(rec.totalSalary)} ฿` }, true)
+        .then(r => { if (r.data?.lineError) showToast(`บันทึกออกงานแล้ว • LINE: ${r.data.lineError}`); });
     }
     function refreshLive() {
       const s = appState.activeSession, today = appState.records.find(r => r.date === toISO());
@@ -717,12 +721,16 @@
         const sess = appState.activeSession;
         if (!sess) { $("liveActiveTelemetry").classList.add("hidden"); $("redlineOtStrip").classList.add("hidden"); $("shiftProgressArc").style.strokeDashoffset = 590.62; $("shiftPctBadge").textContent = "0%"; $("shiftGaugeBar").style.height = "10%"; $("rpmGaugeBar").style.height = "15%"; return; }
         $("liveActiveTelemetry").classList.remove("hidden");
-        const dm = Math.max(0, Math.floor((now - new Date(`${sess.date}T${sess.time}:00`)) / 60000)), prog = Math.min(1, dm / 530), pct = Math.round(prog * 100);
+        const safeTime = padTime(sess.time) || "00:00", [sy, sm, sd] = sess.date.split("-").map(Number), [sh, smin] = safeTime.split(":").map(Number);
+        const baseDay = new Date(sy, sm - 1, sd).getTime(), startMs = new Date(sy, sm - 1, sd, sh, smin).getTime();
+        const dm = Math.max(0, Math.floor((now.getTime() - startMs) / 60000)), prog = Math.min(1, dm / 530), pct = Math.round(prog * 100);
+        const isNightEarly = sess.shift === "NIGHT" && toMins(safeTime) < 720;
+        const endN = baseDay + (sess.shift === "DAY" ? 1010 : isNightEarly ? 290 : 1730) * 60000;
+        const capOT = baseDay + (sess.shift === "DAY" ? 1150 : isNightEarly ? 430 : 1870) * 60000;
         $("liveElapsedText").textContent = `${String(Math.floor(dm/60)).padStart(2,"0")}h ${String(dm%60).padStart(2,"0")}m`;
         $("shiftProgressArc").style.strokeDashoffset = (590.62 * (1 - prog)).toFixed(1);
         $("shiftPctBadge").textContent = `${pct}%`; $("shiftGaugeBar").style.height = `${Math.max(12, pct)}%`; $("rpmGaugeBar").style.height = `${Math.min(100, Math.max(20, Math.round((dm/650)*100)))}%`;
-        $("liveAccruedMoney").textContent = `${fmt(calcPayroll(sess.shift, sess.dayType, sess.time, toHHMM(now), sess.workType).totalSalary)} ฿`;
-        const base0 = new Date(`${sess.date}T00:00:00`).getTime(), endN = base0 + (sess.shift==="DAY" ? 60600 : 103800)*1000, capOT = base0 + (sess.shift==="DAY" ? 69000 : 112200)*1000;
+        $("liveAccruedMoney").textContent = `${fmt(calcPayroll(sess.shift, sess.dayType, safeTime, toHHMM(now), sess.workType).totalSalary)} ฿`;
         const rem = ms => { const sc = Math.max(0, Math.floor(ms/1000)); return `${String(Math.floor(sc/3600)).padStart(2,"0")}:${String(Math.floor((sc%3600)/60)).padStart(2,"0")}:${String(sc%60).padStart(2,"0")}`; };
         $("redlineOtStrip").classList.toggle("hidden", now.getTime() < endN);
         $("liveCountdownLabel").textContent = now.getTime() < endN ? `เลิกกะปกติ (${sess.shift==="DAY"?"16:50":"04:50"}):` : now.getTime() < capOT ? `ตัดเพดาน OT (${sess.shift==="DAY"?"19:10":"07:10"}):` : "ครบเพดาน OT 2 ชม. แล้ว:";
@@ -756,7 +764,17 @@
       const rec = { date, shift, dayType, workType, checkIn, checkOut, ...calcPayroll(shift, dayType, checkIn, checkOut, workType) };
       appState.records = appState.records.filter(r => r.date !== date); appState.records.push(rec);
       saveState(); playSound("ignite"); refreshAll(); loadExistingManualDate(); showToast(`บันทึก ${toBE(date)} (${fmt(rec.totalSalary)} ฿) สำเร็จ`);
-      sendToGAS({ sendLine: true, payrolls: [gasPayrollObj(rec)], lineMessage: `📝 [บันทึกย้อนหลัง • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nวันที่ ${toBE(date)} (${checkIn}-${checkOut})\n💰 รวม: ${fmt(rec.totalSalary)} ฿` }, true);
+      sendToGAS({ sendLine: true, payrolls: [gasPayrollObj(rec)], lineMessage: `📝 [บันทึกย้อนหลัง • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nวันที่ ${toBE(date)} (${checkIn}-${checkOut})\n💰 รวม: ${fmt(rec.totalSalary)} ฿` }, true)
+        .then(r => { if (r.data?.lineError) showToast(`บันทึกย้อนหลังแล้ว • LINE: ${r.data.lineError}`); });
+    }
+    function submitLeaveForm(e) {
+      e.preventDefault();
+      const startDate = $("leaveStart").value, endDate = $("leaveEnd").value; if (endDate < startDate) return showToast("วันที่สิ้นสุดไม่ถูกต้อง");
+      const item = { uid: "LV_" + Date.now(), id: appState.settings.empId, employeeName: appState.settings.empName, leaveType: $("leaveType").value, startDate, endDate, reason: $("leaveReason").value.trim(), createdAt: new Date().toISOString() };
+      appState.leaves = appState.leaves.filter(l => !(l.startDate === startDate && l.leaveType === item.leaveType)); appState.leaves.push(item);
+      saveState(); $("leaveReason").value = ""; playSound("ignite"); refreshAll(); showToast("บันทึกใบลาแล้ว");
+      sendToGAS({ sendLine: true, leaves: [item], lineMessage: `🏖️ [ใบลา • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nประเภท: ${item.leaveType}\nวันที่: ${toBE(startDate)} - ${toBE(endDate)}\nเหตุผล: ${item.reason || "-"}` }, true)
+        .then(r => { if (r.data?.lineError) showToast(`บันทึกใบลาแล้ว • LINE: ${r.data.lineError}`); });
     }
     function submitLeaveForm(e) {
       e.preventDefault();
@@ -812,7 +830,8 @@
     async function deleteWorkRecord(date) {
       if (!(await openConfirm(`ลบข้อมูลวันที่ ${toBE(date)}?`))) return;
       appState.records = appState.records.filter(r => r.date !== date); saveState(); refreshAll(); showToast("ลบข้อมูลแล้ว");
-      sendToGAS({ action: "deletePayroll", id: appState.settings.empId, date, sendLine: true, lineMessage: `🗑️ [ลบข้อมูล • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nวันที่ลบ: ${toBE(date)}` }, true);
+      sendToGAS({ action: "deletePayroll", id: appState.settings.empId, date, sendLine: true, lineMessage: `🗑️ [ลบข้อมูล • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nวันที่ลบ: ${toBE(date)}` }, true)
+        .then(r => { if (r.data?.lineError) showToast(`ลบข้อมูลแล้ว • LINE: ${r.data.lineError}`); });
     }
     function exportCutoffCSV() {
       const { start, end } = getCutoff(), rows = appState.records.filter(r => r.date >= start && r.date <= end).sort((a,b) => a.date.localeCompare(b.date));
@@ -924,7 +943,7 @@
       const msg = `🧾 [ใบจ่ายเงินเดือน • ${APP_BRAND}]\n👤 ${appState.settings.empName} (${appState.settings.empId})\n📅 งวด: ${periodLabel}\n🗓 วันที่จ่าย: ${payDate}\n➕ รวมรายได้: ${fmt(d.totalEarn)} ฿\n➖ รวมรายการหัก: ${fmt(d.totalDed)} ฿\n💰 เงินรับสุทธิ: ${fmt(d.netPay)} ฿`;
       const res = await sendToGAS({ sendLine: true, slipImageBase64: b64, slipFileName: `PaySlip_${appState.settings.empId}_${d.payISO}.png`, payslip: { id: appState.settings.empId, employeeName: appState.settings.empName, periodLabel, payDate, workDays: +d.nd.toFixed(2), totalEarnings: +d.totalEarn.toFixed(2), totalDeductions: +d.totalDed.toFixed(2), netPay: +d.netPay.toFixed(2), ytdEarnings: +d.ytdInc.toFixed(2), ytdSocial: +d.ytdSso.toFixed(2) }, lineMessage: msg }, true);
       btn.disabled = false; btn.innerHTML = orig;
-      showToast(res.ok ? (res.data?.imageWarning || "ส่งสลิปพร้อมรูปเข้า LINE สำเร็จ!") : (res.message || "ส่ง LINE ไม่สำเร็จ"));
+      showToast(res.ok ? (res.data?.lineError ? `บันทึกสลิปแล้ว • LINE: ${res.data.lineError}` : (res.data?.imageWarning || "ส่งสลิปพร้อมรูปเข้า LINE สำเร็จ!")) : (res.message || "ส่ง LINE ไม่สำเร็จ"));
     }
 
     // === SETTINGS, PIN & BACKUP ===
@@ -936,6 +955,8 @@
     function saveSettings() {
       const pin = $("cfgPin").value.trim(); if (pin && !/^\d{4}$/.test(pin)) return showToast("PIN ต้องเป็นตัวเลข 4 หลัก");
       Object.assign(appState.settings, { empId: $("cfgEmpId").value.trim()||"50001024", empName: $("cfgEmpName").value.trim()||"นายพันธกานต์  จูมจันทร์", empDept: $("cfgEmpDept").value.trim()||"MAT", startDate: $("cfgStartDate").value.trim(), bankAcc: $("cfgBankAcc").value.trim(), hazardRate: Math.max(0, +$("cfgHazardRate").value||20), gasUrl: $("cfgGasUrl").value.trim()||DEF_GAS, lineTarget: $("cfgLineTarget").value.trim()||DEF_UID, pinCode: pin });
+      const idx = appState.employees.findIndex(e => e.id === appState.settings.empId);
+      if (idx >= 0) Object.assign(appState.employees[idx], { name: appState.settings.empName, dept: appState.settings.empDept, startDate: appState.settings.startDate, bankAcc: appState.settings.bankAcc });
       saveState(); applyHeader(); refreshAll(); $("settingsModal").classList.add("hidden"); playSound("ignite"); showToast("บันทึกการตั้งค่าแล้ว");
     }
     const resetDefaultGasLine = () => { appState.settings.gasUrl = DEF_GAS; appState.settings.lineTarget = DEF_UID; saveState(); $("cfgGasUrl").value = DEF_GAS; $("cfgLineTarget").value = DEF_UID; showToast("รีเซ็ต URL & LINE ID แล้ว"); };
@@ -943,6 +964,7 @@
       appState.settings.gasUrl = $("cfgGasUrl").value.trim() || DEF_GAS; appState.settings.lineTarget = $("cfgLineTarget").value.trim() || DEF_UID; saveState();
       const btn = $("btnTestLine"), orig = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
       const res = await sendToGAS({ action: "testLine", sendLine: true, lineMessage: `🔔 [TEST LINE • ${APP_BRAND}]\nเชื่อมต่อ LINE & Apps Script สำเร็จ!\n👤 ${appState.settings.empName} (${appState.settings.empId})\n⏰ ${toBE(toISO())} ${toHHMM()} น.` }, true);
+      if (res.ok && res.data?.line?.usedUserId && res.data.line.usedUserId !== appState.settings.lineTarget) { appState.settings.lineTarget = res.data.line.usedUserId; $("cfgLineTarget").value = res.data.line.usedUserId; saveState(); }
       btn.disabled = false; btn.innerHTML = orig; showToast(res.ok ? "ส่งข้อความทดสอบเข้า LINE แล้ว!" : (res.message || "ส่งทดสอบไม่สำเร็จ"));
     }
     const requirePin = (desc, cb) => { if (!appState.settings.pinCode || appState.settings.pinCode.length !== 4) return cb(); pinBuffer = ""; pinCallback = cb; $("pinDesc").textContent = desc; renderPinDots(); $("pinModal").classList.remove("hidden"); };
@@ -968,8 +990,8 @@
       try {
         const r = await fetch(url, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
         let data = null; try { data = await r.json(); } catch (_) {}
-        const ok = r.ok && data?.status !== "error" && !(body.sendLine && data?.line?.sent === false);
-        const msg = data?.line?.error || data?.message || (ok ? "ส่งข้อมูลเรียบร้อย" : "ส่งไม่สำเร็จ");
+        const ok = r.ok && data?.status !== "error";
+        const msg = data?.lineError ? `บันทึก Sheets แล้ว • LINE: ${data.lineError}` : (data?.line?.error || data?.message || (ok ? "ส่งข้อมูลเรียบร้อย" : "ส่งไม่สำเร็จ"));
         setConnBadge(ok ? "LINKED" : "ERROR"); if (!silent) showToast(msg); return { ok, message: msg, data };
       } catch (_) { setConnBadge("ERROR"); if (!silent) showToast("เชื่อมต่อ GAS ไม่สำเร็จ (บันทึกในเครื่องแล้ว)"); return { ok: false, message: "Network error" }; }
     }
@@ -979,7 +1001,7 @@
       const id = appState.settings.empId, pr = (data.payrolls || []).filter(r => !r.id || String(r.id).trim() === id);
       const map = new Map();
       pr.forEach(r => {
-        const sh = String(r.shift||"DAY").toUpperCase(), dt = String(r.dayType||"REGULAR").toUpperCase(), wt = (+r.baseSalary > 0 && +r.baseSalary <= 200) ? "HALF" : "FULL", ci = String(r.checkIn||"").replace(/^'/,""), co = String(r.checkOut||"").replace(/^'/,"");
+        const sh = String(r.shift||"DAY").toUpperCase(), dt = String(r.dayType||"REGULAR").toUpperCase(), wt = (+r.baseSalary > 0 && +r.baseSalary <= 200) ? "HALF" : "FULL", ci = padTime(String(r.checkIn||"").replace(/^'/,"")), co = padTime(String(r.checkOut||"").replace(/^'/,""));
         const rc = ci && co ? calcPayroll(sh, dt, ci, co, wt) : { workedHours: 8, ot20Hours: 0, ot20Pay: 0, ot30Hours: 0, ot30Pay: 0, normalMeal: 10, otMeal: 0, note: "" };
         const tm = +r.totalMealAllowance || 0, nm = tm >= 10 ? 10 : tm;
         if (r.date) map.set(String(r.date).slice(0,10), { ...rc, date: String(r.date).slice(0,10), shift: sh, dayType: dt, workType: wt, checkIn: ci, checkOut: co, baseSalary: +r.baseSalary||0, otHours: +r.otHours||0, otRate: +r.otRate||1.5, otPay: +r.otPay||0, shiftAllowance: +r.shiftAllowance||0, normalMeal: nm, otMeal: Math.max(0, tm - nm), totalMealAllowance: tm, totalSalary: +r.totalSalary||0 });
@@ -988,6 +1010,16 @@
       appState.leaves = (data.leaves || []).filter(l => !l.id || String(l.id).trim() === id).map(l => ({ uid: `LV_${l.startDate}_${l.leaveType}`, id, employeeName: l.employeeName || appState.settings.empName, leaveType: l.leaveType, startDate: String(l.startDate).slice(0,10), endDate: String(l.endDate || l.startDate).slice(0,10), reason: l.reason || "", createdAt: l.createdAt || "" }));
       appState.slipAdjustments = {};
       if (data.slipAdjustments) Object.entries(data.slipAdjustments).forEach(([k, v]) => k.startsWith(`slip_adj_${id}_`) && (appState.slipAdjustments[k.slice(`slip_adj_${id}_`.length)] = v));
+      const cloudSess = data.activeSessions?.[id] || null;
+      if (cloudSess && cloudSess.date && cloudSess.time) {
+        appState.activeSession = { ...cloudSess, time: padTime(cloudSess.time) || cloudSess.time, synced: true };
+        liveShift = cloudSess.shift || liveShift; liveDayType = cloudSess.dayType || liveDayType; liveWorkType = cloudSess.workType || "FULL";
+        renderSwitches(); updateSim();
+      } else if (appState.activeSession) {
+        const alreadyDone = appState.records.some(r => r.date === appState.activeSession.date);
+        if (appState.activeSession.synced || alreadyDone) appState.activeSession = null;
+        else sendToGAS({ action: "checkIn", activeSession: { id, ...appState.activeSession }, sendLine: false }, true).then(r => { if (r.ok && appState.activeSession) { appState.activeSession.synced = true; saveState(); } });
+      }
       saveState(); refreshAll(); if (!$("payslipModal").classList.contains("hidden")) renderSlip(true);
       setConnBadge("LINKED"); if (!silent) showToast(`ซิงค์ข้อมูลจาก Sheets สำเร็จ (${pr.length} รายการ)`);
     }
@@ -999,9 +1031,11 @@
       try { mergePulled(await (await fetch(`${url}${url.includes("?")?"&":"?"}action=getAllData&t=${Date.now()}`, { redirect: "follow" })).json(), silent); }
       catch (_) { try { mergePulled(await pullJsonp(url), silent); } catch (_) { setConnBadge("ERROR"); if (!silent) showToast("ดึงข้อมูลไม่สำเร็จ"); } }
     }
-    const pushAllToGoogleSheets = () => sendToGAS({ sendLine: false, payrolls: appState.records.map(gasPayrollObj), leaves: appState.leaves }, false);
+    const pushAllToGoogleSheets = () => sendToGAS({ sendLine: false, payrolls: appState.records.map(gasPayrollObj), leaves: appState.leaves, activeSession: appState.activeSession ? { id: appState.settings.empId, ...appState.activeSession } : null }, false);
 
     // === NAV & BOOT ===
+    let lastAutoPull = 0;
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - lastAutoPull > 15000) { lastAutoPull = Date.now(); pullFromGoogleSheets(true); } });
     function switchTab(n) {
       document.querySelectorAll(".tab-panel").forEach(el => el.classList.add("hidden")); $(`tab-${n}`).classList.remove("hidden");
       for (let i = 1; i <= 5; i++) $(`nav-${i}`).className = `press-fx py-1.5 flex flex-col items-center justify-center ${i===n?"text-amber-400":"text-zinc-500 hover:text-zinc-200"}`;
