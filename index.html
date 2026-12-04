@@ -464,7 +464,7 @@
       employees: [...DEF_EMPS], records: [], leaves: [], rosterPlans: {}, slipAdjustments: {}, activeSession: null
     };
     let liveShift = "DAY", liveDayType = "REGULAR", liveWorkType = "FULL", simExtraMins = 0, coverLifted = false;
-    let audioCtx = null, confirmResolver = null, pinBuffer = "", pinCallback = null, toastTimer = null, showAtt = false, slipAdjTimer = null;
+    let audioCtx = null, confirmResolver = null, pinBuffer = "", pinCallback = null, toastTimer = null, showAtt = false, slipAdjTimer = null, rosterSyncTimer = null;
     let rosterYear = new Date().getFullYear(), rosterMonth = new Date().getMonth();
 
     const hasGas = () => typeof google !== "undefined" && google.script && google.script.run;
@@ -545,6 +545,7 @@
       if (!emp) return;
       Object.assign(appState.settings, { empId: emp.id, empName: emp.name, empDept: emp.dept || "MAT", startDate: emp.startDate || "2026-08-03", bankAcc: emp.bankAcc || "" });
       appState.activeSession = null;
+      appState.rosterPlans = {};
       saveState(); applyHeader(); pullFromGoogleSheets(false);
     }
     function setConnBadge(st = "READY") {
@@ -851,14 +852,20 @@
     }
 
     // === ROSTER & LINE SUMMARY ===
+    function syncRosterToCloud() {
+      clearTimeout(rosterSyncTimer);
+      rosterSyncTimer = setTimeout(() => {
+        sendToGAS({ action: "saveRoster", id: appState.settings.empId, rosterPlans: appState.rosterPlans, sendLine: false }, true);
+      }, 600);
+    }
     const shiftRosterMonth = d => { rosterMonth += d; if (rosterMonth < 0) { rosterMonth = 11; rosterYear--; } if (rosterMonth > 11) { rosterMonth = 0; rosterYear++; } renderRosterTab(); };
-    const cycleRosterCell = iso => { const cur = appState.rosterPlans[iso] || "", nxt = ROSTER_PRESETS[(ROSTER_PRESETS.findIndex(p => p.key === cur) + 1) % ROSTER_PRESETS.length]; nxt.key ? appState.rosterPlans[iso] = nxt.key : delete appState.rosterPlans[iso]; saveState(); playSound(); renderRosterTab(); };
+    const cycleRosterCell = iso => { const cur = appState.rosterPlans[iso] || "", nxt = ROSTER_PRESETS[(ROSTER_PRESETS.findIndex(p => p.key === cur) + 1) % ROSTER_PRESETS.length]; nxt.key ? appState.rosterPlans[iso] = nxt.key : delete appState.rosterPlans[iso]; saveState(); playSound(); renderRosterTab(); syncRosterToCloud(); };
     function quickFillRoster(k) {
       const days = new Date(rosterYear, rosterMonth + 1, 0).getDate(), act = new Set(appState.records.map(r => r.date)); let c = 0;
       for (let d = 1; d <= days; d++) { const dt = new Date(rosterYear, rosterMonth, d), iso = toISO(dt); if (!act.has(iso) && !isNonBiz(dt)) { appState.rosterPlans[iso] = k; c++; } }
-      saveState(); playSound("latch"); renderRosterTab(); showToast(`เติมแผนกะ ${c} วันแล้ว`);
+      saveState(); playSound("latch"); renderRosterTab(); syncRosterToCloud(); showToast(`เติมแผนกะ ${c} วันแล้ว`);
     }
-    const clearCurrentRosterMonth = () => { const ym = `${rosterYear}-${String(rosterMonth+1).padStart(2,"0")}-`; Object.keys(appState.rosterPlans).forEach(k => k.startsWith(ym) && delete appState.rosterPlans[k]); saveState(); renderRosterTab(); };
+    const clearCurrentRosterMonth = () => { const ym = `${rosterYear}-${String(rosterMonth+1).padStart(2,"0")}-`; Object.keys(appState.rosterPlans).forEach(k => k.startsWith(ym) && delete appState.rosterPlans[k]); saveState(); renderRosterTab(); syncRosterToCloud(); };
     function renderRosterTab() {
       const hd = new Date(rosterYear, rosterMonth, 1); $("rosterMonthHeading").textContent = hd.toLocaleDateString("th-TH", { month: "long", year: "numeric" });
       const first = hd.getDay(), days = new Date(rosterYear, rosterMonth + 1, 0).getDate(), today = toISO(), actMap = new Map(appState.records.map(r => [r.date, r]));
@@ -1019,6 +1026,8 @@
         if (appState.activeSession.synced || alreadyDone || wrongEmp) appState.activeSession = null;
         else sendToGAS({ action: "checkIn", activeSession: { id, ...appState.activeSession }, sendLine: false }, true).then(r => { if (r.ok && appState.activeSession) { appState.activeSession.synced = true; saveState(); } });
       }
+      if (data.rosterPlans && data.rosterPlans[id]) appState.rosterPlans = data.rosterPlans[id];
+      else if (Object.keys(appState.rosterPlans || {}).length) syncRosterToCloud();
       saveState(); refreshAll(); if (!$("payslipModal").classList.contains("hidden")) renderSlip(true);
       setConnBadge("LINKED"); if (!silent) showToast(`ซิงค์ข้อมูลจาก Sheets สำเร็จ (${pr.length} รายการ)`);
     }
@@ -1030,7 +1039,7 @@
       try { mergePulled(await (await fetch(`${url}${url.includes("?")?"&":"?"}action=getAllData&t=${Date.now()}`, { redirect: "follow" })).json(), silent); }
       catch (_) { try { mergePulled(await pullJsonp(url), silent); } catch (_) { setConnBadge("ERROR"); if (!silent) showToast("ดึงข้อมูลไม่สำเร็จ"); } }
     }
-    const pushAllToGoogleSheets = () => sendToGAS({ sendLine: false, payrolls: appState.records.map(gasPayrollObj), leaves: appState.leaves, activeSession: appState.activeSession ? { id: appState.settings.empId, ...appState.activeSession } : null }, false);
+    const pushAllToGoogleSheets = () => sendToGAS({ id: appState.settings.empId, sendLine: false, payrolls: appState.records.map(gasPayrollObj), leaves: appState.leaves, rosterPlans: appState.rosterPlans, activeSession: appState.activeSession ? { id: appState.settings.empId, ...appState.activeSession } : null }, false);
 
     // === NAV & BOOT ===
     let lastAutoPull = 0;
