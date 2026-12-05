@@ -159,7 +159,10 @@
       <div class="titan-card rounded-2xl p-4 space-y-3.5">
         <div class="flex items-center justify-between pb-2 border-b border-white/10">
           <div class="flex items-center gap-2"><span class="font-semibold text-xs text-zinc-100">กะทำงาน &amp; จำลอง OT</span><button type="button" id="autoShiftBadge" onclick="enableAutoShift()" class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#1b1d22] text-amber-400 border border-amber-400/30">อัตโนมัติ</button></div>
-          <span id="otMultiplierPill" class="px-2 py-0.5 rounded-md bg-[#0a0b0e] border border-white/10 font-mono text-[10px] font-semibold text-amber-300">OT 1.5X</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnToggleNoOt" onclick="toggleNoOtMode()" class="press-fx px-2.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/40 font-mono text-[10px] font-bold text-amber-300">มี OT</button>
+            <span id="otMultiplierPill" class="px-2 py-0.5 rounded-md bg-[#0a0b0e] border border-white/10 font-mono text-[10px] font-semibold text-amber-300">OT 1.5X</span>
+          </div>
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div class="rounded-lg bg-[#0a0b0e] border border-white/10 p-0.5 grid grid-cols-2 gap-0.5"><button type="button" id="swShiftDAY" onclick="setLiveSwitch('shift','DAY')" class="rounded-md py-1.5 text-[11px]">เช้า</button><button type="button" id="swShiftNIGHT" onclick="setLiveSwitch('shift','NIGHT')" class="rounded-md py-1.5 text-[11px]">ดึก</button></div>
@@ -202,6 +205,7 @@
             <div><label class="block text-[11px] text-zinc-400 mb-1">เวลาเข้า</label><input type="time" id="manualIn" required oninput="updateManualPreview()" class="font-mono" /></div>
             <div><label class="block text-[11px] text-zinc-400 mb-1">เวลาออก</label><input type="time" id="manualOut" required oninput="updateManualPreview()" class="font-mono" /></div>
           </div>
+          <label class="flex items-center gap-2 text-[11px] text-zinc-300 cursor-pointer select-none px-0.5"><input type="checkbox" id="manualNoOt" onchange="updateManualPreview()" class="accent-amber-500 w-4 h-4 rounded" /><span>วันนี้ไม่มี OT (ไม่คิดค่าล่วงเวลา)</span></label>
           <div class="rounded-xl bg-[#0a0b0e] border border-white/15 px-3 py-2.5 flex items-center justify-between font-mono text-xs"><span id="manualPreviewDesc" class="text-zinc-400 font-sans text-[11px]">กรอกเวลาเข้า-ออกเพื่อคำนวณ</span><span class="text-emerald-400 font-bold money-val" id="manualPreviewNet">0.00 ฿</span></div>
           <button type="submit" class="press-fx w-full py-3 rounded-xl btn-gold text-xs">บันทึกเวลาย้อนหลัง &amp; ซิงค์</button>
         </form>
@@ -463,8 +467,8 @@
       settings: { empId: "50001024", empName: "นายพันธกานต์  จูมจันทร์", empDept: "MAT", startDate: "2026-08-03", bankAcc: "5052911817", hazardRate: 20, gasUrl: DEF_GAS, lineTarget: DEF_UID, pinCode: "", soundEnabled: true, privacyBlur: false, filterIndex: 0, autoShift: true },
       employees: [...DEF_EMPS], records: [], leaves: [], rosterPlans: {}, slipAdjustments: {}, activeSession: null
     };
-    let liveShift = "DAY", liveDayType = "REGULAR", liveWorkType = "FULL", simExtraMins = 0, coverLifted = false;
-    let audioCtx = null, confirmResolver = null, pinBuffer = "", pinCallback = null, toastTimer = null, showAtt = false, slipAdjTimer = null, rosterSyncTimer = null;
+    let liveShift = "DAY", liveDayType = "REGULAR", liveWorkType = "FULL", liveAllowOt = true, simExtraMins = 0, coverLifted = false;
+    let audioCtx = null, confirmResolver = null, pinBuffer = "", pinCallback = null, toastTimer = null, showAtt = false, slipAdjTimer = null, rosterSyncTimer = null, noOtSyncTimer = null;
     let rosterYear = new Date().getFullYear(), rosterMonth = new Date().getMonth();
 
     const hasGas = () => typeof google !== "undefined" && google.script && google.script.run;
@@ -568,7 +572,7 @@
     }
 
     // === PAYROLL ENGINE ===
-    function calcPayroll(shift, dayType, inT, outT, workType = "FULL") {
+    function calcPayroll(shift, dayType, inT, outT, workType = "FULL", allowOt = true) {
       let inM = toMins(inT), outM = toMins(outT);
       if (outM < inM) outM = (inM - outM) < 60 ? inM : outM + 1440;
       let regM = 0, otA = 0;
@@ -586,7 +590,7 @@
         otA = Math.min(nOut, 1870) > 1750 ? (Math.min(nOut, 1870) - 1750) / 60 : 0;
       }
       const wh = Math.round((regM / 60) * 100) / 100;
-      otA = workType === "HALF" ? 0 : Math.min(2, Math.max(0, Math.round(otA * 100) / 100));
+      otA = (workType === "HALF" || !allowOt) ? 0 : Math.min(2, Math.max(0, Math.round(otA * 100) / 100));
       if (wh < 4) return { workedHours: wh, baseSalary: 0, otHours: 0, otRate: dayType === "HOLIDAY" ? 2 : 1.5, otPay: 0, ot20Hours: 0, ot20Pay: 0, ot30Hours: 0, ot30Pay: 0, shiftAllowance: 0, normalMeal: 0, otMeal: 0, totalMealAllowance: 0, totalSalary: 0, note: `ไม่ถึง 4 ชม. (${wh}h)` };
       const shiftAllowance = shift === "NIGHT" ? 180 : 0, normalMeal = 10;
       let otMeal = 0, baseSalary = 0, otHours = 0, otPay = 0, ot20Hours = 0, ot20Pay = 0, ot30Hours = 0, ot30Pay = 0, note = "";
@@ -650,21 +654,44 @@
     const autoShift = () => { const h = new Date().getHours(); return (h >= 6 && h < 18) ? "DAY" : "NIGHT"; };
     const enableAutoShift = () => { appState.settings.autoShift = true; liveShift = autoShift(); saveState(); renderSwitches(); updateSim(); showToast(`สลับกะอัตโนมัติ (${liveShift==="DAY"?"เช้า":"ดึก"})`); };
     const setLiveSwitch = (g, v) => { if (g==="shift") { liveShift = v; appState.settings.autoShift = false; saveState(); } if (g==="dayType") liveDayType = v; if (g==="workType") liveWorkType = v; playSound(); renderSwitches(); updateSim(); };
+    function toggleNoOtMode() {
+      liveAllowOt = !liveAllowOt;
+      if (!liveAllowOt) { simExtraMins = 0; $("simRangeInput").value = 0; }
+      if (appState.activeSession) {
+        appState.activeSession.allowOt = liveAllowOt;
+        saveState();
+        clearTimeout(noOtSyncTimer);
+        noOtSyncTimer = setTimeout(() => {
+          if (!appState.activeSession) return;
+          sendToGAS({
+            action: "checkIn",
+            activeSession: { id: appState.settings.empId, ...appState.activeSession },
+            sendLine: false
+          }, true);
+        }, 400);
+      }
+      playSound("latch"); renderSwitches(); updateSim();
+      showToast(liveAllowOt ? "เปิดคิด OT ปกติ" : "ตั้งค่าวันนี้: ไม่มี OT");
+    }
     function renderSwitches() {
       [["swShiftDAY","swShiftNIGHT",liveShift==="DAY"],["swDayREGULAR","swDayHOLIDAY",liveDayType==="REGULAR"],["swWorkFULL","swWorkHALF",liveWorkType==="FULL"]].forEach(([a,b,isA]) => {
         $(a).className = `rounded-md py-1.5 text-[11px] ${isA ? "sw-active" : "sw-idle"}`;
         $(b).className = `rounded-md py-1.5 text-[11px] ${!isA ? "sw-active" : "sw-idle"}`;
       });
       $("autoShiftBadge").textContent = appState.settings.autoShift ? "อัตโนมัติ" : "ปรับเอง";
-      $("otMultiplierPill").textContent = liveDayType === "HOLIDAY" ? "OT 2.0 / 3.0X" : "OT 1.5X";
+      $("btnToggleNoOt").textContent = liveAllowOt ? "มี OT" : "ไม่มี OT";
+      $("btnToggleNoOt").className = liveAllowOt
+        ? "press-fx px-2.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/40 font-mono text-[10px] font-bold text-amber-300"
+        : "press-fx px-2.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/50 font-mono text-[10px] font-bold text-rose-300";
+      $("otMultiplierPill").textContent = !liveAllowOt ? "NO OT" : (liveDayType === "HOLIDAY" ? "OT 2.0 / 3.0X" : "OT 1.5X");
     }
     const onSimSliderInput = v => { simExtraMins = +v || 0; updateSim(); };
     const resetSimSlider = () => { simExtraMins = 0; $("simRangeInput").value = 0; updateSim(); };
     function updateSim() {
       const inT = liveShift === "DAY" ? "08:00" : "20:00", outM = ((liveShift === "DAY" ? 1010 : 290) + simExtraMins) % 1440;
       const outS = `${String(Math.floor(outM/60)).padStart(2,"0")}:${String(outM%60).padStart(2,"0")}`;
-      $("simOutDisplay").textContent = simExtraMins === 0 ? `${outS} (เลิกปกติ)` : simExtraMins <= 20 ? `${outS} (พักก่อน OT)` : `${outS} (+OT ${((simExtraMins-20)/60).toFixed(1)}h)`;
-      const c = calcPayroll(liveShift, liveDayType, inT, outS, liveWorkType);
+      $("simOutDisplay").textContent = !liveAllowOt ? `${outS} (ไม่มี OT)` : simExtraMins === 0 ? `${outS} (เลิกปกติ)` : simExtraMins <= 20 ? `${outS} (พักก่อน OT)` : `${outS} (+OT ${((simExtraMins-20)/60).toFixed(1)}h)`;
+      const c = calcPayroll(liveShift, liveDayType, inT, outS, liveWorkType, liveAllowOt);
       $("simBaseLbl").textContent = c.otHours > 0 ? `ค่าแรง+OT(${c.otHours}h)` : "ค่าแรงปกติ";
       $("simBaseVal").textContent = `${fmt(c.baseSalary + c.otPay)} ฿`;
       $("simAllowVal").textContent = `${fmt(c.shiftAllowance + c.totalMealAllowance)} ฿`;
@@ -684,20 +711,38 @@
       knob.addEventListener("touchstart", e => e.touches[0] && start(e.touches[0].clientX), { passive: true }); window.addEventListener("touchmove", e => drag && e.touches[0] && move(e.touches[0].clientX), { passive: true }); window.addEventListener("touchend", end);
     }
     const gasPayrollObj = r => ({ id: appState.settings.empId, date: r.date, employeeName: appState.settings.empName, shift: r.shift, dayType: r.dayType, checkIn: r.checkIn, checkOut: r.checkOut, baseSalary: +r.baseSalary||0, otHours: +r.otHours||0, otRate: +r.otRate||1.5, otPay: +r.otPay||0, shiftAllowance: +r.shiftAllowance||0, totalMealAllowance: +r.totalMealAllowance||0, totalSalary: +r.totalSalary||0 });
-    function handleCheckIn() {
+    function getGPSLink() {
+      return new Promise(resolve => {
+        if (!navigator.geolocation) return resolve("");
+        navigator.geolocation.getCurrentPosition(
+          p => resolve(`\n📍 พิกัด: https://maps.google.com/?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`),
+          () => resolve(""),
+          { enableHighAccuracy: true, timeout: 4000, maximumAge: 60000 }
+        );
+      });
+    }
+    async function handleCheckIn() {
       const now = new Date(), date = toISO(now), time = toHHMM(now); playSound("ignite");
-      appState.activeSession = { id: appState.settings.empId, date, time, shift: liveShift, dayType: liveDayType, workType: liveWorkType, synced: false };
+      appState.activeSession = { id: appState.settings.empId, date, time, shift: liveShift, dayType: liveDayType, workType: liveWorkType, allowOt: liveAllowOt, synced: false };
       saveState(); refreshLive(); showToast(`ลงเวลาเข้างาน ${time} น. สำเร็จ`);
-      sendToGAS({ action: "checkIn", activeSession: { ...appState.activeSession }, sendLine: true, lineMessage: `⚡ [เข้างาน • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nวันที่ ${toBE(date)} เวลา ${time} น.` }, true)
+      const gps = await getGPSLink();
+      const shiftTh = liveShift === "NIGHT" ? "กะดึก" : "กะเช้า";
+      const msg = `⏰ [เข้างาน]\nพนักงาน: ${appState.settings.empName} (${appState.settings.empId})\nวันที่: ${toBE(date)} (${shiftTh})\nเวลาเข้า: ${time} น.${gps}`;
+      sendToGAS({ action: "checkIn", activeSession: { ...appState.activeSession }, sendLine: true, lineMessage: msg }, true)
         .then(r => { if (r.ok && appState.activeSession) { appState.activeSession.synced = true; saveState(); } if (r.data?.lineError) showToast(`บันทึกเข้างานแล้ว • LINE: ${r.data.lineError}`); });
     }
-    function handleCheckOut() {
+    async function handleCheckOut() {
       const s = appState.activeSession; if (!s) return;
       const outTime = toHHMM(new Date()); playSound("ignite");
-      const rec = { date: s.date, shift: s.shift, dayType: s.dayType, workType: s.workType, checkIn: padTime(s.time) || s.time, checkOut: outTime, ...calcPayroll(s.shift, s.dayType, s.time, outTime, s.workType) };
+      const allowOt = s.allowOt !== false;
+      const rec = { date: s.date, shift: s.shift, dayType: s.dayType, workType: s.workType, allowOt, checkIn: padTime(s.time) || s.time, checkOut: outTime, ...calcPayroll(s.shift, s.dayType, s.time, outTime, s.workType, allowOt) };
       appState.records = appState.records.filter(r => r.date !== rec.date); appState.records.push(rec); appState.activeSession = null;
       saveState(); refreshAll(); showToast(`ออกงาน ${outTime} น. • รับ ${fmt(rec.totalSalary)} ฿`);
-      sendToGAS({ action: "checkOut", id: appState.settings.empId, clearActiveSession: true, sendLine: true, payrolls: [gasPayrollObj(rec)], lineMessage: `🏁 [ออกงาน • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nวันที่ ${toBE(rec.date)} (${rec.checkIn}-${rec.checkOut})\n💰 รวมวันนี้: ${fmt(rec.totalSalary)} ฿` }, true)
+      const gps = await getGPSLink();
+      const shiftTh = rec.shift === "NIGHT" ? "กะดึก" : "กะเช้า";
+      const dayTh = rec.dayType === "HOLIDAY" ? "วันหยุด" : "วันปกติ";
+      const msg = `✅ [ออกงาน]\nพนักงาน: ${appState.settings.empName} (${appState.settings.empId})\nวันที่: ${toBE(rec.date)} (${shiftTh} / ${dayTh})\nเวลา: ${rec.checkIn} - ${rec.checkOut} (${rec.workedHours} ชม. | OT ${rec.otHours} ชม.)\n💰 สุทธิวันนี้: ${fmt(rec.totalSalary)} บาท${gps}`;
+      sendToGAS({ action: "checkOut", id: appState.settings.empId, clearActiveSession: true, sendLine: true, payrolls: [gasPayrollObj(rec)], lineMessage: msg }, true)
         .then(r => { if (r.data?.lineError) showToast(`บันทึกออกงานแล้ว • LINE: ${r.data.lineError}`); });
     }
     function refreshLive() {
@@ -732,41 +777,44 @@
         const isNightEarly = sess.shift === "NIGHT" && toMins(safeTime) < 720;
         const endN = baseDay + (sess.shift === "DAY" ? 1010 : isNightEarly ? 290 : 1730) * 60000;
         const capOT = baseDay + (sess.shift === "DAY" ? 1150 : isNightEarly ? 430 : 1870) * 60000;
+        const allowOt = sess.allowOt !== false;
         $("liveElapsedText").textContent = `${String(Math.floor(dm/60)).padStart(2,"0")}h ${String(dm%60).padStart(2,"0")}m`;
         $("shiftProgressArc").style.strokeDashoffset = (590.62 * (1 - prog)).toFixed(1);
         $("shiftPctBadge").textContent = `${pct}%`; $("shiftGaugeBar").style.height = `${Math.max(12, pct)}%`; $("rpmGaugeBar").style.height = `${Math.min(100, Math.max(20, Math.round((dm/650)*100)))}%`;
-        $("liveAccruedMoney").textContent = `${fmt(calcPayroll(sess.shift, sess.dayType, safeTime, toHHMM(now), sess.workType).totalSalary)} ฿`;
+        $("liveAccruedMoney").textContent = `${fmt(calcPayroll(sess.shift, sess.dayType, safeTime, toHHMM(now), sess.workType, allowOt).totalSalary)} ฿`;
         const rem = ms => { const sc = Math.max(0, Math.floor(ms/1000)); return `${String(Math.floor(sc/3600)).padStart(2,"0")}:${String(Math.floor((sc%3600)/60)).padStart(2,"0")}:${String(sc%60).padStart(2,"0")}`; };
-        $("redlineOtStrip").classList.toggle("hidden", now.getTime() < endN);
-        $("liveCountdownLabel").textContent = now.getTime() < endN ? `เลิกกะปกติ (${sess.shift==="DAY"?"16:50":"04:50"}):` : now.getTime() < capOT ? `ตัดเพดาน OT (${sess.shift==="DAY"?"19:10":"07:10"}):` : "ครบเพดาน OT 2 ชม. แล้ว:";
-        $("liveCountdownVal").textContent = now.getTime() < endN ? rem(endN - now) : now.getTime() < capOT ? rem(capOT - now) : "พร้อมออกงาน";
+        $("redlineOtStrip").classList.toggle("hidden", !allowOt || now.getTime() < endN);
+        $("liveCountdownLabel").textContent = now.getTime() < endN ? `เลิกกะปกติ (${sess.shift==="DAY"?"16:50":"04:50"}):` : !allowOt ? "เลิกกะแล้ว (ไม่มี OT):" : now.getTime() < capOT ? `ตัดเพดาน OT (${sess.shift==="DAY"?"19:10":"07:10"}):` : "ครบเพดาน OT 2 ชม. แล้ว:";
+        $("liveCountdownVal").textContent = now.getTime() < endN ? rem(endN - now) : !allowOt ? "พร้อมออกงาน" : now.getTime() < capOT ? rem(capOT - now) : "พร้อมออกงาน";
       };
       tick(); setInterval(tick, 150);
     }
 
     // === MANUAL & LEAVE ===
-    const applyQuickPreset = (sh, i, o) => { $("manualShift").value = sh; $("manualWorkType").value = "FULL"; $("manualIn").value = i; $("manualOut").value = o; updateManualPreview(); playSound("latch"); };
+    const applyQuickPreset = (sh, i, o) => { $("manualShift").value = sh; $("manualWorkType").value = "FULL"; $("manualIn").value = i; $("manualOut").value = o; $("manualNoOt").checked = false; updateManualPreview(); playSound("latch"); };
     function duplicateLatestEntry() {
       if (!appState.records.length) return showToast("ยังไม่มีรายการเก่า");
       const l = [...appState.records].sort((a,b) => b.date.localeCompare(a.date))[0];
-      $("manualShift").value = l.shift; $("manualDayType").value = l.dayType; $("manualWorkType").value = l.workType; $("manualIn").value = l.checkIn; $("manualOut").value = l.checkOut; updateManualPreview(); playSound("latch");
+      $("manualShift").value = l.shift; $("manualDayType").value = l.dayType; $("manualWorkType").value = l.workType; $("manualIn").value = l.checkIn; $("manualOut").value = l.checkOut; $("manualNoOt").checked = l.allowOt === false; updateManualPreview(); playSound("latch");
     }
     function loadExistingManualDate() {
       const ex = appState.records.find(r => r.date === $("manualDate").value);
       $("manualExistingTag").classList.toggle("hidden", !ex);
-      if (ex) { $("manualShift").value = ex.shift; $("manualDayType").value = ex.dayType; $("manualWorkType").value = ex.workType; $("manualIn").value = ex.checkIn; $("manualOut").value = ex.checkOut; }
+      if (ex) { $("manualShift").value = ex.shift; $("manualDayType").value = ex.dayType; $("manualWorkType").value = ex.workType; $("manualIn").value = ex.checkIn; $("manualOut").value = ex.checkOut; $("manualNoOt").checked = ex.allowOt === false; }
+      else { $("manualNoOt").checked = false; }
       updateManualPreview();
     }
     function updateManualPreview() {
       const i = $("manualIn").value, o = $("manualOut").value;
       if (!i || !o) { $("manualPreviewDesc").textContent = "กรอกเวลาเข้า-ออกเพื่อคำนวณ"; $("manualPreviewNet").textContent = "0.00 ฿"; return; }
-      const c = calcPayroll($("manualShift").value, $("manualDayType").value, i, o, $("manualWorkType").value);
-      $("manualPreviewDesc").textContent = `${c.note} | OT ${c.otHours}h`; $("manualPreviewNet").textContent = `${fmt(c.totalSalary)} ฿`;
+      const allowOt = !$("manualNoOt").checked;
+      const c = calcPayroll($("manualShift").value, $("manualDayType").value, i, o, $("manualWorkType").value, allowOt);
+      $("manualPreviewDesc").textContent = `${c.note} | ${allowOt ? `OT ${c.otHours}h` : "ไม่มี OT"}`; $("manualPreviewNet").textContent = `${fmt(c.totalSalary)} ฿`;
     }
     function submitManualForm(e) {
       e.preventDefault();
-      const date = $("manualDate").value, shift = $("manualShift").value, dayType = $("manualDayType").value, workType = $("manualWorkType").value, checkIn = $("manualIn").value, checkOut = $("manualOut").value;
-      const rec = { date, shift, dayType, workType, checkIn, checkOut, ...calcPayroll(shift, dayType, checkIn, checkOut, workType) };
+      const date = $("manualDate").value, shift = $("manualShift").value, dayType = $("manualDayType").value, workType = $("manualWorkType").value, checkIn = $("manualIn").value, checkOut = $("manualOut").value, allowOt = !$("manualNoOt").checked;
+      const rec = { date, shift, dayType, workType, allowOt, checkIn, checkOut, ...calcPayroll(shift, dayType, checkIn, checkOut, workType, allowOt) };
       appState.records = appState.records.filter(r => r.date !== date); appState.records.push(rec);
       saveState(); playSound("ignite"); refreshAll(); loadExistingManualDate(); showToast(`บันทึก ${toBE(date)} (${fmt(rec.totalSalary)} ฿) สำเร็จ`);
       sendToGAS({ sendLine: true, payrolls: [gasPayrollObj(rec)], lineMessage: `📝 [บันทึกย้อนหลัง • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nวันที่ ${toBE(date)} (${checkIn}-${checkOut})\n💰 รวม: ${fmt(rec.totalSalary)} ฿` }, true)
@@ -1007,9 +1055,9 @@
       const map = new Map();
       pr.forEach(r => {
         const sh = String(r.shift||"DAY").toUpperCase(), dt = String(r.dayType||"REGULAR").toUpperCase(), wt = (+r.baseSalary > 0 && +r.baseSalary <= 200) ? "HALF" : "FULL", ci = padTime(String(r.checkIn||"").replace(/^'/,"")), co = padTime(String(r.checkOut||"").replace(/^'/,""));
-        const rc = ci && co ? calcPayroll(sh, dt, ci, co, wt) : { workedHours: 8, ot20Hours: 0, ot20Pay: 0, ot30Hours: 0, ot30Pay: 0, normalMeal: 10, otMeal: 0, note: "" };
+        const rc = ci && co ? calcPayroll(sh, dt, ci, co, wt, true) : { workedHours: 8, ot20Hours: 0, ot20Pay: 0, ot30Hours: 0, ot30Pay: 0, normalMeal: 10, otMeal: 0, note: "" };
         const tm = +r.totalMealAllowance || 0, nm = tm >= 10 ? 10 : tm;
-        if (r.date) map.set(String(r.date).slice(0,10), { ...rc, date: String(r.date).slice(0,10), shift: sh, dayType: dt, workType: wt, checkIn: ci, checkOut: co, baseSalary: +r.baseSalary||0, otHours: +r.otHours||0, otRate: +r.otRate||1.5, otPay: +r.otPay||0, shiftAllowance: +r.shiftAllowance||0, normalMeal: nm, otMeal: Math.max(0, tm - nm), totalMealAllowance: tm, totalSalary: +r.totalSalary||0 });
+        if (r.date) map.set(String(r.date).slice(0,10), { ...rc, date: String(r.date).slice(0,10), shift: sh, dayType: dt, workType: wt, allowOt: (+r.otHours === 0 && rc.otHours > 0) ? false : true, checkIn: ci, checkOut: co, baseSalary: +r.baseSalary||0, otHours: +r.otHours||0, otRate: +r.otRate||1.5, otPay: +r.otPay||0, shiftAllowance: +r.shiftAllowance||0, normalMeal: nm, otMeal: Math.max(0, tm - nm), totalMealAllowance: tm, totalSalary: +r.totalSalary||0 });
       });
       appState.records = [...map.values()].sort((a,b) => a.date.localeCompare(b.date));
       appState.leaves = (data.leaves || []).filter(l => !l.id || String(l.id).trim() === id).map(l => ({ uid: `LV_${l.startDate}_${l.leaveType}`, id, employeeName: l.employeeName || appState.settings.empName, leaveType: l.leaveType, startDate: String(l.startDate).slice(0,10), endDate: String(l.endDate || l.startDate).slice(0,10), reason: l.reason || "", createdAt: l.createdAt || "" }));
@@ -1018,7 +1066,7 @@
       const cloudSess = data.activeSessions?.[id] || null;
       if (cloudSess && cloudSess.date && cloudSess.time) {
         appState.activeSession = { ...cloudSess, time: padTime(cloudSess.time) || cloudSess.time, synced: true };
-        liveShift = cloudSess.shift || liveShift; liveDayType = cloudSess.dayType || liveDayType; liveWorkType = cloudSess.workType || "FULL";
+        liveShift = cloudSess.shift || liveShift; liveDayType = cloudSess.dayType || liveDayType; liveWorkType = cloudSess.workType || "FULL"; liveAllowOt = cloudSess.allowOt !== false;
         renderSwitches(); updateSim();
       } else if (appState.activeSession) {
         const alreadyDone = appState.records.some(r => r.date === appState.activeSession.date);
