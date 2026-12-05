@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>TG • PK TITAN-V2</title>
+<title>TG • PK TITAN-FINAL</title>
 <style>
   :root{--bg:#0d0f14;--card:#161a23;--line:#262c3a;--txt:#e5e7eb;--mut:#9ca3af;--gold:#f59e0b;--grn:#10b981;--red:#ef4444}
   *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
@@ -40,7 +40,7 @@
 <body>
 <header>
   <div>
-    <div class="brand">TG • PK TITAN-V2</div>
+    <div class="brand">TG • PK TITAN-FINAL</div>
     <select id="empSel" style="margin-top:6px;padding:6px 8px;font-size:12px"></select>
   </div>
   <span id="cloudBadge" class="badge">OFFLINE</span>
@@ -248,7 +248,7 @@ async function submitClock() {
 
   if (!sess) {
     const activeSession = { id: emp.id, date, time, shift, dayType, allowOt };
-    const msg = `🟢 [เข้างาน • TG PK TITAN-V2]\n👤 ${emp.id} ${emp.name}\n📅 ${date} เวลา ${time} น.\n🕒 กะ: ${shift} (${allowOt?'มี OT':'ไม่มี OT'})\n📍 พิกัด: ${gpsText()}`;
+    const msg = `🟢 [เข้างาน • TG PK TITAN-FINAL]\n👤 ${emp.id} ${emp.name}\n📅 ${date} เวลา ${time} น.\n🕒 กะ: ${shift} (${allowOt?'มี OT':'ไม่มี OT'})\n📍 พิกัด: ${gpsText()}`;
     const res = await postGas({ id: emp.id, activeSession, sendLine: true, userId: CFG.uid, lineMessage: msg });
     if (res?.status === 'success') { toast('บันทึกเข้างานเรียบร้อย'); closeLock(); syncData(); }
   } else {
@@ -261,7 +261,7 @@ async function submitClock() {
       id: emp.id, date: sess.date, employeeName: emp.name, shift: sess.shift, dayType: sess.dayType,
       checkIn: sess.time, checkOut: time, baseSalary, otHours, otRate, otPay, shiftAllowance, totalMealAllowance: 0, totalSalary
     };
-    const msg = `🔴 [ออกงาน • TG PK TITAN-V2]\n👤 ${emp.id} ${emp.name}\n📅 ${sess.date} (${sess.time} - ${time} น.)\n💰 รวมสุทธิ: ${totalSalary.toLocaleString()} บ. (OT ${otHours} ชม.)\n📍 พิกัด: ${gpsText()}`;
+    const msg = `🔴 [ออกงาน • TG PK TITAN-FINAL]\n👤 ${emp.id} ${emp.name}\n📅 ${sess.date} (${sess.time} - ${time} น.)\n💰 รวมสุทธิ: ${totalSalary.toLocaleString()} บ. (OT ${otHours} ชม.)\n📍 พิกัด: ${gpsText()}`;
     const res = await postGas({ id: emp.id, clearActiveSession: true, payrolls: [rec], sendLine: true, userId: CFG.uid, lineMessage: msg });
     if (res?.status === 'success') { toast('บันทึกออกงานเรียบร้อย'); closeLock(); syncData(); }
   }
@@ -277,7 +277,7 @@ async function submitLeave() {
   const emp = curEmp(), leaveType = $('lvType').value, startDate = $('lvStart').value, endDate = $('lvEnd').value || startDate, reason = $('lvReason').value.trim();
   if (!startDate) return toast('กรุณาเลือกวันที่ลา');
   const lv = { id: emp.id, employeeName: emp.name, leaveType, startDate, endDate, reason };
-  const msg = `📝 [แจ้งลางาน • TG PK TITAN-V2]\n👤 ${emp.id} ${emp.name}\n📌 ${leaveType}: ${startDate} ถึง ${endDate}\n💬 ${reason || '-'}`;
+  const msg = `📝 [แจ้งลางาน • TG PK TITAN-FINAL]\n👤 ${emp.id} ${emp.name}\n📌 ${leaveType}: ${startDate} ถึง ${endDate}\n💬 ${reason || '-'}`;
   const res = await postGas({ id: emp.id, leaves: [lv], sendLine: true, userId: CFG.uid, lineMessage: msg });
   if (res?.status === 'success') { toast('บันทึกใบลาแล้ว'); $('lvReason').value=''; syncData(); }
 }
@@ -294,7 +294,7 @@ function saveSettings() {
 }
 
 async function testNotify() {
-  const res = await postGas({ sendLine: true, userId: CFG.uid, lineMessage: `🔔 [TEST • TG PK TITAN-V2]\nทดสอบแจ้งเตือน LINE + ntfy เวลา ${nowHM()} น.` });
+  const res = await postGas({ sendLine: true, userId: CFG.uid, lineMessage: `🔔 [TEST • TG PK TITAN-FINAL]\nทดสอบแจ้งเตือน LINE + ntfy เวลา ${nowHM()} น.` });
   if (res?.line?.ok) toast('ส่งแจ้งเตือนทดสอบแล้ว!');
   else toast(res?.lineError || 'ส่งไม่สำเร็จ เช็กการตั้งค่าใน GAS');
 }
