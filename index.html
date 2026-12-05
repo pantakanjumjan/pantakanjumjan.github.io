@@ -405,6 +405,7 @@
 
     let appState={settings:{empId:"50001024",empName:"นายพันธกานต์  จูมจันทร์",empDept:"MAT",startDate:"2026-08-03",bankAcc:"5052911817",hazardRate:20,gasUrl:DEF_GAS,lineTarget:DEF_UID,pinCode:"",soundEnabled:true,privacyBlur:false,filterIndex:0,autoShift:true},employees:[...DEF_EMPS],records:[],leaves:[],rosterPlans:{},slipAdjustments:{},activeSession:null};
     let liveShift="DAY",liveDayType="REGULAR",liveWorkType="FULL",liveAllowOt=true,simExtraMins=0,coverLifted=false,audioCtx=null,confirmResolver=null,pinBuffer="",pinCallback=null,toastTimer=null,showAtt=false,slipAdjTimer=null,rosterSyncTimer=null,noOtSyncTimer=null,rosterYear=new Date().getFullYear(),rosterMonth=new Date().getMonth();
+    let gpsWarmWatch=null,gpsBestFix=null,gpsBestAt=0;
 
     const hasGas=()=>typeof google!=="undefined"&&google.script&&google.script.run;
     const isSandbox=()=>{try{const p=location.protocol,h=location.hostname;return p!=="file:"&&!hasGas()&&(p==="blob:"||p==="about:"||h.includes("scf.usercontent.goog")||self!==top)}catch(_){return !hasGas()}};
@@ -468,26 +469,33 @@
     function renderSwitches(){[["swShiftDAY","swShiftNIGHT",liveShift==="DAY"],["swDayREGULAR","swDayHOLIDAY",liveDayType==="REGULAR"],["swWorkFULL","swWorkHALF",liveWorkType==="FULL"]].forEach(([a,b,isA])=>{$(a).className=`rounded-md py-1.5 text-[11px] ${isA?"sw-active":"sw-idle"}`;$(b).className=`rounded-md py-1.5 text-[11px] ${!isA?"sw-active":"sw-idle"}`});$("autoShiftBadge").textContent=appState.settings.autoShift?"อัตโนมัติ":"ปรับเอง";$("btnToggleNoOt").textContent=liveAllowOt?"มี OT":"ไม่มี OT";$("btnToggleNoOt").className=liveAllowOt?"press-fx px-2.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/40 font-mono text-[10px] font-bold text-amber-300":"press-fx px-2.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/50 font-mono text-[10px] font-bold text-rose-300";$("otMultiplierPill").textContent=!liveAllowOt?"NO OT":(liveDayType==="HOLIDAY"?"OT 2.0 / 3.0X":"OT 1.5X")}
     const onSimSliderInput=v=>{simExtraMins=+v||0;updateSim()},resetSimSlider=()=>{simExtraMins=0;$("simRangeInput").value=0;updateSim()};
     function updateSim(){const inT=liveShift==="DAY"?"08:00":"20:00",outM=((liveShift==="DAY"?1010:290)+simExtraMins)%1440,outS=`${String(Math.floor(outM/60)).padStart(2,"0")}:${String(outM%60).padStart(2,"0")}`;$("simOutDisplay").textContent=!liveAllowOt?`${outS} (ไม่มี OT)`:simExtraMins===0?`${outS} (เลิกปกติ)`:simExtraMins<=20?`${outS} (พักก่อน OT)`:`${outS} (+OT ${((simExtraMins-20)/60).toFixed(1)}h)`;const c=calcPayroll(liveShift,liveDayType,inT,outS,liveWorkType,liveAllowOt);$("simBaseLbl").textContent=c.otHours>0?`ค่าแรง+OT(${c.otHours}h)`:"ค่าแรงปกติ";$("simBaseVal").textContent=`${fmt(c.baseSalary+c.otPay)} ฿`;$("simAllowVal").textContent=`${fmt(c.shiftAllowance+c.totalMealAllowance)} ฿`;$("simTotalVal").textContent=`${fmt(c.totalSalary)} ฿`}
-    const liftSafetyCover=()=>{coverLifted=true;$("safetyCoverEl").classList.add("lifted");$("safetyHintBtn").textContent="ล็อกฝาครอบกลับ";playSound("latch")};
-    const lockSafetyCover=()=>{coverLifted=false;$("safetyCoverEl").classList.remove("lifted");$("safetyHintBtn").textContent="เปิดฝาล็อก"};
+
+    // GPS Pre-warm: จับดาวเทียมรอทันทีที่เปิดฝาล็อก + ปิดเมื่อล็อกฝา
+    const startGpsWarm=()=>{if(!navigator.geolocation||gpsWarmWatch!==null)return;gpsBestFix=null;gpsBestAt=0;gpsWarmWatch=navigator.geolocation.watchPosition(p=>{if(!gpsBestFix||p.coords.accuracy<=gpsBestFix.coords.accuracy){gpsBestFix=p;gpsBestAt=Date.now()}},()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:15000})};
+    const stopGpsWarm=()=>{if(gpsWarmWatch!==null&&navigator.geolocation){navigator.geolocation.clearWatch(gpsWarmWatch);gpsWarmWatch=null}};
+    const liftSafetyCover=()=>{coverLifted=true;$("safetyCoverEl").classList.add("lifted");$("safetyHintBtn").textContent="ล็อกฝาครอบกลับ";playSound("latch");startGpsWarm()};
+    const lockSafetyCover=()=>{coverLifted=false;$("safetyCoverEl").classList.remove("lifted");$("safetyHintBtn").textContent="เปิดฝาล็อก";stopGpsWarm()};
     const toggleSafetyCoverLock=()=>coverLifted?(lockSafetyCover(),playSound()):liftSafetyCover();
+
     function initSlide(){const rail=$("igniteRail"),knob=$("igniteKnob"),fill=$("igniteFill");let drag=false,sx=0,cx=0;const start=x=>{if(!coverLifted)return liftSafetyCover();drag=true;sx=x-cx;knob.style.transition=fill.style.transition="none"},move=x=>{if(!drag)return;const mx=rail.clientWidth-knob.clientWidth-8;cx=Math.max(0,Math.min(mx,x-sx));knob.style.transform=`translateX(${cx}px)`;fill.style.width=`${mx>0?(cx/mx)*100:0}%`},end=()=>{if(!drag)return;drag=false;const mx=rail.clientWidth-knob.clientWidth-8,r=mx>0?cx/mx:0;knob.style.transition="transform .22s";fill.style.transition="width .22s";knob.style.transform="translateX(0)";fill.style.width="0%";cx=0;if(r>=.78){appState.activeSession?handleCheckOut():handleCheckIn();setTimeout(lockSafetyCover,1000)}};knob.addEventListener("mousedown",e=>start(e.clientX));window.addEventListener("mousemove",e=>move(e.clientX));window.addEventListener("mouseup",end);knob.addEventListener("touchstart",e=>e.touches[0]&&start(e.touches[0].clientX),{passive:true});window.addEventListener("touchmove",e=>drag&&e.touches[0]&&move(e.touches[0].clientX),{passive:true});window.addEventListener("touchend",end)}
     const gasPayrollObj=r=>({id:appState.settings.empId,date:r.date,employeeName:appState.settings.empName,shift:r.shift,dayType:r.dayType,checkIn:r.checkIn,checkOut:r.checkOut,baseSalary:+r.baseSalary||0,otHours:+r.otHours||0,otRate:+r.otRate||1.5,otPay:+r.otPay||0,shiftAllowance:+r.shiftAllowance||0,totalMealAllowance:+r.totalMealAllowance||0,totalSalary:+r.totalSalary||0});
 
-    // GPS แม่นยำสูง: รอจับพิกัด <= 25 ม. หรือสูงสุด 7 วิ ไม่ใช้พิกัดเก่า
+    // GPS Ultra-Accurate: ใช้ค่า Pre-warm ถ้าแม่น <= 12 ม. และสด < 10 วิ ไม่งั้นรอจับสูงสุด 12 วิ
     function getGPSLink(){
       return new Promise(resolve=>{
         if(!navigator.geolocation)return resolve("");
-        let best=null,done=false;
-        const finish=()=>{if(done)return;done=true;navigator.geolocation.clearWatch(wid);clearTimeout(timer);if(!best)return resolve("");const{latitude:lat,longitude:lng,accuracy:acc}=best.coords;resolve(`\n📍 พิกัด (±${Math.round(acc)}ม.): https://maps.google.com/?q=${lat.toFixed(6)},${lng.toFixed(6)}`)};
-        const wid=navigator.geolocation.watchPosition(p=>{if(!best||p.coords.accuracy<best.coords.accuracy)best=p;if(p.coords.accuracy<=25)finish()},()=>{if(!best)finish()},{enableHighAccuracy:true,maximumAge:0,timeout:7000});
-        const timer=setTimeout(finish,7000);
+        const fmtPos=p=>`\n📍 พิกัด (±${Math.round(p.coords.accuracy)}ม.): https://maps.google.com/?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`;
+        if(gpsBestFix&&(Date.now()-gpsBestAt)<10000&&gpsBestFix.coords.accuracy<=12){const out=fmtPos(gpsBestFix);stopGpsWarm();return resolve(out)}
+        let best=(gpsBestFix&&(Date.now()-gpsBestAt)<15000)?gpsBestFix:null,done=false;
+        const finish=()=>{if(done)return;done=true;navigator.geolocation.clearWatch(wid);clearTimeout(timer);stopGpsWarm();resolve(best?fmtPos(best):"")};
+        const wid=navigator.geolocation.watchPosition(p=>{if(!best||p.coords.accuracy<best.coords.accuracy)best=p;if(p.coords.accuracy<=12)finish()},()=>{if(!best)finish()},{enableHighAccuracy:true,maximumAge:0,timeout:12000});
+        const timer=setTimeout(finish,12000);
       });
     }
     async function handleCheckIn(){
       const now=new Date(),date=toISO(now),time=toHHMM(now);playSound("ignite");
       appState.activeSession={id:appState.settings.empId,date,time,shift:liveShift,dayType:liveDayType,workType:liveWorkType,allowOt:liveAllowOt,synced:false};
-      saveState();refreshLive();showToast(`เข้างาน ${time} น. (กำลังจับพิกัด GPS...)`);
+      saveState();refreshLive();showToast(`เข้างาน ${time} น. (กำลังล็อกพิกัด GPS...)`);
       const gps=await getGPSLink(),msg=`⏰ [เข้างาน]\nพนักงาน: ${appState.settings.empName} (${appState.settings.empId})\nวันที่: ${toBE(date)} (${liveShift==="NIGHT"?"กะดึก":"กะเช้า"})\nเวลาเข้า: ${time} น.${gps}`;
       sendToGAS({action:"checkIn",activeSession:{...appState.activeSession},sendLine:true,lineMessage:msg},true).then(r=>{if(r.ok&&appState.activeSession){appState.activeSession.synced=true;saveState()}if(r.data?.lineError)showToast(`บันทึกแล้ว • LINE: ${r.data.lineError}`)});
     }
