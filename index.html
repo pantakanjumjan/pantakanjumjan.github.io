@@ -406,7 +406,7 @@
     const FILTERS=["MATTE","NVG","FLIR","STEEL"];
 
     let appState={settings:{empId:"50001024",empName:"นายพันธกานต์  จูมจันทร์",empDept:"MAT",startDate:"2026-08-03",bankAcc:"5052911817",hazardRate:20,gasUrl:DEF_GAS,lineTarget:DEF_UID,tgToken:DEF_TG_TOKEN,tgChatId:DEF_TG_CHAT_ID,pinCode:"",soundEnabled:true,privacyBlur:false,filterIndex:0,autoShift:true},employees:[...DEF_EMPS],records:[],leaves:[],rosterPlans:{},slipAdjustments:{},activeSession:null};
-    let liveShift="DAY",liveDayType="REGULAR",liveWorkType="FULL",liveAllowOt=true,simExtraMins=0,coverLifted=false,audioCtx=null,confirmResolver=null,pinBuffer="",pinCallback=null,toastTimer=null,showAtt=false,slipAdjTimer=null,rosterSyncTimer=null,noOtSyncTimer=null,rosterYear=new Date().getFullYear(),rosterMonth=new Date().getMonth();
+    let liveShift="DAY",liveDayType="REGULAR",liveWorkType="FULL",liveAllowOt=true,simExtraMins=0,coverLifted=false,isPunching=false,audioCtx=null,confirmResolver=null,pinBuffer="",pinCallback=null,toastTimer=null,showAtt=false,slipAdjTimer=null,rosterSyncTimer=null,noOtSyncTimer=null,rosterYear=new Date().getFullYear(),rosterMonth=new Date().getMonth();
     let gpsWarmWatch=null,gpsBestFix=null,gpsBestAt=0;
 
     const hasGas=()=>typeof google!=="undefined"&&google.script&&google.script.run;
@@ -424,7 +424,6 @@
     const saveState=()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(appState))}catch(_){}};
     const loadState=()=>{try{const raw=localStorage.getItem(STORAGE_KEY)||localStorage.getItem("TG_PK_TITAN_V1_STATE");if(raw){const p=JSON.parse(raw);appState={...appState,...p,settings:{...appState.settings,...(p.settings||{})},employees:Array.isArray(p.employees)&&p.employees.length?p.employees:[...DEF_EMPS],records:p.records||[],leaves:p.leaves||[],rosterPlans:p.rosterPlans||{},slipAdjustments:p.slipAdjustments||{}}}}catch(_){}delete appState.settings.lineToken;if(!appState.settings.gasUrl)appState.settings.gasUrl=DEF_GAS;if(!appState.settings.lineTarget)appState.settings.lineTarget=DEF_UID;if(!appState.settings.tgToken)appState.settings.tgToken=DEF_TG_TOKEN;if(!appState.settings.tgChatId)appState.settings.tgChatId=DEF_TG_CHAT_ID;saveState()};
 
-    // ยิง Telegram ตรงจากหน้าเว็บ (~0.25-0.75 วิ)
     function sendTelegramFast(text){
       const t0=performance.now(),token=(appState.settings.tgToken||DEF_TG_TOKEN).trim(),chatId=(appState.settings.tgChatId||DEF_TG_CHAT_ID).trim();
       if(!text||!token||!chatId)return Promise.resolve({ok:false,ms:0});
@@ -494,7 +493,42 @@
     const lockSafetyCover=()=>{coverLifted=false;$("safetyCoverEl").classList.remove("lifted");$("safetyHintBtn").textContent="เปิดฝาล็อก";stopGpsWarm()};
     const toggleSafetyCoverLock=()=>coverLifted?(lockSafetyCover(),playSound()):liftSafetyCover();
 
-    function initSlide(){const rail=$("igniteRail"),knob=$("igniteKnob"),fill=$("igniteFill");let drag=false,sx=0,cx=0;const start=x=>{if(!coverLifted)return liftSafetyCover();drag=true;sx=x-cx;knob.style.transition=fill.style.transition="none"},move=x=>{if(!drag)return;const mx=rail.clientWidth-knob.clientWidth-8;cx=Math.max(0,Math.min(mx,x-sx));knob.style.transform=`translateX(${cx}px)`;fill.style.width=`${mx>0?(cx/mx)*100:0}%`},end=()=>{if(!drag)return;drag=false;const mx=rail.clientWidth-knob.clientWidth-8,r=mx>0?cx/mx:0;knob.style.transition="transform .22s";fill.style.transition="width .22s";knob.style.transform="translateX(0)";fill.style.width="0%";cx=0;if(r>=.78){appState.activeSession?handleCheckOut():handleCheckIn();setTimeout(lockSafetyCover,1000)}};knob.addEventListener("mousedown",e=>start(e.clientX));window.addEventListener("mousemove",e=>move(e.clientX));window.addEventListener("mouseup",end);knob.addEventListener("touchstart",e=>e.touches[0]&&start(e.touches[0].clientX),{passive:true});window.addEventListener("touchmove",e=>drag&&e.touches[0]&&move(e.touches[0].clientX),{passive:true});window.addEventListener("touchend",end)}
+    function initSlide(){
+      const rail=$("igniteRail"),knob=$("igniteKnob"),fill=$("igniteFill");
+      let drag=false,sx=0,cx=0;
+      const start=x=>{
+        if(isPunching)return;
+        if(!coverLifted)return liftSafetyCover();
+        drag=true;sx=x-cx;knob.style.transition=fill.style.transition="none";
+      };
+      const move=x=>{
+        if(!drag||isPunching)return;
+        const mx=rail.clientWidth-knob.clientWidth-8;
+        cx=Math.max(0,Math.min(mx,x-sx));
+        knob.style.transform=`translateX(${cx}px)`;
+        fill.style.width=`${mx>0?(cx/mx)*100:0}%`;
+      };
+      const end=()=>{
+        if(!drag)return;
+        drag=false;
+        const mx=rail.clientWidth-knob.clientWidth-8,r=mx>0?cx/mx:0;
+        knob.style.transition="transform .22s";fill.style.transition="width .22s";
+        knob.style.transform="translateX(0)";fill.style.width="0%";cx=0;
+        if(r>=.78&&!isPunching){
+          isPunching=true;
+          const job=appState.activeSession?handleCheckOut():handleCheckIn();
+          Promise.resolve(job).finally(()=>{
+            setTimeout(()=>{lockSafetyCover();isPunching=false},1200);
+          });
+        }
+      };
+      knob.addEventListener("mousedown",e=>start(e.clientX));
+      window.addEventListener("mousemove",e=>move(e.clientX));
+      window.addEventListener("mouseup",end);
+      knob.addEventListener("touchstart",e=>e.touches[0]&&start(e.touches[0].clientX),{passive:true});
+      window.addEventListener("touchmove",e=>drag&&e.touches[0]&&move(e.touches[0].clientX),{passive:true});
+      window.addEventListener("touchend",end);
+    }
     const gasPayrollObj=r=>({id:appState.settings.empId,date:r.date,employeeName:appState.settings.empName,shift:r.shift,dayType:r.dayType,checkIn:r.checkIn,checkOut:r.checkOut,baseSalary:+r.baseSalary||0,otHours:+r.otHours||0,otRate:+r.otRate||1.5,otPay:+r.otPay||0,shiftAllowance:+r.shiftAllowance||0,totalMealAllowance:+r.totalMealAllowance||0,totalSalary:+r.totalSalary||0});
 
     function getGPSLink(){
@@ -514,21 +548,20 @@
       saveState();refreshLive();
       const baseMsg=`⏰ [เข้างาน]\nพนักงาน: ${appState.settings.empName} (${appState.settings.empId})\nวันที่: ${toBE(date)} (${liveShift==="NIGHT"?"กะดึก":"กะเช้า"})\nเวลาเข้า: ${time} น.`;
       sendTelegramFast(baseMsg).then(t=>{if(t.ok)showToast(`เข้างาน ${time} น. • TG เด้งแล้ว (${t.ms} ms)`)});
-      const gps=await getGPSLink(),fullMsg=baseMsg+gps;
-      if(gps)sendTelegramFast(`📍 อัปเดตพิกัด [เข้างาน • ${appState.settings.empId}]${gps}`);
-      sendToGAS({action:"checkIn",activeSession:{...appState.activeSession},sendLine:true,lineMessage:fullMsg},true).then(r=>{if(r.ok&&appState.activeSession){appState.activeSession.synced=true;saveState()}if(r.data?.lineError)showToast(`บันทึกแล้ว • LINE: ${r.data.lineError}`)});
+      sendToGAS({action:"checkIn",activeSession:{...appState.activeSession},sendLine:true,lineMessage:baseMsg},true).then(r=>{if(r.ok&&appState.activeSession){appState.activeSession.synced=true;saveState()}if(r.data?.lineError)showToast(`บันทึกแล้ว • LINE: ${r.data.lineError}`)});
+      getGPSLink().then(gps=>{if(gps)sendTelegramFast(`📍 พิกัด [เข้างาน • ${appState.settings.empId}]${gps}`)});
     }
     async function handleCheckOut(){
       const s=appState.activeSession;if(!s)return;
+      appState.activeSession=null;
       const outTime=toHHMM(new Date()),allowOt=s.allowOt!==false;playSound("ignite");
       const rec={date:s.date,shift:s.shift,dayType:s.dayType,workType:s.workType,allowOt,checkIn:padTime(s.time)||s.time,checkOut:outTime,...calcPayroll(s.shift,s.dayType,s.time,outTime,s.workType,allowOt)};
-      appState.records=appState.records.filter(r=>r.date!==rec.date);appState.records.push(rec);appState.activeSession=null;
+      appState.records=appState.records.filter(r=>r.date!==rec.date);appState.records.push(rec);
       saveState();refreshAll();
       const baseMsg=`✅ [ออกงาน]\nพนักงาน: ${appState.settings.empName} (${appState.settings.empId})\nวันที่: ${toBE(rec.date)} (${rec.shift==="NIGHT"?"กะดึก":"กะเช้า"} / ${rec.dayType==="HOLIDAY"?"วันหยุด":"วันปกติ"})\nเวลา: ${rec.checkIn} - ${rec.checkOut} (${rec.workedHours} ชม. | OT ${rec.otHours} ชม.)\n💰 สุทธิวันนี้: ${fmt(rec.totalSalary)} บาท`;
       sendTelegramFast(baseMsg).then(t=>{if(t.ok)showToast(`ออกงาน ${outTime} น. • TG เด้งแล้ว (${t.ms} ms)`)});
-      const gps=await getGPSLink(),fullMsg=baseMsg+gps;
-      if(gps)sendTelegramFast(`📍 อัปเดตพิกัด [ออกงาน • ${appState.settings.empId}]${gps}`);
-      sendToGAS({action:"checkOut",id:appState.settings.empId,clearActiveSession:true,sendLine:true,payrolls:[gasPayrollObj(rec)],lineMessage:fullMsg},true).then(r=>{if(r.data?.lineError)showToast(`บันทึกแล้ว • LINE: ${r.data.lineError}`)});
+      sendToGAS({action:"checkOut",id:appState.settings.empId,clearActiveSession:true,sendLine:true,payrolls:[gasPayrollObj(rec)],lineMessage:baseMsg},true).then(r=>{if(r.data?.lineError)showToast(`บันทึกแล้ว • LINE: ${r.data.lineError}`)});
+      getGPSLink().then(gps=>{if(gps)sendTelegramFast(`📍 พิกัด [ออกงาน • ${appState.settings.empId}]${gps}`)});
     }
     function refreshLive(){const s=appState.activeSession,today=appState.records.find(r=>r.date===toISO());$("igniteRail").className=`ignite-rail bg-[#09090b] border ${s?"border-red-500/40":"border-white/10"} flex items-center justify-center`;$("igniteFill").className=`ignite-fill ${s?"bg-red-500/20":"bg-amber-500/20"}`;$("igniteKnob").className=`ignite-knob ${s?"bg-red-600 text-white":"bg-zinc-100 text-zinc-950"}`;$("igniteKnob").innerHTML=`<i class="fa-solid fa-${s?"stop":"arrow-right"} text-sm"></i>`;$("igniteLabel").className=`relative z-0 text-xs font-semibold ${s?"text-red-300":"text-zinc-300"} pl-10 pointer-events-none`;$("igniteLabel").textContent=s?"เลื่อนขวาเพื่อออกงาน":"เลื่อนขวาเพื่อเข้างาน";$("dispCheckIn").textContent=s?s.time:(today?today.checkIn:"--:--");$("dispCheckOut").textContent=s?"--:--":(today?today.checkOut:"--:--");$("inStateLabel").textContent=(s||today)?"เข้าแล้ว":"รอเข้า";$("outStateLabel").textContent=today&&!s?"ออกแล้ว":"รอออก";$("dutyStatusBadge").textContent=s?"กำลังปฏิบัติงาน":(today?"เลิกงานแล้ว":"รอเข้างาน")}
     function startClock(){
@@ -603,7 +636,7 @@
     const requestOpenPayslip=()=>requirePin("กรอก PIN เพื่อเปิดสลิป A5",()=>{if($("cutoffSelect").value==="2000-01-01|2099-12-31"){$("cutoffSelect").selectedIndex=new Date().getDate()<=15?1:0;renderSummaryTab()}$("mobileSlipFallback").classList.add("hidden");renderSlip(true);$("payslipModal").classList.remove("hidden");playSound("latch")});
     const closePayslipModal=()=>$("payslipModal").classList.add("hidden"),toggleSlipAdjustPanel=()=>$("slipAdjustPanel").classList.toggle("hidden"),toggleAttendanceSheet=()=>{showAtt=!showAtt;$("attendanceAttachmentBox").classList.toggle("hidden",!showAtt);if(showAtt)renderSlip(false)};
     function getSlipData(){const{key,start,end}=getCutoff(),recs=appState.records.filter(r=>r.date>=start&&r.date<=end);let nd=0,bt=0,o15h=0,o15p=0,o20h=0,o20p=0,o30h=0,o30p=0,sp=0,nmp=0,omp=0;recs.forEach(r=>{if(r.baseSalary>0){nd+=r.workType==="HALF"?.5:(r.workedHours>=8?1:+(r.workedHours/8).toFixed(2));bt+=r.baseSalary}if(r.dayType==="HOLIDAY"){o20h+=r.ot20Hours||0;o20p+=r.ot20Pay||0;o30h+=r.ot30Hours||0;o30p+=r.ot30Pay||0}else{o15h+=r.otHours||0;o15p+=r.otPay||0}sp+=r.shiftAllowance||0;nmp+=r.normalMeal||0;omp+=r.otMeal||0});const vacAmt=paidVacDays(appState.leaves,start,end)*400,prevY=calcPrevYTD(appState.records,appState.leaves,start),sv=appState.slipAdjustments[key]||{},adj={diligence:sv.diligence??calcDiligence(appState.records,appState.leaves,start),hazard:sv.hazard??calcHazard(appState.records,start).amount,bonus:sv.bonus??0,otherInc:sv.otherIncome??sv.otherInc??0,uniform:sv.uniform??0,sso:sv.socSec??sv.sso??calcSSO(appState.records,start),medical:sv.medical??0,otherDed:sv.otherDed??0,slf:sv.studentLoan??sv.slf??0,garnish:sv.garnish??0,ytdIncBase:sv.baseYTDEarnings??prevY.ytdEarnings,ytdSsoBase:sv.baseYTDSocial??prevY.ytdSocial},totalEarn=bt+o15p+o20p+o30p+sp+omp+adj.diligence+vacAmt+adj.otherInc+nmp+adj.bonus+adj.hazard,totalDed=adj.uniform+adj.sso+adj.medical+adj.otherDed+adj.slf+adj.garnish,payISO=payDateISO(start);return{key,start,end,payISO,recs,nd,bt,o15h,o15p,o20h,o20p,o30h,o30p,sp,nmp,omp,vacAmt,adj,totalEarn,totalDed,netPay:Math.max(0,totalEarn-totalDed),ytdInc:adj.ytdIncBase+totalEarn,ytdSso:adj.ytdSsoBase+adj.sso}}
-    function renderSlip(fill=false){const d=getSlipData(),s=appState.settings;if(fill)[["adjDiligence",d.adj.diligence],["adjHazard",d.adj.hazard],["adjBonus",d.adj.bonus],["adjOtherInc",d.adj.otherInc],["adjUniform",d.adj.uniform],["adjSso",d.adj.sso],["adjMedical",d.adj.medical],["adjOtherDed",d.adj.otherDed],["adjSlf",d.adj.slf],["adjGarnish",d.adj.garnish],["adjYtdIncBase",d.adj.ytdIncBase],["adjYtdSsoBase",d.adj.ytdSsoBase]].forEach(([id,v])=>$(id).value=v);[["slipEmpId",s.empId],["slipEmpName",s.empName],["slipEmpDept",s.empDept||"MAT"],["slipStartDate",s.startDate||""],["slipBankAcc",s.bankAcc||""],["slE1","400.00"],["slE2q",fmt(d.nd)],["slE2",fmt(d.bt)],["slE4q",fmt(d.o15h*60)],["slE4",fmt(d.o15p)],["slE5q",fmt(d.o20h*60)],["slE5",fmt(d.o20p)],["slE6q",fmt(d.o30h*60)],["slE6",fmt(d.o30p)],["slE7",fmt(d.sp)],["slE8",fmt(d.omp)],["slE9",fmt(d.adj.diligence)],["slE10",fmt(d.vacAmt)],["slE13",fmt(d.adj.otherInc)],["slE14",fmt(d.nmp)],["slE15",fmt(d.adj.bonus)],["slE16",fmt(d.adj.hazard)],["slD1",fmt(d.adj.uniform)],["slD2",fmt(d.adj.sso)],["slD3",fmt(d.adj.medical)],["slD4",fmt(d.adj.otherDed)],["slD5",fmt(d.adj.slf)],["slD6",fmt(d.adj.garnish)],["slTotalEarn",fmt(d.totalEarn)],["slTotalDed",fmt(d.totalDed)],["slPayDate",toBE(d.payISO)],["slYtdInc",fmt(d.ytdInc)],["slYtdSso",fmt(d.ytdSso)],["slNetPay",fmt(d.netPay)],["slDocId",`E_PaySlip : ID:${d.payISO.replace(/-/g,"")}-${s.empId} (${APP_BRAND})`]].forEach(([id,v])=>$(id).textContent=v);$("attPeriodTag").textContent=`งวด ${toBE(d.start)} - ${toBE(d.end)}`;const asc=[...d.recs].sort((a,b)=>a.date.localeCompare(b.date));$("attendanceSheetBody").innerHTML=asc.length?asc.map(r=>`<tr class="border-b border-gray-300"><td class="border-r border-black py-0.5">${toBE(r.date)}</td><td class="border-r border-black py-0.5">${r.shift==="NIGHT"?"ดึก":"เช้า"}</td><td class="border-r border-black py-0.5">${r.dayType==="HOLIDAY"?"หยุด":r.workType==="HALF"?"ครึ่ง":"ปกติ"}</td><td class="border-r border-black py-0.5">${esc(r.checkIn)}</td><td class="border-r border-black py-0.5">${esc(r.checkOut)}</td><td class="border-r border-black py-0.5">${r.dayType==="REGULAR"?r.workedHours.toFixed(2):"-"}</td><td class="border-r border-black py-0.5">${r.dayType==="REGULAR"&&r.otHours>0?r.otHours.toFixed(2):"-"}</td><td class="border-r border-black py-0.5">${r.ot20Hours>0?r.ot20Hours.toFixed(2):"-"}</td><td class="border-r border-black py-0.5">${r.ot30Hours>0?r.ot30Hours.toFixed(2):"-"}</td><td class="border-r border-black py-0.5">${fmt((r.shiftAllowance||0)+(r.totalMealAllowance||0))}</td><td class="py-0.5 font-bold">${fmt(r.totalSalary)}</td></tr>`).join(""):`<tr><td colspan="11" class="py-2 text-gray-500">ไม่มีข้อมูล</td></tr>`}
+    function renderSlip(fill=false){const d=getSlipData(),s=appState.settings;if(fill)[["adjDiligence",d.adj.diligence],["adjHazard",d.adj.hazard],["adjBonus",d.adj.bonus],["adjOtherInc",d.adj.otherInc],["adjUniform",d.adj.uniform],["adjSso",d.adj.sso],["adjMedical",d.adj.medical],["adjOtherDed",d.adj.otherDed],["adjSlf",d.adj.slf],["adjGarnish",d.adj.garnish],["adjYtdIncBase",d.adj.ytdIncBase],["adjYtdSsoBase",d.adj.ytdSsoBase]].forEach(([id,v])=>$(id).value=v);[["slipEmpId",s.empId],["slipEmpName",s.empName],["slipEmpDept",s.empDept||"MAT"],["slipStartDate",s.startDate||""],["slipBankAcc",s.bankAcc||""],["slE1","400.00"],["slE2q",fmt(d.nd)],["slE2",fmt(d.bt)],["slE4q",fmt(d.o15h*60)],["slE4",fmt(d.o15p)],["slE5q",fmt(d.o20h*60)],["slE5",fmt(d.o20p)],["slE6q",fmt(d.o30h*60)],["slE6",fmt(d.o30p)],["slE7",fmt(d.sp)],["slE8",fmt(d.omp)],["slE9",fmt(d.adj.diligence)],["slE10",fmt(d.vacAmt)],["slE13",fmt(d.adj.otherInc)],["slE14",fmt(d.nmp)],["slE15",fmt(d.adj.bonus)],["slE16",fmt(d.adj.hazard)],["slD1",fmt(d.adj.uniform)],["slD2",fmt(d.adj.sso)],["slD3",fmt(d.medical)],["slD4",fmt(d.otherDed)],["slD5",fmt(d.slf)],["slD6",fmt(d.garnish)],["slTotalEarn",fmt(d.totalEarn)],["slTotalDed",fmt(d.totalDed)],["slPayDate",toBE(d.payISO)],["slYtdInc",fmt(d.ytdInc)],["slYtdSso",fmt(d.ytdSso)],["slNetPay",fmt(d.netPay)],["slDocId",`E_PaySlip : ID:${d.payISO.replace(/-/g,"")}-${s.empId} (${APP_BRAND})`]].forEach(([id,v])=>$(id).textContent=v);$("attPeriodTag").textContent=`งวด ${toBE(d.start)} - ${toBE(d.end)}`;const asc=[...d.recs].sort((a,b)=>a.date.localeCompare(b.date));$("attendanceSheetBody").innerHTML=asc.length?asc.map(r=>`<tr class="border-b border-gray-300"><td class="border-r border-black py-0.5">${toBE(r.date)}</td><td class="border-r border-black py-0.5">${r.shift==="NIGHT"?"ดึก":"เช้า"}</td><td class="border-r border-black py-0.5">${r.dayType==="HOLIDAY"?"หยุด":r.workType==="HALF"?"ครึ่ง":"ปกติ"}</td><td class="border-r border-black py-0.5">${esc(r.checkIn)}</td><td class="border-r border-black py-0.5">${esc(r.checkOut)}</td><td class="border-r border-black py-0.5">${r.dayType==="REGULAR"?r.workedHours.toFixed(2):"-"}</td><td class="border-r border-black py-0.5">${r.dayType==="REGULAR"&&r.otHours>0?r.otHours.toFixed(2):"-"}</td><td class="border-r border-black py-0.5">${r.ot20Hours>0?r.ot20Hours.toFixed(2):"-"}</td><td class="border-r border-black py-0.5">${r.ot30Hours>0?r.ot30Hours.toFixed(2):"-"}</td><td class="border-r border-black py-0.5">${fmt((r.shiftAllowance||0)+(r.totalMealAllowance||0))}</td><td class="py-0.5 font-bold">${fmt(r.totalSalary)}</td></tr>`).join(""):`<tr><td colspan="11" class="py-2 text-gray-500">ไม่มีข้อมูล</td></tr>`}
     function saveSlipAdj(){const{key}=getCutoff(),obj={diligence:+$("adjDiligence").value||0,hazard:+$("adjHazard").value||0,bonus:+$("adjBonus").value||0,otherIncome:+$("adjOtherInc").value||0,uniform:+$("adjUniform").value||0,socSec:+$("adjSso").value||0,medical:+$("adjMedical").value||0,otherDed:+$("adjOtherDed").value||0,studentLoan:+$("adjSlf").value||0,garnish:+$("adjGarnish").value||0,baseYTDEarnings:+$("adjYtdIncBase").value||0,baseYTDSocial:+$("adjYtdSsoBase").value||0};appState.slipAdjustments[key]=obj;saveState();renderSlip(false);clearTimeout(slipAdjTimer);slipAdjTimer=setTimeout(()=>sendToGAS({action:"saveSlipAdj",storageKey:`slip_adj_${appState.settings.empId}_${key}`,adjustment:obj,sendLine:false},true),800)}
     const pullPrevYTDToInputs=()=>{const p=calcPrevYTD(appState.records,appState.leaves,getCutoff().start);$("adjYtdIncBase").value=p.ytdEarnings;$("adjYtdSsoBase").value=p.ytdSocial;saveSlipAdj();showToast(`ดึงยอดสะสม ${fmt(p.ytdEarnings)} ฿`)};
     const resetSlipAdj=()=>{const{key}=getCutoff();delete appState.slipAdjustments[key];saveState();renderSlip(true);sendToGAS({action:"deleteSlipAdj",storageKey:`slip_adj_${appState.settings.empId}_${key}`,sendLine:false},true);showToast("รีเซ็ตแล้ว")};
@@ -627,7 +660,8 @@
       const url=appState.settings.gasUrl||DEF_GAS,body={sendLine:false,lineMessage:"",...payload,userId:appState.settings.lineTarget||DEF_UID};setConnBadge("SYNCING");
       if(hasGas())return new Promise(res=>google.script.run.withSuccessHandler(r=>{const d=typeof r==="string"?JSON.parse(r):r,ok=Boolean(d&&d.status!=="error");setConnBadge(ok?"LINKED":"ERROR");if(!silent)showToast(d?.message||(ok?"ซิงค์แล้ว":"ผิดพลาด"));res({ok,message:d?.message||"",data:d})}).withFailureHandler(()=>{setConnBadge("ERROR");res({ok:false,message:"GAS Error"})}).processWebAppPayload(body));
       if(isSandbox()){setConnBadge("SANDBOX");return{ok:false,message:"Sandbox"}}
-      try{const r=await fetch(url,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});let data=null;try{data=await r.json()}catch(_){}const ok=r.ok&&!!data&&data.status!=="error",msg=!data?"เซิร์ฟเวอร์ตอบกลับผิดพลาด":(data?.lineError?`Sheets OK • LINE: ${data.lineError}`:(data?.message||(ok?"ส่งแล้ว":"ไม่สำเร็จ")));setConnBadge(ok?"LINKED":"ERROR");if(!silent)showToast(msg);return{ok,message:msg,data}}catch(_){setConnBadge("ERROR");if(!silent)showToast("เชื่อมต่อ GAS ไม่สำเร็จ");return{ok:false,message:"Network error"}}
+      const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);
+      try{const r=await fetch(url,{method:"POST",redirect:"follow",keepalive:true,signal:ctrl.signal,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});clearTimeout(timer);let data=null;try{data=await r.json()}catch(_){}const ok=r.ok&&!!data&&data.status!=="error",msg=!data?"เซิร์ฟเวอร์ตอบกลับผิดพลาด":(data?.lineError?`Sheets OK • LINE: ${data.lineError}`:(data?.message||(ok?"ส่งแล้ว":"ไม่สำเร็จ")));setConnBadge(ok?"LINKED":"ERROR");if(!silent)showToast(msg);return{ok,message:msg,data}}catch(err){clearTimeout(timer);setConnBadge("ERROR");const isAbort=err?.name==="AbortError";if(!silent)showToast(isAbort?"ซิงค์ GAS เกินเวลา (เก็บไว้ในเครื่องแล้ว)":"เชื่อมต่อ GAS ไม่สำเร็จ");return{ok:false,message:isAbort?"Timeout":"Network error"}}
     }
     function mergePulled(data,silent=false){
       if(data?.status!=="success"){setConnBadge("ERROR");if(!silent)showToast(data?.message||"ดึงข้อมูลไม่สำเร็จ");return}
