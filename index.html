@@ -459,7 +459,7 @@
 
   <nav class="bottom-nav no-print"><div id="bottomNavBar" class="max-w-lg mx-auto grid grid-cols-5"></div></nav>
 
-  <!-- A5 PAYSLIP MODAL -->
+  <!-- A5 PAYSLIP MODAL (ORIGINAL LAYOUT PRESERVED) -->
   <div id="payslipModal" class="fixed inset-0 z-50 hidden modal-backdrop overflow-y-auto p-2 sm:p-4">
     <div class="max-w-[880px] mx-auto space-y-3 pb-10">
       <div class="no-print card p-2.5 flex flex-wrap items-center justify-between gap-2 sticky top-2 z-30 shadow-lg">
@@ -582,9 +582,6 @@
       { id: "TEST", name: "TEST SYSTEM", dept: "QA", startDate: "2026-01-01", bankAcc: "0000000000", refPeriod: "", refYtdEarnings: 0, refYtdSocial: 0 }
     ];
 
-    // เสาร์ทำงานตามปฏิทินจริง:
-    // ปี 2026 (16 วัน): ม.ค.17,31 | ก.พ.14,28 | มี.ค.14,28 | เม.ย.25 | พ.ค.9 | มิ.ย.6,20 | ก.ค.18 | ส.ค.1,15 | ก.ย.12 | ต.ค.31 | ธ.ค.19
-    // ปี 2027 (16 วัน): ตัด 20 มี.ค., 4 ธ.ค., 25 ธ.ค. ออกเป็นวันหยุด
     const WORK_SATS = new Set([
       "2026-01-17","2026-01-31","2026-02-14","2026-02-28","2026-03-14","2026-03-28",
       "2026-04-25","2026-05-09","2026-06-06","2026-06-20","2026-07-18",
@@ -596,9 +593,6 @@
     ]);
     const SPEC_WORK = new Set([]);
 
-    // วันหยุดบริษัทตามปฏิทินจริง:
-    // ปี 2026 (14 ประเพณี + 12 พิเศษ = 26 วันทำงานที่หยุด; รวม 7 ธ.ค. ชดเชยวันพ่อ)
-    // ปี 2027 (15 ประเพณี + 12 พิเศษ = 27 วัน; 6 เม.ย. และ 10 ธ.ค. 2027 ทำงานปกติ)
     const HOLIDAYS = new Set([
       "2026-01-01","2026-01-02","2026-03-02","2026-03-03",
       "2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17",
@@ -618,7 +612,6 @@
       "2027-12-06","2027-12-27","2027-12-28","2027-12-29","2027-12-30","2027-12-31"
     ]);
 
-    // วันหยุดประเพณีจ่ายเงิน 400฿ สำหรับพนักงาน SUBCONTRACT ปี 2569 (13 วัน) + ปี 2570 (13 วัน)
     const PAID_TRAD_HOLIDAYS = new Set([
       "2026-01-01","2026-03-03","2026-04-13","2026-04-14","2026-04-15",
       "2026-05-01","2026-05-04","2026-06-03","2026-07-28","2026-07-29",
@@ -628,7 +621,6 @@
       "2027-10-13","2027-12-06","2027-12-31"
     ]);
 
-    // วันกิจกรรมบริษัทปี 2026 & 2027 (ทับวันหยุดสัปดาห์)
     const EVENT_DAYS = {
       "2026-07-11": { label: "เที่ยวบ.", tip: "Company tour (11-12 ก.ค. 2569)" },
       "2026-07-12": { label: "เที่ยวบ.", tip: "Company tour (11-12 ก.ค. 2569)" },
@@ -641,9 +633,6 @@
       "2027-12-11": { label: "งานปีใหม่", tip: "Sport day & New Year party (11 ธ.ค. 2570)" }
     };
 
-    // กะ A ตามปฏิทิน TG 2026 & 2027 (สลับทุก 2 สัปดาห์): ชมพู = กะเช้า (DAY), ขาว = กะดึก (NIGHT)
-    // ปี 2026: เริ่มรอบชมพู 2 สัปดาห์ที่จันทร์ 12 ม.ค. 2026 (5-9 ม.ค. ขาว, 12-23 ม.ค. ชมพู ... 14-25 ธ.ค. ชมพู, 28-31 ธ.ค. ขาว)
-    // ปี 2027: เริ่มรอบชมพูที่สัปดาห์ 4-8 ม.ค. 2027 (anchor จันทร์ 28 ธ.ค. 2026 -> 4-8 ม.ค. ชมพู, 11-22 ม.ค. ขาว, 25 ม.ค.-5 ก.พ. ชมพู)
     const SHIFT_2026_ANCHOR_UTC = Date.UTC(2026, 0, 12);
     const SHIFT_2027_ANCHOR_UTC = Date.UTC(2026, 11, 28);
     function getCalendarShift(iso) {
@@ -822,15 +811,14 @@
       return `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`;
     }
 
-    // คำนวณรายได้รายวัน (ค่าแรงปกติ 400฿, ครึ่งวัน 200฿, OT 1.5x/2.0x/3.0x, ค่ากะดึก 55฿, ค่าอาหาร 10/+25/50/75฿)
     function calcDayPay({ shift = "DAY", dayType = "REGULAR", workType = "FULL", checkIn = "08:00", checkOut = "16:50", allowOt = true }) {
       const inM = toMin(checkIn);
       let outM = toMin(checkOut);
       if (outM <= inM) outM += 1440;
       const rawMin = Math.max(0, outM - inM);
       const shiftStart = shift === "NIGHT" ? 20 * 60 : 8 * 60;
-      const normalEnd = shiftStart + 530; // 8 ชม. 50 นาที (รวมพัก 50 นาที -> 16:50 หรือ 04:50)
-      const otStart = normalEnd + 20;     // พัก 20 นาทีก่อนเริ่ม OT -> 17:10 หรือ 05:10
+      const normalEnd = shiftStart + 530;
+      const otStart = normalEnd + 20;
 
       let basePay = 0, ot15Hrs = 0, ot20Hrs = 0, ot30Hrs = 0;
       let ot15Pay = 0, ot20Pay = 0, ot30Pay = 0;
@@ -872,7 +860,6 @@
       };
     }
 
-    // สร้างรายการรอบตัดยอด (1-15 และ 16-สิ้นเดือน) ตั้งแต่ ม.ค. 2026 ถึง ธ.ค. 2027
     function buildCutoffList() {
       const list = [];
       const startY = 2026, startM = 1, endY = 2027, endM = 12;
@@ -2068,7 +2055,7 @@
     }
 
     // =========================================================================
-    // 11. A5 PAYSLIP MODAL
+    // 11. A5 PAYSLIP MODAL (ORIGINAL LOGIC & LAYOUT PRESERVED)
     // =========================================================================
     function requestOpenPayslip() {
       requirePin("ใส่ PIN 4 หลักเพื่อเปิดสลิปเงินเดือน A5", openPayslipModal);
