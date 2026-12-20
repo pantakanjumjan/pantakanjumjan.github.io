@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-  <meta name="theme-color" content="#f5f6f8" id="metaThemeColor" />
+  <meta name="theme-color" content="#f4f5f7" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-  <title>TG Time • ระบบลงเวลา</title>
+  <title>TG Time • ระบบลงเวลา &amp; เงินเดือน</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -24,11 +24,19 @@
       --text-2:#4b5563;
       --muted:#6b7280;
       --brand:#c81e1e;
-      --brand-soft:rgba(200,30,30,.08);
+      --brand-soft:rgba(200,30,30,.09);
       --ok:#15803d;
-      --ok-soft:rgba(21,128,61,.1);
+      --ok-soft:rgba(21,128,61,.11);
       --warn:#b45309;
-      --warn-soft:rgba(180,83,9,.1);
+      --warn-soft:rgba(180,83,9,.11);
+      --info:#2563eb;
+      --info-soft:rgba(37,99,235,.11);
+      --pink-bg:#fdf2f8;
+      --pink-bd:#f472b6;
+      --pink-fg:#be185d;
+      --white-bg:#ffffff;
+      --white-bd:#cbd5e1;
+      --white-fg:#334155;
       --primary-bg:#111827;
       --primary-fg:#ffffff;
       --rail-bg:#e9ecef;
@@ -44,11 +52,19 @@
       --text-2:#d1d5db;
       --muted:#9ca3af;
       --brand:#ef4444;
-      --brand-soft:rgba(239,68,68,.14);
+      --brand-soft:rgba(239,68,68,.15);
       --ok:#22c55e;
-      --ok-soft:rgba(34,197,94,.14);
+      --ok-soft:rgba(34,197,94,.15);
       --warn:#f59e0b;
-      --warn-soft:rgba(245,158,11,.14);
+      --warn-soft:rgba(245,158,11,.15);
+      --info:#60a5fa;
+      --info-soft:rgba(96,165,250,.16);
+      --pink-bg:rgba(236,72,153,.16);
+      --pink-bd:rgba(244,114,182,.55);
+      --pink-fg:#f9a8d4;
+      --white-bg:#232833;
+      --white-bd:#475569;
+      --white-fg:#e2e8f0;
       --primary-bg:#f3f4f6;
       --primary-fg:#111827;
       --rail-bg:#111318;
@@ -109,7 +125,7 @@
       position:relative;height:52px;border-radius:11px;overflow:hidden;
       touch-action:none;user-select:none;background:var(--rail-bg);border:1px solid var(--border);
     }
-    .ignite-fill{position:absolute;inset:0 auto 0 0;width:0%;pointer-events:none}
+    .ignite-fill{position:absolute;inset:0 auto 0 0;width:0%;pointer-events:none;transition:width .05s linear}
     .ignite-knob{
       position:absolute;top:4px;left:4px;width:42px;height:42px;border-radius:8px;
       display:flex;align-items:center;justify-content:center;cursor:grab;z-index:10;touch-action:none;
@@ -124,13 +140,27 @@
     .nav-idle{color:var(--muted)}
     .modal-backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
     .t-muted{color:var(--muted)}.t-sub{color:var(--text-2)}.b-line{border-color:var(--border)}
+    .roster-cell{
+      border-radius:9px;padding:5px 2px;min-height:54px;
+      display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+      border:1px solid var(--border);cursor:pointer;position:relative;transition:transform .08s ease;
+    }
+    .roster-cell:active{transform:scale(.95)}
+    .rc-pink{background:var(--pink-bg);border-color:var(--pink-bd);color:var(--pink-fg)}
+    .rc-white{background:var(--white-bg);border-color:var(--white-bd);color:var(--white-fg)}
+    .rc-hol{background:var(--brand-soft);border-color:rgba(200,30,30,.28);color:var(--brand)}
+    .rc-trad{background:var(--ok-soft);border-color:rgba(21,128,61,.32);color:var(--ok)}
+    .rc-event{background:var(--info-soft);border-color:rgba(37,99,235,.32);color:var(--info)}
+    .rc-hol-work{background:var(--brand);border-color:var(--brand);color:#fff}
+    .rc-today{box-shadow:0 0 0 2px var(--text)}
     ::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
     .payslip-paper{font-family:'Sarabun',sans-serif!important;background:#fff!important;color:#000!important;width:840px;min-width:840px;font-style:italic}
-    .payslip-paper *{font-family:'Sarabun',sans-serif}.payslip-paper table{border-collapse:collapse}.payslip-no-italic{font-style:normal!important}
+    .payslip-paper *{font-family:'Sarabun',sans-serif;color:#000}.payslip-paper table{border-collapse:collapse}.payslip-no-italic{font-style:normal!important}
     @media print{@page{size:A5 landscape;margin:5mm}body *{visibility:hidden!important}#payslipModal,#payslipModal *{visibility:visible!important}#payslipModal{position:fixed!important;inset:0!important;background:#fff!important;padding:0!important;overflow:visible!important}.no-print{display:none!important}#payslipCaptureContent{width:100%!important;min-width:0!important;margin:0 auto!important;box-shadow:none!important}}
   </style>
 </head>
 <body>
+  <!-- HEADER -->
   <header class="app-header sticky top-0 z-30 px-3.5 pb-2.5">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -141,7 +171,10 @@
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="font-bold text-[14px] truncate">TG Time</span>
-            <span id="cloudSyncPill" onclick="pullFromGoogleSheets(false)" class="cursor-pointer px-1.5 py-0.5 rounded text-[10px] font-mono font-medium shrink-0 flex items-center gap-1" style="background:var(--surface-2);border:1px solid var(--border);color:var(--muted)"><span id="cloudDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span id="cloudPillLabel">พร้อม</span></span>
+            <span id="cloudSyncPill" onclick="pullFromGoogleSheets(false)" class="cursor-pointer px-1.5 py-0.5 rounded text-[10px] font-mono font-medium shrink-0 flex items-center gap-1" style="background:var(--surface-2);border:1px solid var(--border);color:var(--muted)">
+              <span id="cloudDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span id="cloudPillLabel">พร้อม</span>
+            </span>
           </div>
           <select id="empSwitcher" onchange="switchEmployee(this.value)" class="mt-0.5 bg-transparent text-[11.5px] t-muted truncate max-w-full outline-none cursor-pointer"></select>
         </div>
@@ -156,15 +189,16 @@
   </header>
 
   <main class="max-w-lg mx-auto px-3.5 pt-3.5 space-y-3">
-    <!-- TAB 1: บันทึกสด -->
+    <!-- TAB 1: ลงเวลาสด -->
     <section id="tab-1" class="tab-panel space-y-3">
       <div class="card p-4 space-y-4">
         <div class="flex items-center justify-between gap-2 pb-3 border-b b-line">
           <div class="min-w-0">
             <div id="liveDateThai" class="text-[13px] font-semibold truncate">--/--/----</div>
-            <div class="text-[11px] t-muted mt-0.5 flex items-center gap-1.5">
+            <div class="text-[11px] t-muted mt-0.5 flex items-center gap-1.5 flex-wrap">
               <span id="dutyDot" class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
               <span id="dutyStatusBadge">รอเข้างาน</span>
+              <span id="todayCalShiftPill" class="px-1.5 py-0.5 rounded text-[10px] font-medium"></span>
             </div>
           </div>
           <button type="button" onclick="requestOpenPayslip()" class="press-fx btn-ghost px-3 py-1.5 text-[12px] flex items-center gap-1.5 shrink-0">
@@ -172,8 +206,7 @@
           </button>
         </div>
 
-        <!-- เวลาปัจจุบัน + แถบความคืบหน้ากะ -->
-        <div class="text-center py-2 space-y-2.5">
+        <div class="text-center py-1.5 space-y-2.5">
           <div id="liveDigitalClock" class="font-mono text-4xl font-bold tracking-tight">00:00:00</div>
           <div class="max-w-xs mx-auto space-y-1">
             <div class="flex items-center justify-between text-[11px] t-muted">
@@ -232,7 +265,7 @@
         </div>
       </div>
 
-      <!-- การ์ดตั้งค่ากะ & คำนวณรายได้วันนี้ -->
+      <!-- ตั้งค่ากะ & ประมาณการวันนี้ -->
       <div class="card p-4 space-y-3.5">
         <div class="flex items-center justify-between pb-2.5 border-b b-line">
           <div class="flex items-center gap-2">
@@ -270,11 +303,11 @@
       </div>
     </section>
 
-    <!-- TAB 2: ย้อนหลัง -->
+    <!-- TAB 2: บันทึกย้อนหลัง -->
     <section id="tab-2" class="tab-panel hidden space-y-3">
       <div class="card p-4 space-y-3.5">
         <div class="flex items-center justify-between border-b b-line pb-2.5">
-          <div><h2 class="font-semibold text-[14px]">บันทึกเวลาย้อนหลัง</h2><p class="text-[11.5px] t-muted">เช้า 08:00–16:50 · ดึก 20:00–04:50 (OT สูงสุด 2 ชม.)</p></div>
+          <div><h2 class="font-semibold text-[14px]">บันทึกเวลาย้อนหลัง</h2><p class="text-[11.5px] t-muted">เช้า 08:00–16:50 · ดึก 20:00–04:50 (พัก 20 นาทีก่อน OT)</p></div>
           <span id="manualExistingTag" class="hidden px-2 py-0.5 rounded text-[10.5px] font-medium" style="background:var(--warn-soft);color:var(--warn)">มีข้อมูลเดิม</span>
         </div>
         <div class="sub-box p-2.5 space-y-2">
@@ -284,7 +317,7 @@
         <form id="manualForm" onsubmit="submitManualForm(event)" class="space-y-3 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div><label class="block text-[11.5px] t-muted mb-1">วันที่ทำงาน</label><input type="date" id="manualDate" required onchange="loadExistingManualDate()" class="font-mono" /></div>
-            <div><label class="block text-[11.5px] t-muted mb-1">กะการทำงาน</label><select id="manualShift" onchange="updateManualPreview()" class="field-select font-medium"><option value="DAY">กะเช้า (08:00 - 16:50)</option><option value="NIGHT">กะดึก (20:00 - 04:50)</option></select></div>
+            <div><label class="block text-[11.5px] t-muted mb-1">กะการทำงาน</label><select id="manualShift" onchange="onManualShiftChange()" class="field-select font-medium"><option value="DAY">กะเช้า (08:00 - 16:50)</option><option value="NIGHT">กะดึก (20:00 - 04:50)</option></select></div>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div><label class="block text-[11.5px] t-muted mb-1">ประเภทวัน</label><select id="manualDayType" onchange="updateManualPreview()" class="field-select font-medium"><option value="REGULAR">วันปกติ (OT 1.5x)</option><option value="HOLIDAY">วันหยุด (OT 2.0/3.0x)</option></select></div>
@@ -358,7 +391,7 @@
       <div class="card p-4 space-y-3">
         <div class="flex items-center justify-between gap-2 border-b b-line pb-2.5">
           <h3 class="text-[13px] font-semibold">สถิติรายปี &amp; ภาษี (12 เดือน)</h3>
-          <select id="annualYearSelect" onchange="renderAnnualWealth()" class="field-select !w-auto min-w-[120px] !pl-2.5 !pr-7 !min-h-[34px] !py-1 text-xs font-mono font-semibold shrink-0"></select>
+          <select id="annualYearSelect" onchange="renderAnnualWealth()" class="field-select !w-auto min-w-[122px] !pl-2.5 !pr-7 !min-h-[34px] !py-1 text-xs font-mono font-semibold shrink-0"></select>
         </div>
         <div id="annual12Bars" class="h-28 grid grid-cols-12 gap-1.5 items-end pt-4 px-2 sub-box"></div>
         <div class="sub-box px-3 py-2 flex items-center justify-between text-[11.5px]"><span class="t-muted">เดือน OT สูงสุด: <strong id="peakOtMonth" style="color:var(--text)">-</strong></span><span id="peakOtVal" class="font-mono font-semibold">0.0 ชม.</span></div>
@@ -388,7 +421,7 @@
           <div class="rounded-lg p-3" style="background:var(--ok-soft);border:1px solid var(--border)"><div class="text-[11px] font-sans font-medium" style="color:var(--ok)">คาดการณ์รับสุทธิ</div><div id="fcNet" class="text-lg font-bold mt-0.5 money-val" style="color:var(--ok)">0.00 ฿</div><div id="fcAllowDed" class="text-[10.5px] font-sans t-muted mt-0.5">ขยัน+เสี่ยง 0 / ปกส. 0</div></div>
         </div>
         <div class="sub-box p-3 space-y-2">
-          <div class="flex items-center justify-between gap-2"><label for="otTargetInput" class="text-[12px] font-medium shrink-0">เป้าหมายรับสุทธิ (฿)</label><input type="number" id="otTargetInput" value="8000" step="500" oninput="renderRosterTab()" class="field !min-h-[36px] !py-1 max-w-[130px] text-right font-mono font-bold" /></div>
+          <div class="flex items-center justify-between gap-2"><label for="otTargetInput" class="text-[12px] font-medium shrink-0">เป้าหมายรับสุทธิ (฿)</label><input type="number" id="otTargetInput" value="12000" step="500" oninput="renderRosterTab()" class="field !min-h-[36px] !py-1 max-w-[130px] text-right font-mono font-bold" /></div>
           <div id="otSolverResult" class="text-[12px] t-sub rounded-lg p-2.5" style="background:var(--surface);border:1px solid var(--border)"></div>
         </div>
       </div>
@@ -403,9 +436,15 @@
           <span class="text-[11px] t-muted">แตะช่องเพื่อสลับกะ</span>
         </div>
         <div class="grid grid-cols-3 gap-1.5">
-          <button type="button" onclick="quickFillRoster('DAY_OT2')" class="press-fx btn-ghost py-1.5 px-2 text-[11px]">เติมเช้าทั้งเดือน</button>
-          <button type="button" onclick="quickFillRoster('NIGHT_OT2')" class="press-fx btn-ghost py-1.5 px-2 text-[11px]">เติมดึกทั้งเดือน</button>
+          <button type="button" onclick="quickFillRoster('AUTO_REG')" class="press-fx btn-ghost py-1.5 px-2 text-[11px]">ตามปฏิทิน</button>
+          <button type="button" onclick="quickFillRoster('AUTO_OT2')" class="press-fx btn-ghost py-1.5 px-2 text-[11px]">ปฏิทิน+OT2</button>
           <button type="button" onclick="clearCurrentRosterMonth()" class="press-fx btn-ghost py-1.5 px-2 text-[11px]" style="color:var(--brand)">ล้างเดือนนี้</button>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10.5px] t-muted pt-0.5">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--pink-bg);border:1px solid var(--pink-bd)"></span>ชมพู = กะเช้า</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--white-bg);border:1px solid var(--white-bd)"></span>ขาว = กะดึก</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--ok-soft);border:1px solid var(--ok)"></span>ประเพณี (400฿)</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--brand-soft);border:1px solid var(--brand)"></span>วันหยุด</span>
         </div>
         <div class="grid grid-cols-7 gap-1 text-center font-mono text-[10.5px] font-semibold t-muted pt-1"><div style="color:var(--brand)">อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div></div>
         <div id="rosterCalendarGrid" class="grid grid-cols-7 gap-1"></div>
@@ -435,7 +474,7 @@
       </div>
       <div id="slipAdjustPanel" class="no-print hidden card p-3.5 space-y-2.5 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b b-line pb-2">
-          <span class="font-semibold">ปรับปรุงรายการ</span>
+          <span class="font-semibold">ปรับปรุงรายการในสลิป</span>
           <div class="flex items-center gap-3"><button type="button" onclick="pullPrevYTDToInputs()" class="underline text-[11.5px] font-medium">ดึงยอดสะสมงวดก่อน</button><button type="button" onclick="resetSlipAdj()" class="underline text-[11.5px] font-medium" style="color:var(--brand)">รีเซ็ต</button></div>
         </div>
         <div id="slipAdjGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
@@ -525,21 +564,50 @@
   <div id="toastBox" class="fixed left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2 rounded-full text-xs font-medium shadow-lg no-print" style="top:calc(var(--safe-top) + 3.5rem);background:var(--primary-bg);color:var(--primary-fg)"><span id="toastText"></span></div>
 
   <script>
-    const $=id=>document.getElementById(id),APP_BRAND="TG Time",STORAGE_KEY="TG_PK_TITAN_V2_STATE",SSO_CAP=750;
-    const DEF_GAS="https://script.google.com/macros/s/AKfycbz9m1r1olY7mEnzNTEK9Ml3helG24iAJPzyvCEob1a9qO9JI0_G4LAdCsSloSZMivh9/exec",DEF_UID="U2fd9fade0d6d5c8b5df8582841fbbb9e";
-    const DEF_TG_TOKEN="9177438427:AAGihmFcpyLWVmfa-qNwKodSXCYLYE50fFw",DEF_TG_CHAT_ID="8547497210";
-    const DEF_EMPS=[{id:"50001024",name:"นายพันธกานต์  จูมจันทร์",dept:"MAT",startDate:"2026-08-03",bankAcc:"5052911817",refPeriod:"2026-10-31",refYtdEarnings:43625,refYtdSocial:1200},{id:"TEST",name:"TEST SYSTEM",dept:"QA",startDate:"2026-01-01",bankAcc:"0000000000",refPeriod:"",refYtdEarnings:0,refYtdSocial:0}];
-    // เสาร์ทำงาน (เฉพาะช่องที่ไม่ใช่สีเขียว): พ.ย.-ธ.ค. 2026 + ปฏิทิน TOYODA GOSEI 2027 (19 เสาร์)
-    const WORK_SATS=new Set([
-      "2026-11-07","2026-11-14","2026-11-21","2026-11-28","2026-12-12","2026-12-19",
-      "2027-01-16","2027-02-27","2027-03-13","2027-03-20","2027-04-24",
+    // =========================================================================
+    // 1. CONSTANTS & CALENDAR DATA (TOYODA GOSEI 2026 & 2027)
+    // =========================================================================
+    const $ = id => document.getElementById(id);
+    const STORAGE_KEY = "TG_PK_TITAN_V2_STATE";
+    const SSO_MONTHLY_CAP = 750;
+    const BASE_DAILY = 400;
+    const BASE_HOURLY = 50;
+    const DEF_GAS = "https://script.google.com/macros/s/AKfycbz9m1r1olY7mEnzNTEK9Ml3helG24iAJPzyvCEob1a9qO9JI0_G4LAdCsSloSZMivh9/exec";
+    const DEF_UID = "U2fd9fade0d6d5c8b5df8582841fbbb9e";
+    const DEF_TG_TOKEN = "9177438427:AAGihmFcpyLWVmfa-qNwKodSXCYLYE50fFw";
+    const DEF_TG_CHAT_ID = "8547497210";
+
+    const DEF_EMPS = [
+      { id: "50001024", name: "นายพันธกานต์  จูมจันทร์", dept: "MAT", startDate: "2026-08-03", bankAcc: "5052911817", refPeriod: "2026-10-31", refYtdEarnings: 43625, refYtdSocial: 1200 },
+      { id: "TEST", name: "TEST SYSTEM", dept: "QA", startDate: "2026-01-01", bankAcc: "0000000000", refPeriod: "", refYtdEarnings: 0, refYtdSocial: 0 }
+    ];
+
+    // เสาร์ทำงานตามปฏิทินจริง:
+    // ปี 2026 (16 วัน): ม.ค.17,31 | ก.พ.14,28 | มี.ค.14,28 | เม.ย.25 | พ.ค.9 | มิ.ย.6,20 | ก.ค.18 | ส.ค.1,15 | ก.ย.12 | ต.ค.31 | ธ.ค.19
+    // ปี 2027 (16 วัน): ตัด 20 มี.ค., 4 ธ.ค., 25 ธ.ค. ออกเป็นวันหยุด
+    const WORK_SATS = new Set([
+      "2026-01-17","2026-01-31","2026-02-14","2026-02-28","2026-03-14","2026-03-28",
+      "2026-04-25","2026-05-09","2026-06-06","2026-06-20","2026-07-18",
+      "2026-08-01","2026-08-15","2026-09-12","2026-10-31","2026-12-19",
+      "2027-01-16","2027-02-27","2027-03-13","2027-04-24",
       "2027-05-08","2027-05-22","2027-06-19","2027-07-03","2027-07-31",
-      "2027-08-14","2027-08-28","2027-09-25","2027-10-09","2027-11-13",
-      "2027-11-20","2027-12-04","2027-12-18","2027-12-25"
-    ]),SPEC_WORK=new Set(["2026-12-07"]);
-    // วันหยุดประเพณี + วันหยุดพิเศษ: 2026 + ปฏิทิน TOYODA GOSEI 2027 (15 ประเพณี + 12 พิเศษ = 27 วัน)
-    const HOLIDAYS=new Set([
-      "2026-01-01","2026-01-02","2026-03-02","2026-03-03","2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-05-01","2026-05-04","2026-05-31","2026-06-01","2026-06-02","2026-06-03","2026-07-11","2026-07-27","2026-07-28","2026-07-29","2026-08-12","2026-10-12","2026-10-13","2026-10-23","2026-12-05","2026-12-28","2026-12-29","2026-12-30","2026-12-31",
+      "2027-08-14","2027-08-28","2027-09-25","2027-10-09",
+      "2027-11-13","2027-11-20","2027-12-18"
+    ]);
+    const SPEC_WORK = new Set([]);
+
+    // วันหยุดบริษัทตามปฏิทินจริง:
+    // ปี 2026 (14 ประเพณี + 12 พิเศษ = 26 วันทำงานที่หยุด; รวม 7 ธ.ค. ชดเชยวันพ่อ)
+    // ปี 2027 (15 ประเพณี + 12 พิเศษ = 27 วัน; 6 เม.ย. และ 10 ธ.ค. 2027 ทำงานปกติ)
+    const HOLIDAYS = new Set([
+      "2026-01-01","2026-01-02","2026-03-02","2026-03-03",
+      "2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17",
+      "2026-05-01","2026-05-04","2026-05-31",
+      "2026-06-01","2026-06-02","2026-06-03",
+      "2026-07-27","2026-07-28","2026-07-29",
+      "2026-08-12",
+      "2026-10-12","2026-10-13","2026-10-23",
+      "2026-12-05","2026-12-07","2026-12-28","2026-12-29","2026-12-30","2026-12-31",
       "2027-01-01","2027-02-22",
       "2027-04-12","2027-04-13","2027-04-14","2027-04-15","2027-04-16",
       "2027-05-03","2027-05-04","2027-05-20",
@@ -549,394 +617,1950 @@
       "2027-10-13","2027-10-25","2027-10-26","2027-10-27","2027-10-28","2027-10-29",
       "2027-12-06","2027-12-27","2027-12-28","2027-12-29","2027-12-30","2027-12-31"
     ]);
-    const ROSTER_PRESETS=[
-      {key:"",label:"พัก",bg:"transparent",fg:"var(--muted)",shift:null},
-      {key:"DAY_REG",label:"เช้า",bg:"rgba(21,128,61,.12)",fg:"var(--ok)",shift:"DAY",dayType:"REGULAR",inTime:"08:00",outTime:"16:50"},
-      {key:"DAY_OT2",label:"เช้า+2",bg:"rgba(180,83,9,.14)",fg:"var(--warn)",shift:"DAY",dayType:"REGULAR",inTime:"08:00",outTime:"19:10"},
-      {key:"NIGHT_REG",label:"ดึก",bg:"rgba(109,40,217,.14)",fg:"#8b5cf6",shift:"NIGHT",dayType:"REGULAR",inTime:"20:00",outTime:"04:50"},
-      {key:"NIGHT_OT2",label:"ดึก+2",bg:"rgba(162,28,175,.16)",fg:"#c026d3",shift:"NIGHT",dayType:"REGULAR",inTime:"20:00",outTime:"07:10"},
-      {key:"HOL_8H",label:"หยุด8h",bg:"#dc2626",fg:"#ffffff",shift:"DAY",dayType:"HOLIDAY",inTime:"08:00",outTime:"16:50"},
-      {key:"HOL_OT2",label:"หยุด+2",bg:"#991b1b",fg:"#ffffff",shift:"DAY",dayType:"HOLIDAY",inTime:"08:00",outTime:"19:10"}
-    ];
 
-    let appState={settings:{empId:"50001024",empName:"นายพันธกานต์  จูมจันทร์",empDept:"MAT",startDate:"2026-08-03",bankAcc:"5052911817",hazardRate:20,gasUrl:DEF_GAS,lineTarget:DEF_UID,tgToken:DEF_TG_TOKEN,tgChatId:DEF_TG_CHAT_ID,pinCode:"",soundEnabled:true,privacyBlur:false,darkMode:false,autoShift:true},employees:[...DEF_EMPS],records:[],leaves:[],rosterPlans:{},slipAdjustments:{},activeSession:null,pendingClearSession:null};
-    let liveShift="DAY",liveDayType="REGULAR",liveWorkType="FULL",liveAllowOt=true,simExtraMins=0,coverLifted=false,isPunching=false,audioCtx=null,confirmResolver=null,pinBuffer="",pinCallback=null,toastTimer=null,showAtt=false,slipAdjTimer=null,rosterSyncTimer=null,noOtSyncTimer=null,rosterYear=new Date().getFullYear(),rosterMonth=new Date().getMonth();
-    let gpsWarmWatch=null,gpsBestFix=null,gpsBestAt=0,lastAutoPull=0;
+    // วันหยุดประเพณีจ่ายเงิน 400฿ สำหรับพนักงาน SUBCONTRACT ปี 2569 (13 วัน) + ปี 2570 (13 วัน)
+    const PAID_TRAD_HOLIDAYS = new Set([
+      "2026-01-01","2026-03-03","2026-04-13","2026-04-14","2026-04-15",
+      "2026-05-01","2026-05-04","2026-06-03","2026-07-28","2026-07-29",
+      "2026-08-12","2026-10-13","2026-12-31",
+      "2027-01-01","2027-02-22","2027-04-13","2027-04-14","2027-04-15",
+      "2027-05-03","2027-06-03","2027-07-19","2027-07-28","2027-08-12",
+      "2027-10-13","2027-12-06","2027-12-31"
+    ]);
 
-    const hasGas=()=>typeof google!=="undefined"&&google.script&&google.script.run;
-    const isSandbox=()=>{try{const p=location.protocol,h=location.hostname;return p!=="file:"&&!hasGas()&&(p==="blob:"||p==="about:"||h.includes("scf.usercontent.goog")||self!==top)}catch(_){return !hasGas()}};
-    const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-    const toISO=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-    const toHHMM=(d=new Date())=>`${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
-    const toBE=iso=>iso&&iso.includes("-")?(p=>`${p[2]}/${p[1]}/${+p[0]+543}`)(iso.split("-")):"--/--/----";
-    const fmt=n=>(+n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
-    const toMins=t=>t&&t.includes(":")?(p=>+p[0]*60+ +p[1])(t.split(":")):0;
-    const padTime=t=>{const m=String(t||"").match(/^(\d{1,2}):(\d{2})/);return m?`${m[1].padStart(2,"0")}:${m[2]}`:""};
-    const showToast=msg=>{$("toastText").textContent=msg;$("toastBox").classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toastBox").classList.add("hidden"),2800)};
-    const openConfirm=msg=>new Promise(res=>{confirmResolver=res;$("confirmMessage").textContent=msg;$("confirmModal").classList.remove("hidden")});
-    const resolveConfirm=ans=>{$("confirmModal").classList.add("hidden");if(confirmResolver){const f=confirmResolver;confirmResolver=null;f(ans)}};
-    const saveState=()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(appState))}catch(_){}};
-    const loadState=()=>{try{const raw=localStorage.getItem(STORAGE_KEY)||localStorage.getItem("TG_PK_TITAN_V1_STATE");if(raw){const p=JSON.parse(raw);appState={...appState,...p,settings:{...appState.settings,...(p.settings||{})},employees:Array.isArray(p.employees)&&p.employees.length?p.employees:[...DEF_EMPS],records:p.records||[],leaves:p.leaves||[],rosterPlans:p.rosterPlans||{},slipAdjustments:p.slipAdjustments||{},pendingClearSession:p.pendingClearSession||null}}}catch(_){}delete appState.settings.lineToken;if(!appState.settings.gasUrl)appState.settings.gasUrl=DEF_GAS;if(!appState.settings.lineTarget)appState.settings.lineTarget=DEF_UID;if(!appState.settings.tgToken)appState.settings.tgToken=DEF_TG_TOKEN;if(!appState.settings.tgChatId)appState.settings.tgChatId=DEF_TG_CHAT_ID;saveState()};
-
-    function sendTelegramFast(text){
-      const t0=performance.now(),token=(appState.settings.tgToken||DEF_TG_TOKEN).trim(),chatId=(appState.settings.tgChatId||DEF_TG_CHAT_ID).trim();
-      if(!text||!token||!chatId)return Promise.resolve({ok:false,ms:0});
-      return fetch(`https://api.telegram.org/bot${token}/sendMessage`,{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({chat_id:chatId,text:String(text)}),
-        keepalive:true
-      }).then(async r=>{const ms=Math.round(performance.now()-t0);let d=null;try{d=await r.json()}catch(_){}return{ok:r.ok&&d?.ok!==false,ms,data:d}}).catch(()=>({ok:false,ms:Math.round(performance.now()-t0)}));
-    }
-    const notifyFastAndSync=(msg,payload,silent=false)=>{
-      if(msg)sendTelegramFast(msg).then(t=>{if(t.ok)showToast(`ส่ง Telegram แล้ว (${t.ms} ms)`)});
-      return sendToGAS(payload,silent);
+    // วันกิจกรรมบริษัทปี 2026 & 2027 (ทับวันหยุดสัปดาห์)
+    const EVENT_DAYS = {
+      "2026-07-11": { label: "เที่ยวบ.", tip: "Company tour (11-12 ก.ค. 2569)" },
+      "2026-07-12": { label: "เที่ยวบ.", tip: "Company tour (11-12 ก.ค. 2569)" },
+      "2026-11-21": { label: "CSR", tip: "CSR day (21 พ.ย. 2569)" },
+      "2026-12-12": { label: "งานปีใหม่", tip: "Sport day & New Year party (12 ธ.ค. 2569)" },
+      "2027-01-23": { label: "งานปีใหม่", tip: "Sport day & New Year Party 2027 @ตลาดวิ่งสู้ฟัด (ครูเต้ย อภิวัฒน์) 17:00-23:00 น." },
+      "2027-06-26": { label: "CSR", tip: "CSR day (26 มิ.ย. 2570)" },
+      "2027-08-07": { label: "เที่ยวบ.", tip: "Company tour (7-8 ส.ค. 2570)" },
+      "2027-08-08": { label: "เที่ยวบ.", tip: "Company tour (7-8 ส.ค. 2570)" },
+      "2027-12-11": { label: "งานปีใหม่", tip: "Sport day & New Year party (11 ธ.ค. 2570)" }
     };
 
-    function buildDynamicUI(){
-      $("bottomNavBar").innerHTML=[["clock","ลงเวลา"],["pen-to-square","ย้อนหลัง"],["calendar-minus","วันลา"],["chart-simple","สรุปผล"],["calendar-days","วางกะ"]].map((x,i)=>`<button type="button" onclick="switchTab(${i+1})" id="nav-${i+1}" class="press-fx py-2 flex flex-col items-center justify-center ${i===0?"nav-active":"nav-idle"}"><i class="fa-solid fa-${x[0]} text-[15px]"></i><span class="text-[10.5px] mt-0.5">${x[1]}</span></button>`).join("");
-      $("quickPresetsGrid").innerHTML=[["DAY","08:00","16:50","เช้าปกติ"],["DAY","08:00","19:10","เช้า + OT 2 ชม."],["NIGHT","20:00","04:50","ดึกปกติ"],["NIGHT","20:00","07:10","ดึก + OT 2 ชม."]].map(p=>`<button type="button" onclick="applyQuickPreset('${p[0]}','${p[1]}','${p[2]}')" class="press-fx rounded-lg py-2 px-2.5 text-left text-[11.5px]" style="background:var(--surface);border:1px solid var(--border)"><span class="font-medium block">${p[3]}</span><span class="font-mono text-[11px] t-muted">${p[1]} – ${p[2]}</span></button>`).join("");
-      $("slipAdjGrid").innerHTML=[["adjDiligence","เบี้ยขยัน"],["adjHazard","ค่าเสี่ยงภัย"],["adjBonus","Bonus/ค่ารถ"],["adjOtherInc","ค่าแรง 75%/อื่นๆ"],["adjUniform","หักชุดฟอร์ม"],["adjSso","หักปกส."],["adjMedical","ตรวจร่างกาย"],["adjOtherDed","หักอื่นๆ"],["adjSlf","หักกยศ."],["adjGarnish","อายัดบังคับคดี"],["adjYtdIncBase","เงินได้สะสมยกมา"],["adjYtdSsoBase","ปกส.สะสมยกมา"]].map(f=>`<div><label class="block text-[10.5px] t-muted mb-0.5">${f[1]}</label><input type="number" step="0.01" id="${f[0]}" oninput="saveSlipAdj()" class="field !min-h-[36px] !py-1 font-mono" /></div>`).join("");
-      $("slipMainTbody").innerHTML=[["อัตราเงินเดือน","","slE1","หักค่าชุดฟอร์ม","slD1"],["เงินเดือน","slE2q","slE2","หักสมทบประกันสังคม","slD2"],["ค่าล่วงเวลา1เท่า","0.00","0.00","ค่าตรวจร่างกาย","slD3"],["ค่าล่วงเวลา 1.5เท่า","slE4q","slE4","หักค่าอื่นๆ","slD4"],["ค่าล่วงเวลา 2 เท่า","slE5q","slE5","หักกยศ./กรอ","slD5"],["ค่าล่วงเวลา 3 เท่า","slE6q","slE6","หักอายัดตามกรมบังคับคดี","slD6"],["ค่ากะ","","slE7","",""],["ค่าอาหารโอที","","slE8","",""],["เบี้ยขยัน","","slE9","",""],["ลาป่วย/พักร้อน/ลากิจ","","slE10","",""],["วันหยุดประเพณี","","0.00","",""],["ค่าแรงตกจ่าย","","0.00","",""],["ค่าแรง 75%/อื่นๆ","","slE13","",""],["ค่าอาหารกลางวัน","","slE14","",""],["Bonus/ค่ารถ","","slE15","",""],["ค่าเสี่ยงภัย","","slE16","",""]].map((r,i)=>`<tr><td class="px-2 ${i===0?"pt-1":i===15?"pb-1.5":""} font-bold border-r border-black">${r[0]}</td><td class="px-2 text-right border-r border-black" ${r[1].startsWith("sl")?`id="${r[1]}"`:""}>${r[1].startsWith("sl")?"0.00":r[1]}</td><td class="px-2 text-right border-r border-black" ${r[2].startsWith("sl")?`id="${r[2]}"`:""}>${r[2].startsWith("sl")?"0.00":r[2]}</td><td class="px-2 font-bold border-r border-black">${r[3]}</td><td class="px-2 text-right" ${r[4]?`id="${r[4]}"`:""}>${r[4]?"0.00":""}</td></tr>`).join("")+`<tr class="h-full"><td class="border-r border-black"></td><td class="border-r border-black"></td><td class="border-r border-black"></td><td class="border-r border-black"></td><td></td></tr>`;
-      $("pinPad").innerHTML=["1","2","3","4","5","6","7","8","9","C","0","B"].map(k=>k==="C"?`<button type="button" onclick="clearPin()" class="press-fx btn-ghost py-2.5 text-xs" style="color:var(--brand)">ล้าง</button>`:k==="B"?`<button type="button" onclick="backPin()" class="press-fx btn-ghost py-2.5 text-xs"><i class="fa-solid fa-delete-left"></i></button>`:`<button type="button" onclick="tapPin('${k}')" class="press-fx btn-ghost py-2.5">${k}</button>`).join("");
+    // กะ A ตามปฏิทิน TG 2026 & 2027 (สลับทุก 2 สัปดาห์): ชมพู = กะเช้า (DAY), ขาว = กะดึก (NIGHT)
+    // ปี 2026: เริ่มรอบชมพู 2 สัปดาห์ที่จันทร์ 12 ม.ค. 2026 (5-9 ม.ค. ขาว, 12-23 ม.ค. ชมพู ... 14-25 ธ.ค. ชมพู, 28-31 ธ.ค. ขาว)
+    // ปี 2027: เริ่มรอบชมพูที่สัปดาห์ 4-8 ม.ค. 2027 (anchor จันทร์ 28 ธ.ค. 2026 -> 4-8 ม.ค. ชมพู, 11-22 ม.ค. ขาว, 25 ม.ค.-5 ก.พ. ชมพู)
+    const SHIFT_2026_ANCHOR_UTC = Date.UTC(2026, 0, 12);
+    const SHIFT_2027_ANCHOR_UTC = Date.UTC(2026, 11, 28);
+    function getCalendarShift(iso) {
+      const target = iso || toISO();
+      const [y, m, d] = target.split("-").map(Number);
+      const anchor = y >= 2027 ? SHIFT_2027_ANCHOR_UTC : SHIFT_2026_ANCHOR_UTC;
+      const w = Math.floor((Date.UTC(y, m - 1, d) - anchor) / 604800000);
+      return (((w % 4) + 4) % 4) < 2 ? "DAY" : "NIGHT";
     }
 
-    function playSound(k="click"){if(!appState.settings.soundEnabled)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});const now=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain(),c=k==="ignite"?["sine",520,780,.14,.16,[15,20]]:k==="latch"?["sine",880,660,.09,.04,8]:["sine",720,540,.06,.025,5];o.type=c[0];o.frequency.setValueAtTime(c[1],now);o.frequency.exponentialRampToValueAtTime(c[2],now+c[4]);g.gain.setValueAtTime(c[3],now);g.gain.exponentialRampToValueAtTime(.001,now+c[4]);o.connect(g);g.connect(audioCtx.destination);o.start(now);o.stop(now+c[4]+.01);if(navigator.vibrate)navigator.vibrate(c[5])}catch(_){}}
-    const toggleAudioMode=()=>{appState.settings.soundEnabled=!appState.settings.soundEnabled;saveState();applyHeader();if(appState.settings.soundEnabled)playSound("latch")};
-    const togglePrivacyMode=()=>{appState.settings.privacyBlur=!appState.settings.privacyBlur;saveState();applyHeader();playSound()};
-    const toggleThemeMode=()=>{appState.settings.darkMode=!appState.settings.darkMode;saveState();applyHeader();playSound("latch")};
-    function renderEmpSwitcher(){const sel=$("empSwitcher"),m=new Map();[...DEF_EMPS,...(appState.employees||[])].forEach(e=>e.id&&m.set(String(e.id),e));if(!m.has(appState.settings.empId))m.set(appState.settings.empId,{id:appState.settings.empId,name:appState.settings.empName,dept:appState.settings.empDept,startDate:appState.settings.startDate,bankAcc:appState.settings.bankAcc});appState.employees=[...m.values()];sel.innerHTML=appState.employees.map(e=>`<option value="${esc(e.id)}" ${e.id===appState.settings.empId?"selected":""}>${esc(e.id)} · ${esc(e.name)}</option>`).join("")}
-    function switchEmployee(id){const e=appState.employees.find(x=>x.id===id);if(!e)return;Object.assign(appState.settings,{empId:e.id,empName:e.name,empDept:e.dept||"MAT",startDate:e.startDate||"2026-08-03",bankAcc:e.bankAcc||""});appState.activeSession=null;appState.pendingClearSession=null;appState.rosterPlans={};saveState();applyHeader();pullFromGoogleSheets(false)}
-    function setConnBadge(st="READY"){const s={SYNCING:["bg-amber-500 animate-pulse","กำลังซิงค์"],SANDBOX:["bg-amber-500","พรีวิว"],ERROR:["bg-red-500","ออฟไลน์"],LINKED:["bg-emerald-500","ซิงค์แล้ว"],READY:["bg-emerald-500",hasGas()?"GAS":"พร้อม"]}[st];$("cloudDot").className=`w-1.5 h-1.5 rounded-full ${s[0]}`;$("cloudPillLabel").textContent=s[1]}
-    function applyHeader(){
-      renderEmpSwitcher();
-      const dark=!!appState.settings.darkMode;
-      document.documentElement.classList.toggle("dark",dark);
-      $("metaThemeColor").setAttribute("content",dark?"#0f1115":"#f4f5f7");
-      $("themeIcon").className=dark?"fa-regular fa-sun":"fa-regular fa-moon";
-      document.body.classList.toggle("privacy-blur",!!appState.settings.privacyBlur);
-      $("privacyIcon").className=appState.settings.privacyBlur?"fa-regular fa-eye-slash":"fa-regular fa-eye";
-      $("audioIcon").className=appState.settings.soundEnabled?"fa-solid fa-volume-high":"fa-solid fa-volume-xmark";
-      setConnBadge("READY");
-    }
+    const TH_MONTHS_SHORT = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+    const TH_MONTHS_FULL = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+    const TH_DAYS_SHORT = ["อา.","จ.","อ.","พ.","พฤ.","ศ.","ส."];
 
-    function calcPayroll(shift,dayType,inT,outT,workType="FULL",allowOt=true){
-      let inM=toMins(inT),outM=toMins(outT);if(outM<inM)outM=(inM-outM)<60?inM:outM+1440;
-      let regM=0,otA=0;
-      if(shift==="DAY"){const sM=Math.max(inM,480),eM=Math.min(outM,1010),brk=Math.max(0,Math.min(eM,770)-Math.max(sM,720));regM=Math.max(0,Math.max(0,eM-sM)-brk);otA=Math.min(outM,1150)>1030?(Math.min(outM,1150)-1030)/60:0}
-      else{let nIn=inM<720?inM+1440:inM,nOut=outM<720?outM+1440:outM;if(nOut<nIn)nOut+=1440;const sM=Math.max(nIn,1200),eM=Math.min(nOut,1730),brk=Math.max(0,Math.min(eM,1490)-Math.max(sM,1440));regM=Math.max(0,Math.max(0,eM-sM)-brk);otA=Math.min(nOut,1870)>1750?(Math.min(nOut,1870)-1750)/60:0}
-      const wh=Math.round((regM/60)*100)/100;otA=(workType==="HALF"||!allowOt)?0:Math.min(2,Math.max(0,Math.round(otA*100)/100));
-      if(wh<4)return{workedHours:wh,baseSalary:0,otHours:0,otRate:dayType==="HOLIDAY"?2:1.5,otPay:0,ot20Hours:0,ot20Pay:0,ot30Hours:0,ot30Pay:0,shiftAllowance:0,normalMeal:0,otMeal:0,totalMealAllowance:0,totalSalary:0,note:`ไม่ถึง 4 ชม. (${wh}h)`};
-      const shiftAllowance=shift==="NIGHT"?180:0,normalMeal=10;let otMeal=0,baseSalary=0,otHours=0,otPay=0,ot20Hours=0,ot20Pay=0,ot30Hours=0,ot30Pay=0,note="";
-      if(dayType==="REGULAR"){otHours=otA;otPay=Math.round(otHours*75*100)/100;if(otHours>0)otMeal=25;baseSalary=workType==="HALF"?200:(wh>=8?400:Math.round(wh*50*100)/100);note=workType==="HALF"?"ครึ่งวัน (200 ฿)":(wh>=8?"เต็มวัน 8 ชม.":`ทำงาน ${wh} ชม.`)}
-      else{ot20Hours=workType==="HALF"?Math.min(4,wh):Math.min(8,wh);ot20Pay=Math.round(ot20Hours*100*100)/100;ot30Hours=workType==="HALF"?0:otA;ot30Pay=Math.round(ot30Hours*150*100)/100;otHours=Math.round((ot20Hours+ot30Hours)*100)/100;otPay=Math.round((ot20Pay+ot30Pay)*100)/100;otMeal=otHours>=8?75:(otHours>=4?50:0);note=`วันหยุด OT2(${ot20Hours}h)`+(ot30Hours>0?`+OT3(${ot30Hours}h)`:"")}
-      const totalMealAllowance=normalMeal+otMeal,totalSalary=Math.round((baseSalary+otPay+shiftAllowance+totalMealAllowance)*100)/100;
-      return{workedHours:wh,baseSalary,otHours,otRate:dayType==="HOLIDAY"?(ot30Hours>0?3:2):1.5,otPay,ot20Hours,ot20Pay,ot30Hours,ot30Pay,shiftAllowance,normalMeal,otMeal,totalMealAllowance,totalSalary,note};
-    }
-    const isNonBiz=dt=>{const iso=toISO(dt);if(SPEC_WORK.has(iso))return false;if(HOLIDAYS.has(iso)||dt.getDay()===0)return true;if(dt.getDay()===6)return !WORK_SATS.has(iso);return false};
-    const payDateISO=start=>{const[y,m,d]=(start&&start!=="2000-01-01"?start:toISO()).split("-").map(Number),t=d<=15?new Date(y,m-1,25):new Date(y,m,10);while(isNonBiz(t))t.setDate(t.getDate()-1);return toISO(t)};
-    const calcHazard=(pool,start)=>{if(!start||start==="2000-01-01")return{amount:0,days:0};const[y,m,d]=start.split("-").map(Number);if(d<16)return{amount:0,days:0};const ym=`${y}-${String(m).padStart(2,"0")}`,days=new Set(pool.filter(r=>r.date?.startsWith(ym)&&(+r.workedHours>=4||+r.totalSalary>0)).map(r=>r.date)).size,hr=(appState.settings.hazardRate===""||appState.settings.hazardRate==null)?20:Number(appState.settings.hazardRate);return{amount:Math.round(days*(Number.isFinite(hr)?hr:20)*100)/100,days}};
-    const hasBadLeave=(pool,lvs,y,m)=>{const s=`${y}-${String(m).padStart(2,"0")}-01`,e=`${y}-${String(m).padStart(2,"0")}-${String(new Date(y,m,0).getDate()).padStart(2,"0")}`;return lvs.some(l=>l.leaveType!=="ลาพักร้อน"&&l.startDate<=e&&(l.endDate||l.startDate)>=s)||pool.some(r=>r.date>=s&&r.date<=e&&r.workType==="HALF")};
-    const calcDiligence=(pool,lvs,start)=>{if(!start||start==="2000-01-01")return 0;const[y,m,d]=start.split("-").map(Number);if(d<16)return 0;const ym=`${y}-${String(m).padStart(2,"0")}`;if(!pool.some(r=>r.date?.startsWith(ym)&&(+r.workedHours>=4||+r.totalSalary>0)))return 0;let step=appState.settings.empId==="50001024"?3:1,tgt=y*12+m;if(tgt>=24323){for(let tm=24323;tm<=tgt;tm++){const q=hasBadLeave(pool,lvs,Math.floor((tm-1)/12),((tm-1)%12)+1);if(tm===tgt)return q?0:[0,300,400,500][step];step=q?1:Math.min(3,step+1)}}return hasBadLeave(pool,lvs,y,m)?0:[0,300,400,500][step]};
-    const calcSSO=(pool,start)=>{if(!start||start==="2000-01-01")return Math.min(SSO_CAP,Math.round(pool.reduce((s,r)=>s+(+r.baseSalary||0),0)*.05));const[y,m,d]=start.split("-").map(Number),ym=`${y}-${String(m).padStart(2,"0")}`,last=String(new Date(y,m,0).getDate()).padStart(2,"0"),b1=pool.filter(r=>r.date>=`${ym}-01`&&r.date<=`${ym}-15`).reduce((s,r)=>s+(+r.baseSalary||0),0),s1=b1>0?Math.min(SSO_CAP,Math.round(b1*.05)):0;if(d<=15)return s1;const b2=pool.filter(r=>r.date>=`${ym}-16`&&r.date<=`${ym}-${last}`).reduce((s,r)=>s+(+r.baseSalary||0),0);return Math.max(0,(b1+b2>0?Math.min(SSO_CAP,Math.round((b1+b2)*.05)):0)-s1)};
-    const paidVacDays=(lvs,s,e)=>lvs.reduce((t,l)=>{if(l.leaveType!=="ลาพักร้อน"||!l.startDate)return t;const a=Math.max(Date.parse(l.startDate+"T00:00:00"),Date.parse(s+"T00:00:00")),b=Math.min(Date.parse((l.endDate||l.startDate)+"T00:00:00"),Date.parse(e+"T00:00:00"));return b>=a?t+Math.round((b-a)/86400000)+1:t},0);
-    function calcPrevYTD(recs,lvs,start){const[y,m,d]=(start&&start!=="2000-01-01"?start:toISO()).split("-").map(Number),emp=appState.employees.find(e=>e.id===appState.settings.empId)||{},isRef=emp.refPeriod&&emp.refPeriod.startsWith(`${y}-`);let yE=isRef?(+emp.refYtdEarnings||0):(appState.settings.empId==="50001024"&&y===2026?43625:0),yS=isRef?(+emp.refYtdSocial||0):(appState.settings.empId==="50001024"&&y===2026?1200:0);const sm=isRef?(+emp.refPeriod.split("-")[1]+1):(appState.settings.empId==="50001024"&&y===2026?11:1),curStart=`${y}-${String(m).padStart(2,"0")}-${d<=15?"01":"16"}`;for(let mm=sm;mm<=m;mm++){const ym=`${y}-${String(mm).padStart(2,"0")}`,last=String(new Date(y,mm,0).getDate()).padStart(2,"0");for(const[hs,he]of[[`${ym}-01`,`${ym}-15`],[`${ym}-16`,`${ym}-${last}`]]){if(hs>=curStart)continue;const adj=appState.slipAdjustments[`${hs}|${he}`],pr=recs.filter(r=>r.date>=hs&&r.date<=he),earn=pr.reduce((s,r)=>s+(+r.totalSalary||0),0)+paidVacDays(lvs,hs,he)*400+(adj?.hazard??calcHazard(recs,hs).amount)+(adj?.diligence??calcDiligence(recs,lvs,hs))+(+adj?.bonus||0)+(+adj?.otherIncome||+adj?.otherInc||0),sso=+(adj?.socSec??adj?.sso??calcSSO(recs,hs));if(earn>0||adj){yE+=earn;yS+=sso}}}return{ytdEarnings:Math.round(yE*100)/100,ytdSocial:Math.round(yS*100)/100}}
+    const QUICK_PRESETS = [
+      { label: "เช้า ปกติ (08:00-16:50)", shift: "DAY", dayType: "REGULAR", workType: "FULL", inT: "08:00", outT: "16:50", noOt: false },
+      { label: "เช้า +OT2 (08:00-19:10)", shift: "DAY", dayType: "REGULAR", workType: "FULL", inT: "08:00", outT: "19:10", noOt: false },
+      { label: "ดึก ปกติ (20:00-04:50)", shift: "NIGHT", dayType: "REGULAR", workType: "FULL", inT: "20:00", outT: "04:50", noOt: false },
+      { label: "ดึก +OT2 (20:00-07:10)", shift: "NIGHT", dayType: "REGULAR", workType: "FULL", inT: "20:00", outT: "07:10", noOt: false },
+      { label: "หยุด 8 ชม. (08:00-16:50)", shift: "DAY", dayType: "HOLIDAY", workType: "FULL", inT: "08:00", outT: "16:50", noOt: false },
+      { label: "หยุด +OT2 (08:00-19:10)", shift: "DAY", dayType: "HOLIDAY", workType: "FULL", inT: "08:00", outT: "19:10", noOt: false }
+    ];
 
-    const autoShift=()=>{const h=new Date().getHours();return(h>=6&&h<18)?"DAY":"NIGHT"};
-    const enableAutoShift=()=>{appState.settings.autoShift=true;liveShift=autoShift();saveState();renderSwitches();updateSim();showToast(`อัตโนมัติ (${liveShift==="DAY"?"เช้า":"ดึก"})`)};
-    const setLiveSwitch=(g,v)=>{if(g==="shift"){liveShift=v;appState.settings.autoShift=false;saveState()}if(g==="dayType")liveDayType=v;if(g==="workType")liveWorkType=v;playSound();renderSwitches();updateSim()};
-    function toggleNoOtMode(){liveAllowOt=!liveAllowOt;if(!liveAllowOt){simExtraMins=0;$("simRangeInput").value=0}if(appState.activeSession){appState.activeSession.allowOt=liveAllowOt;saveState();clearTimeout(noOtSyncTimer);noOtSyncTimer=setTimeout(()=>{if(!appState.activeSession)return;sendToGAS({action:"checkIn",activeSession:{id:appState.settings.empId,...appState.activeSession},sendLine:false},true)},400)}playSound("latch");renderSwitches();updateSim();showToast(liveAllowOt?"เปิดคิด OT ปกติ":"ตั้งค่าวันนี้: ไม่มี OT")}
-    function renderSwitches(){
-      [["swShiftDAY","swShiftNIGHT",liveShift==="DAY"],["swDayREGULAR","swDayHOLIDAY",liveDayType==="REGULAR"],["swWorkFULL","swWorkHALF",liveWorkType==="FULL"]].forEach(([a,b,isA])=>{
-        $(a).className=`rounded-md py-1.5 text-[11.5px] ${isA?"sw-active":"sw-idle"}`;
-        $(b).className=`rounded-md py-1.5 text-[11.5px] ${!isA?"sw-active":"sw-idle"}`;
-      });
-      $("autoShiftBadge").textContent=appState.settings.autoShift?"อัตโนมัติ":"ปรับเอง";
-      const otBtn=$("btnToggleNoOt");
-      otBtn.textContent=liveAllowOt?"มี OT":"ไม่มี OT";
-      otBtn.style.background=liveAllowOt?"var(--ok-soft)":"var(--brand-soft)";
-      otBtn.style.color=liveAllowOt?"var(--ok)":"var(--brand)";
-      $("otMultiplierPill").textContent=!liveAllowOt?"NO OT":(liveDayType==="HOLIDAY"?"2.0/3.0x":"1.5x");
-    }
-    const onSimSliderInput=v=>{simExtraMins=+v||0;updateSim()},resetSimSlider=()=>{simExtraMins=0;$("simRangeInput").value=0;updateSim()};
-    function updateSim(){const inT=liveShift==="DAY"?"08:00":"20:00",outM=((liveShift==="DAY"?1010:290)+simExtraMins)%1440,outS=`${String(Math.floor(outM/60)).padStart(2,"0")}:${String(outM%60).padStart(2,"0")}`;$("simOutDisplay").textContent=!liveAllowOt?`${outS} (ไม่มี OT)`:simExtraMins===0?`${outS} (เลิกปกติ)`:simExtraMins<=20?`${outS} (พักก่อน OT)`:`${outS} (+OT ${((simExtraMins-20)/60).toFixed(1)}h)`;const c=calcPayroll(liveShift,liveDayType,inT,outS,liveWorkType,liveAllowOt);$("simBaseLbl").textContent=c.otHours>0?`ค่าแรง+OT(${c.otHours}h)`:"ค่าแรงปกติ";$("simBaseVal").textContent=`${fmt(c.baseSalary+c.otPay)} ฿`;$("simAllowVal").textContent=`${fmt(c.shiftAllowance+c.totalMealAllowance)} ฿`;$("simTotalVal").textContent=`${fmt(c.totalSalary)} ฿`}
+    const ROSTER_PRESETS = {
+      DAY_REG:   { label: "เช้า",    shift: "DAY",   dayType: "REGULAR", workType: "FULL", inT: "08:00", outT: "16:50", allowOt: false, cls: "rc-pink" },
+      DAY_OT2:   { label: "เช้า+2",  shift: "DAY",   dayType: "REGULAR", workType: "FULL", inT: "08:00", outT: "19:10", allowOt: true,  cls: "rc-pink" },
+      NIGHT_REG: { label: "ดึก",     shift: "NIGHT", dayType: "REGULAR", workType: "FULL", inT: "20:00", outT: "04:50", allowOt: false, cls: "rc-white" },
+      NIGHT_OT2: { label: "ดึก+2",   shift: "NIGHT", dayType: "REGULAR", workType: "FULL", inT: "20:00", outT: "07:10", allowOt: true,  cls: "rc-white" },
+      HOL_8:     { label: "หยุด8h",  shift: "DAY",   dayType: "HOLIDAY", workType: "FULL", inT: "08:00", outT: "16:50", allowOt: true,  cls: "rc-hol-work" },
+      HOL_OT2:   { label: "หยุด+2",  shift: "DAY",   dayType: "HOLIDAY", workType: "FULL", inT: "08:00", outT: "19:10", allowOt: true,  cls: "rc-hol-work" }
+    };
 
-    const fmtGpsPos=p=>`\n📍 พิกัด (±${Math.round(p.coords.accuracy)}ม.): https://maps.google.com/?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`;
-    const startGpsWarm=()=>{if(!navigator.geolocation||gpsWarmWatch!==null)return;gpsBestFix=null;gpsBestAt=0;gpsWarmWatch=navigator.geolocation.watchPosition(p=>{if(!gpsBestFix||p.coords.accuracy<=gpsBestFix.coords.accuracy||(Date.now()-gpsBestAt)>10000){gpsBestFix=p;gpsBestAt=Date.now()}},()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:15000})};
-    const stopGpsWarm=()=>{if(gpsWarmWatch!==null&&navigator.geolocation){navigator.geolocation.clearWatch(gpsWarmWatch);gpsWarmWatch=null}};
-    const liftSafetyCover=()=>{coverLifted=true;$("safetyCoverEl").classList.add("lifted");$("safetyHintBtn").textContent="ล็อกกลับ";playSound("latch");startGpsWarm()};
-    const lockSafetyCover=()=>{coverLifted=false;$("safetyCoverEl").classList.remove("lifted");$("safetyHintBtn").textContent="ปลดล็อก";stopGpsWarm()};
-    const toggleSafetyCoverLock=()=>coverLifted?(lockSafetyCover(),playSound()):liftSafetyCover();
+    const SLIP_ADJ_FIELDS = [
+      { key: "tradHoliday", label: "วันหยุดประเพณี (±฿)" },
+      { key: "diligence",   label: "เบี้ยขยัน (±฿)" },
+      { key: "hazard",      label: "ค่าเสี่ยงภัย (±฿)" },
+      { key: "otherEarn",   label: "รายได้อื่นๆ (฿)" },
+      { key: "tax",         label: "ภาษีหัก ณ ที่จ่าย (฿)" },
+      { key: "fund",        label: "กองทุนสำรอง (฿)" },
+      { key: "loan",        label: "หักเบิกล่วงหน้า/กู้ (฿)" },
+      { key: "otherDed",    label: "รายการหักอื่นๆ (฿)" }
+    ];
 
-    function initSlide(){
-      const rail=$("igniteRail"),knob=$("igniteKnob"),fill=$("igniteFill");
-      let drag=false,sx=0,cx=0;
-      const start=x=>{if(isPunching)return;if(!coverLifted)return liftSafetyCover();drag=true;sx=x-cx;knob.style.transition=fill.style.transition="none"};
-      const move=x=>{if(!drag||isPunching)return;const mx=rail.clientWidth-knob.clientWidth-8;cx=Math.max(0,Math.min(mx,x-sx));knob.style.transform=`translateX(${cx}px)`;fill.style.width=`${mx>0?(cx/mx)*100:0}%`};
-      const end=()=>{
-        if(!drag)return;drag=false;
-        const mx=rail.clientWidth-knob.clientWidth-8,r=mx>0?cx/mx:0;
-        knob.style.transition="transform .22s";fill.style.transition="width .22s";
-        knob.style.transform="translateX(0)";fill.style.width="0%";cx=0;
-        if(r>=.78&&!isPunching){
-          isPunching=true;
-          const job=appState.activeSession?handleCheckOut():handleCheckIn();
-          Promise.resolve(job).finally(()=>{setTimeout(()=>{lockSafetyCover();isPunching=false},1200)});
-        }
+    // =========================================================================
+    // 2. STATE & STORAGE
+    // =========================================================================
+    let appState = null;
+    let activeTab = 1;
+    let rosterCursor = new Date();
+    let safetyLifted = false;
+    let isPunching = false;
+    let cachedCoords = null;
+    let confirmResolver = null;
+    let pinBuffer = "";
+    let pinCallback = null;
+    let toastTimer = null;
+    let audioCtx = null;
+
+    function createDefaultState() {
+      const todayIso = toISO();
+      const [y, m, d] = todayIso.split("-").map(Number);
+      const isHol = isNonBiz(new Date(y, m - 1, d));
+      return {
+        activeEmpId: DEF_EMPS[0].id,
+        employees: JSON.parse(JSON.stringify(DEF_EMPS)),
+        settings: {
+          gasUrl: DEF_GAS,
+          lineTarget: DEF_UID,
+          tgToken: DEF_TG_TOKEN,
+          tgChatId: DEF_TG_CHAT_ID,
+          hazardRate: 15,
+          pin: "",
+          theme: "light",
+          privacy: false,
+          audio: true
+        },
+        live: {
+          autoShift: true,
+          shift: getCalendarShift(todayIso),
+          dayType: isHol ? "HOLIDAY" : "REGULAR",
+          workType: "FULL",
+          allowOt: true,
+          simExtraMin: 0
+        },
+        activeSession: null,
+        pendingClearSession: false,
+        records: [],
+        leaves: [],
+        roster: {},
+        slipAdj: {}
       };
-      knob.addEventListener("mousedown",e=>start(e.clientX));
-      window.addEventListener("mousemove",e=>move(e.clientX));
-      window.addEventListener("mouseup",end);
-      knob.addEventListener("touchstart",e=>e.touches[0]&&start(e.touches[0].clientX),{passive:true});
-      window.addEventListener("touchmove",e=>drag&&e.touches[0]&&move(e.touches[0].clientX),{passive:true});
-      window.addEventListener("touchend",end);
     }
-    const gasPayrollObj=r=>({id:appState.settings.empId,date:r.date,employeeName:appState.settings.empName,shift:r.shift,dayType:r.dayType,checkIn:r.checkIn,checkOut:r.checkOut,baseSalary:+r.baseSalary||0,otHours:+r.otHours||0,otRate:+r.otRate||1.5,otPay:+r.otPay||0,shiftAllowance:+r.shiftAllowance||0,totalMealAllowance:+r.totalMealAllowance||0,totalSalary:+r.totalSalary||0});
 
-    function getGPSLink(maxMs=8000){
-      return new Promise(resolve=>{
-        if(!navigator.geolocation)return resolve("");
-        if(gpsBestFix&&(Date.now()-gpsBestAt)<15000&&gpsBestFix.coords.accuracy<=25){const out=fmtGpsPos(gpsBestFix);stopGpsWarm();return resolve(out)}
-        let best=(gpsBestFix&&(Date.now()-gpsBestAt)<20000)?gpsBestFix:null,done=false;
-        const finish=()=>{if(done)return;done=true;navigator.geolocation.clearWatch(wid);clearTimeout(timer);stopGpsWarm();resolve(best?fmtGpsPos(best):"")};
-        const wid=navigator.geolocation.watchPosition(p=>{if(!best||p.coords.accuracy<best.coords.accuracy)best=p;if(p.coords.accuracy<=25)finish()},()=>{if(!best)finish()},{enableHighAccuracy:true,maximumAge:0,timeout:maxMs});
-        const timer=setTimeout(finish,maxMs);
-      });
+    function loadState() {
+      const def = createDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return def;
+        const parsed = JSON.parse(raw);
+        const merged = {
+          ...def,
+          ...parsed,
+          settings: { ...def.settings, ...(parsed.settings || {}) },
+          live: { ...def.live, ...(parsed.live || {}) },
+          employees: Array.isArray(parsed.employees) && parsed.employees.length ? parsed.employees : def.employees,
+          records: Array.isArray(parsed.records) ? parsed.records : [],
+          leaves: Array.isArray(parsed.leaves) ? parsed.leaves : [],
+          roster: parsed.roster && typeof parsed.roster === "object" ? parsed.roster : {},
+          slipAdj: parsed.slipAdj && typeof parsed.slipAdj === "object" ? parsed.slipAdj : {}
+        };
+        if (!merged.settings.gasUrl) merged.settings.gasUrl = DEF_GAS;
+        if (!merged.settings.lineTarget) merged.settings.lineTarget = DEF_UID;
+        if (!merged.settings.tgToken) merged.settings.tgToken = DEF_TG_TOKEN;
+        if (!merged.settings.tgChatId) merged.settings.tgChatId = DEF_TG_CHAT_ID;
+        return merged;
+      } catch (e) {
+        return def;
+      }
     }
-    async function handleCheckIn(){
-      if(appState.activeSession)return;
-      const now=new Date(),date=toISO(now),time=toHHMM(now);
-      lastAutoPull=Date.now();playSound("ignite");
-      appState.pendingClearSession=null;
-      appState.activeSession={id:appState.settings.empId,date,time,shift:liveShift,dayType:liveDayType,workType:liveWorkType,allowOt:liveAllowOt,synced:false};
-      saveState();refreshLive();
-      const quickGps=(gpsBestFix&&(Date.now()-gpsBestAt)<30000)?fmtGpsPos(gpsBestFix):"";
-      if(quickGps)stopGpsWarm();
-      const baseMsg=`⏰ [เข้างาน]\nพนักงาน: ${appState.settings.empName} (${appState.settings.empId})\nวันที่: ${toBE(date)} (${liveShift==="NIGHT"?"กะดึก":"กะเช้า"})\nเวลาเข้า: ${time} น.${quickGps}`;
-      sendTelegramFast(baseMsg).then(t=>{if(t.ok)showToast(`เข้างาน ${time} น. (${t.ms} ms)`)});
-      sendToGAS({action:"checkIn",activeSession:{...appState.activeSession},sendLine:true,lineMessage:baseMsg},true).then(r=>{
-        if(r.ok&&appState.activeSession){appState.activeSession.synced=true;saveState()}
-        if(r.data?.lineError)showToast(`บันทึกแล้ว • LINE: ${r.data.lineError}`);
-      });
-      if(!quickGps)getGPSLink(8000).then(gps=>{if(gps)sendTelegramFast(`📍 พิกัด [เข้างาน • ${appState.settings.empId}]${gps}`)});
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast("บันทึกข้อมูลลงเครื่องไม่สำเร็จ");
+      }
     }
-    async function handleCheckOut(){
-      const s=appState.activeSession;if(!s)return;
-      lastAutoPull=Date.now();
-      appState.activeSession=null;
-      appState.pendingClearSession={id:appState.settings.empId,date:s.date,at:Date.now()};
-      const outTime=toHHMM(new Date()),allowOt=s.allowOt!==false;playSound("ignite");
-      const rec={date:s.date,shift:s.shift,dayType:s.dayType,workType:s.workType,allowOt,unsynced:true,checkIn:padTime(s.time)||s.time,checkOut:outTime,...calcPayroll(s.shift,s.dayType,s.time,outTime,s.workType,allowOt)};
-      appState.records=appState.records.filter(r=>r.date!==rec.date);appState.records.push(rec);
-      saveState();refreshAll();
-      const quickGps=(gpsBestFix&&(Date.now()-gpsBestAt)<30000)?fmtGpsPos(gpsBestFix):"";
-      if(quickGps)stopGpsWarm();
-      const baseMsg=`✅ [ออกงาน]\nพนักงาน: ${appState.settings.empName} (${appState.settings.empId})\nวันที่: ${toBE(rec.date)} (${rec.shift==="NIGHT"?"กะดึก":"กะเช้า"} / ${rec.dayType==="HOLIDAY"?"วันหยุด":"วันปกติ"})\nเวลา: ${rec.checkIn} - ${rec.checkOut} (${rec.workedHours} ชม. | OT ${rec.otHours} ชม.)\n💰 สุทธิวันนี้: ${fmt(rec.totalSalary)} บาท${quickGps}`;
-      sendTelegramFast(baseMsg).then(t=>{if(t.ok)showToast(`ออกงาน ${outTime} น. (${t.ms} ms)`)});
-      sendToGAS({action:"checkOut",id:appState.settings.empId,clearActiveSession:true,sendLine:true,payrolls:[gasPayrollObj(rec)],lineMessage:baseMsg},true).then(r=>{
-        if(r.ok){
-          const cur=appState.records.find(x=>x.date===rec.date);
-          if(cur)delete cur.unsynced;
-          if(appState.pendingClearSession?.date===rec.date)appState.pendingClearSession=null;
-          saveState();
+
+    function getActiveEmp() {
+      return appState.employees.find(e => e.id === appState.activeEmpId) || appState.employees[0];
+    }
+
+    // =========================================================================
+    // 3. DATE, BUSINESS DAY & PAYROLL CALCULATOR
+    // =========================================================================
+    function pad2(n) { return String(n).padStart(2, "0"); }
+    function toISO(dt = new Date()) {
+      return `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
+    }
+    function parseISO(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function fmtMoney(n) {
+      return Number(n || 0).toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtThaiDateShort(iso) {
+      if (!iso) return "--/--/----";
+      const [y, m, d] = iso.split("-").map(Number);
+      return `${pad2(d)}/${pad2(m)}/${y + 543}`;
+    }
+    function fmtThaiDateFull(dt = new Date()) {
+      return `${TH_DAYS_SHORT[dt.getDay()]} ${dt.getDate()} ${TH_MONTHS_SHORT[dt.getMonth()]} ${dt.getFullYear() + 543}`;
+    }
+    function isNonBiz(dt) {
+      const iso = toISO(dt);
+      if (SPEC_WORK.has(iso)) return false;
+      if (HOLIDAYS.has(iso)) return true;
+      const dow = dt.getDay();
+      if (dow === 0) return true;
+      if (dow === 6 && !WORK_SATS.has(iso)) return true;
+      return false;
+    }
+    function prevBizDateISO(year, month1Based, day) {
+      const dt = new Date(year, month1Based - 1, day);
+      while (isNonBiz(dt)) dt.setDate(dt.getDate() - 1);
+      return toISO(dt);
+    }
+    function toMin(hhmm) {
+      if (!hhmm || !hhmm.includes(":")) return 0;
+      const [h, m] = hhmm.split(":").map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+    function minToHHMM(totalMin) {
+      const m = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+      return `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`;
+    }
+
+    // คำนวณรายได้รายวัน (ค่าแรงปกติ 400฿, ครึ่งวัน 200฿, OT 1.5x/2.0x/3.0x, ค่ากะดึก 55฿, ค่าอาหาร 10/+25/50/75฿)
+    function calcDayPay({ shift = "DAY", dayType = "REGULAR", workType = "FULL", checkIn = "08:00", checkOut = "16:50", allowOt = true }) {
+      const inM = toMin(checkIn);
+      let outM = toMin(checkOut);
+      if (outM <= inM) outM += 1440;
+      const rawMin = Math.max(0, outM - inM);
+      const shiftStart = shift === "NIGHT" ? 20 * 60 : 8 * 60;
+      const normalEnd = shiftStart + 530; // 8 ชม. 50 นาที (รวมพัก 50 นาที -> 16:50 หรือ 04:50)
+      const otStart = normalEnd + 20;     // พัก 20 นาทีก่อนเริ่ม OT -> 17:10 หรือ 05:10
+
+      let basePay = 0, ot15Hrs = 0, ot20Hrs = 0, ot30Hrs = 0;
+      let ot15Pay = 0, ot20Pay = 0, ot30Pay = 0;
+      let shiftAllow = shift === "NIGHT" ? 55 : 0;
+      let mealLunch = 10, mealOt = 0;
+
+      if (dayType === "REGULAR") {
+        basePay = workType === "HALF" ? 200 : BASE_DAILY;
+        if (allowOt && workType === "FULL" && outM > otStart) {
+          const otMin = Math.min(120, Math.max(0, outM - otStart));
+          ot15Hrs = Math.floor((otMin / 60) * 2) / 2;
+          ot15Pay = ot15Hrs * BASE_HOURLY * 1.5;
+          if (ot15Hrs > 0) mealOt = 25;
         }
-        if(r.data?.lineError)showToast(`บันทึกแล้ว • LINE: ${r.data.lineError}`);
-      });
-      if(!quickGps)getGPSLink(8000).then(gps=>{if(gps)sendTelegramFast(`📍 พิกัด [ออกงาน • ${appState.settings.empId}]${gps}`)});
-    }
-    function refreshLive(){
-      const s=appState.activeSession,today=appState.records.find(r=>r.date===toISO());
-      $("igniteFill").style.background=s?"var(--brand-soft)":"var(--ok-soft)";
-      $("igniteKnob").style.background=s?"var(--brand)":"var(--knob-bg)";
-      $("igniteKnob").style.color=s?"#ffffff":"var(--knob-fg)";
-      $("igniteKnob").innerHTML=`<i class="fa-solid fa-${s?"stop":"arrow-right"} text-sm"></i>`;
-      $("igniteLabel").textContent=s?"เลื่อนขวาเพื่อออกงาน":"เลื่อนขวาเพื่อเข้างาน";
-      $("igniteLabel").style.color=s?"var(--brand)":"var(--text-2)";
-      $("dispCheckIn").textContent=s?s.time:(today?today.checkIn:"--:--");
-      $("dispCheckOut").textContent=s?"--:--":(today?today.checkOut:"--:--");
-      $("inStateLabel").textContent=(s||today)?"เข้าแล้ว":"รอเข้า";
-      $("outStateLabel").textContent=today&&!s?"ออกแล้ว":"รอออก";
-      $("dutyStatusBadge").textContent=s?"กำลังปฏิบัติงาน":(today?"เลิกงานแล้ว":"รอเข้างาน");
-      $("dutyDot").className=`w-1.5 h-1.5 rounded-full ${s?"bg-emerald-500":today?"bg-blue-500":"bg-zinc-400"}`;
-    }
-    function startClock(){
-      const tick=()=>{
-        const now=new Date();
-        $("liveDigitalClock").textContent=now.toTimeString().slice(0,8);
-        $("liveDateThai").textContent=now.toLocaleDateString("th-TH",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-        const sess=appState.activeSession;
-        if(!sess){
-          $("liveActiveTelemetry").classList.add("hidden");
-          $("redlineOtStrip").classList.add("hidden");
-          $("shiftProgressBar").style.width="0%";
-          $("shiftPctBadge").textContent="0%";
-          return;
+      } else {
+        const effNormalMin = Math.max(0, Math.min(outM, normalEnd) - Math.max(inM, shiftStart));
+        const netNormalMin = effNormalMin > 300 ? Math.max(0, effNormalMin - 50) : effNormalMin;
+        ot20Hrs = workType === "HALF" ? Math.min(4, Math.floor((netNormalMin / 60) * 2) / 2) : Math.min(8, Math.floor((netNormalMin / 60) * 2) / 2);
+        if (ot20Hrs === 0 && rawMin >= 210) ot20Hrs = workType === "HALF" ? 4 : 8;
+        ot20Pay = ot20Hrs * BASE_HOURLY * 2.0;
+
+        if (allowOt && workType === "FULL" && outM > otStart) {
+          const ot3Min = Math.min(120, Math.max(0, outM - otStart));
+          ot30Hrs = Math.floor((ot3Min / 60) * 2) / 2;
+          ot30Pay = ot30Hrs * BASE_HOURLY * 3.0;
         }
+        const totalHolHrs = ot20Hrs + ot30Hrs;
+        if (totalHolHrs >= 8) mealOt = 75;
+        else if (totalHolHrs >= 4) mealOt = 50;
+      }
+
+      const totalOtHrs = ot15Hrs + ot20Hrs + ot30Hrs;
+      const totalMeal = mealLunch + mealOt;
+      const total = basePay + ot15Pay + ot20Pay + ot30Pay + shiftAllow + totalMeal;
+      return {
+        basePay, ot15Hrs, ot20Hrs, ot30Hrs,
+        ot15Pay, ot20Pay, ot30Pay,
+        totalOtHrs, shiftAllow, mealLunch, mealOt, totalMeal, total
+      };
+    }
+
+    // สร้างรายการรอบตัดยอด (1-15 และ 16-สิ้นเดือน) ตั้งแต่ ม.ค. 2026 ถึง ธ.ค. 2027
+    function buildCutoffList() {
+      const list = [];
+      const startY = 2026, startM = 1, endY = 2027, endM = 12;
+      let y = startY, m = startM;
+      while (y < endY || (y === endY && m <= endM)) {
+        const lastDay = new Date(y, m, 0).getDate();
+        const k1 = `${y}-${pad2(m)}-15`;
+        const k2 = `${y}-${pad2(m)}-${pad2(lastDay)}`;
+        const pay1 = prevBizDateISO(y, m, 25);
+        const nextM = m === 12 ? 1 : m + 1;
+        const nextY = m === 12 ? y + 1 : y;
+        const pay2 = prevBizDateISO(nextY, nextM, 10);
+        list.push({
+          key: k1, year: y, month: m, half: 1,
+          start: `${y}-${pad2(m)}-01`, end: k1, payDate: pay1,
+          label: `งวด 1–15 ${TH_MONTHS_SHORT[m - 1]} ${y + 543} (จ่าย ${fmtThaiDateShort(pay1)})`
+        });
+        list.push({
+          key: k2, year: y, month: m, half: 2,
+          start: `${y}-${pad2(m)}-16`, end: k2, payDate: pay2,
+          label: `งวด 16–${lastDay} ${TH_MONTHS_SHORT[m - 1]} ${y + 543} (จ่าย ${fmtThaiDateShort(pay2)})`
+        });
+        m++;
+        if (m > 12) { m = 1; y++; }
+      }
+      return list;
+    }
+
+    const CUTOFFS = buildCutoffList();
+
+    function getCurrentCutoffKey() {
+      const today = toISO();
+      const found = CUTOFFS.find(c => today >= c.start && today <= c.end);
+      return found ? found.key : CUTOFFS[CUTOFFS.length - 1].key;
+    }
+
+    function getEmpRecordsInCutoff(cutoff, includeRoster = false) {
+      const empId = appState.activeEmpId;
+      const actuals = appState.records.filter(r => (r.empId || DEF_EMPS[0].id) === empId && r.date >= cutoff.start && r.date <= cutoff.end);
+      const byDate = new Map(actuals.map(r => [r.date, r]));
+      if (!includeRoster) {
+        return Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+      }
+      const combined = [...actuals];
+      const dt = parseISO(cutoff.start);
+      const endDt = parseISO(cutoff.end);
+      while (dt <= endDt) {
+        const iso = toISO(dt);
+        if (!byDate.has(iso)) {
+          const planKey = appState.roster[iso];
+          if (planKey && ROSTER_PRESETS[planKey]) {
+            const p = ROSTER_PRESETS[planKey];
+            const calc = calcDayPay({ shift: p.shift, dayType: p.dayType, workType: p.workType, checkIn: p.inT, checkOut: p.outT, allowOt: p.allowOt });
+            combined.push({
+              date: iso, empId, shift: p.shift, dayType: p.dayType, workType: p.workType,
+              checkIn: p.inT, checkOut: p.outT, allowOt: p.allowOt, isPlan: true, ...calc
+            });
+          }
+        }
+        dt.setDate(dt.getDate() + 1);
+      }
+      return combined.sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function countPaidTradDaysInCutoff(cutoff, recs) {
+      const workedDates = new Set(recs.map(r => r.date));
+      let count = 0;
+      const dt = parseISO(cutoff.start);
+      const endDt = parseISO(cutoff.end);
+      while (dt <= endDt) {
+        const iso = toISO(dt);
+        if (PAID_TRAD_HOLIDAYS.has(iso) && !workedDates.has(iso)) count++;
+        dt.setDate(dt.getDate() + 1);
+      }
+      return count;
+    }
+
+    function hasPenaltyLeaveInCutoff(cutoff) {
+      const empId = appState.activeEmpId;
+      return appState.leaves.some(lv => {
+        if ((lv.empId || DEF_EMPS[0].id) !== empId) return false;
+        if (lv.type === "ลาพักร้อน") return false;
+        return lv.start <= cutoff.end && lv.end >= cutoff.start;
+      });
+    }
+
+    function calcCutoffSummary(cutoff, includeRoster = false, skipMonthPrevSso = false) {
+      const recs = getEmpRecordsInCutoff(cutoff, includeRoster);
+      const adj = appState.slipAdj[cutoff.key] || {};
+      const hazardRate = Number(appState.settings.hazardRate || 0);
+
+      let workDays = 0, regularDays = 0, nightDays = 0;
+      let basePay = 0, ot15Hrs = 0, ot20Hrs = 0, ot30Hrs = 0;
+      let ot15Pay = 0, ot20Pay = 0, ot30Pay = 0;
+      let shiftAllow = 0, mealLunch = 0, mealOt = 0;
+
+      recs.forEach(r => {
+        const c = calcDayPay(r);
+        workDays += r.workType === "HALF" ? 0.5 : 1;
+        if (r.dayType === "REGULAR") regularDays += r.workType === "HALF" ? 0.5 : 1;
+        if (r.shift === "NIGHT") nightDays += 1;
+        basePay += c.basePay;
+        ot15Hrs += c.ot15Hrs; ot20Hrs += c.ot20Hrs; ot30Hrs += c.ot30Hrs;
+        ot15Pay += c.ot15Pay; ot20Pay += c.ot20Pay; ot30Pay += c.ot30Pay;
+        shiftAllow += c.shiftAllow;
+        mealLunch += c.mealLunch;
+        mealOt += c.mealOt;
+      });
+
+      const tradDays = countPaidTradDaysInCutoff(cutoff, recs);
+      const tradPay = Math.max(0, tradDays * BASE_DAILY + Number(adj.tradHoliday || 0));
+      const diligenceAuto = (workDays > 0 && !hasPenaltyLeaveInCutoff(cutoff)) ? 300 : 0;
+      const diligence = Math.max(0, diligenceAuto + Number(adj.diligence || 0));
+      const hazard = Math.max(0, Math.round(workDays * hazardRate * 100) / 100 + Number(adj.hazard || 0));
+      const otherEarn = Number(adj.otherEarn || 0);
+
+      const totalMeal = mealLunch + mealOt;
+      const totalOtHrs = ot15Hrs + ot20Hrs + ot30Hrs;
+      const totalEarn = basePay + tradPay + ot15Pay + ot20Pay + ot30Pay + shiftAllow + totalMeal + diligence + hazard + otherEarn;
+
+      const ssoBase = basePay + tradPay + diligence + hazard;
+      let sso = Math.round(ssoBase * 0.05);
+      if (cutoff.half === 2 && !skipMonthPrevSso) {
+        const firstHalf = CUTOFFS.find(c => c.year === cutoff.year && c.month === cutoff.month && c.half === 1);
+        const prevSso = firstHalf ? calcCutoffSummary(firstHalf, false, true).sso : 0;
+        sso = Math.min(sso, Math.max(0, SSO_MONTHLY_CAP - prevSso));
+      } else {
+        sso = Math.min(sso, SSO_MONTHLY_CAP);
+      }
+
+      const tax = Number(adj.tax || 0);
+      const fund = Number(adj.fund || 0);
+      const loan = Number(adj.loan || 0);
+      const otherDed = Number(adj.otherDed || 0);
+      const totalDed = sso + tax + fund + loan + otherDed;
+      const netPay = totalEarn - totalDed;
+
+      return {
+        cutoff, recs, adj, workDays, regularDays, nightDays, tradDays,
+        basePay, tradPay, ot15Hrs, ot20Hrs, ot30Hrs, totalOtHrs,
+        ot15Pay, ot20Pay, ot30Pay, shiftAllow, mealLunch, mealOt, totalMeal,
+        diligence, hazard, otherEarn, totalEarn,
+        sso, tax, fund, loan, otherDed, totalDed, netPay
+      };
+    }
+
+    function calcYTD(targetCutoff) {
+      const emp = getActiveEmp();
+      const targetYear = targetCutoff.year;
+      let ytdInc = 0, ytdSso = 0, ytdTax = 0, ytdFund = 0;
+
+      const hasRefThisYear = emp.refPeriod && Number(emp.refPeriod.slice(0, 4)) === targetYear && targetCutoff.key > emp.refPeriod;
+      if (hasRefThisYear) {
+        ytdInc += Number(emp.refYtdEarnings || 0);
+        ytdSso += Number(emp.refYtdSocial || 0);
+      }
+
+      CUTOFFS.forEach(c => {
+        if (c.year !== targetYear) return;
+        if (c.key > targetCutoff.key) return;
+        if (hasRefThisYear && c.key <= emp.refPeriod) return;
+        const s = calcCutoffSummary(c, false);
+        ytdInc += s.totalEarn;
+        ytdSso += s.sso;
+        ytdTax += s.tax;
+        ytdFund += s.fund;
+      });
+
+      return { ytdInc, ytdSso, ytdTax, ytdFund };
+    }
+
+    // =========================================================================
+    // 4. UI HELPERS (AUDIO, TOAST, MODAL, PIN, THEME)
+    // =========================================================================
+    function playBeep(freq = 660, dur = 0.06) {
+      if (!appState.settings.audio) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      $("toastText").textContent = msg;
+      $("toastBox").classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $("toastBox").classList.add("hidden"), 2600);
+    }
+
+    function askConfirm(msg) {
+      return new Promise(resolve => {
+        confirmResolver = resolve;
+        $("confirmMessage").textContent = msg;
+        $("confirmModal").classList.remove("hidden");
+      });
+    }
+    function resolveConfirm(ans) {
+      $("confirmModal").classList.add("hidden");
+      if (confirmResolver) { confirmResolver(ans); confirmResolver = null; }
+    }
+
+    function applyTheme() {
+      const dark = appState.settings.theme === "dark";
+      document.documentElement.classList.toggle("dark", dark);
+      $("metaThemeColor").setAttribute("content", dark ? "#0f1115" : "#f4f5f7");
+      $("themeIcon").className = dark ? "fa-regular fa-sun" : "fa-regular fa-moon";
+      document.body.classList.toggle("privacy-blur", !!appState.settings.privacy);
+      $("privacyIcon").className = appState.settings.privacy ? "fa-regular fa-eye-slash" : "fa-regular fa-eye";
+      $("audioIcon").className = appState.settings.audio ? "fa-solid fa-volume-high" : "fa-solid fa-volume-xmark";
+    }
+    function toggleThemeMode() { appState.settings.theme = appState.settings.theme === "dark" ? "light" : "dark"; saveState(); applyTheme(); playBeep(520, 0.04); }
+    function togglePrivacyMode() { appState.settings.privacy = !appState.settings.privacy; saveState(); applyTheme(); playBeep(520, 0.04); }
+    function toggleAudioMode() { appState.settings.audio = !appState.settings.audio; saveState(); applyTheme(); if (appState.settings.audio) playBeep(700, 0.05); }
+
+    function requirePin(desc, cb) {
+      const pin = (appState.settings.pin || "").trim();
+      if (!pin || pin.length !== 4) return cb();
+      pinBuffer = "";
+      pinCallback = cb;
+      $("pinDesc").textContent = desc;
+      renderPinDots();
+      $("pinModal").classList.remove("hidden");
+    }
+    function closePinModal() { $("pinModal").classList.add("hidden"); pinBuffer = ""; pinCallback = null; }
+    function renderPinDots() {
+      const dots = $("pinDots").children;
+      for (let i = 0; i < 4; i++) {
+        dots[i].style.background = i < pinBuffer.length ? "var(--text)" : "transparent";
+      }
+    }
+    function buildPinPad() {
+      const keys = ["1","2","3","4","5","6","7","8","9","C","0","⌫"];
+      $("pinPad").innerHTML = keys.map(k => `<button type="button" onclick="onPinKey('${k}')" class="press-fx btn-ghost py-2.5">${k}</button>`).join("");
+    }
+    function onPinKey(k) {
+      playBeep(600, 0.03);
+      if (k === "C") pinBuffer = "";
+      else if (k === "⌫") pinBuffer = pinBuffer.slice(0, -1);
+      else if (pinBuffer.length < 4) pinBuffer += k;
+      renderPinDots();
+      if (pinBuffer.length === 4) {
+        if (pinBuffer === appState.settings.pin) {
+          const cb = pinCallback;
+          closePinModal();
+          if (cb) cb();
+        } else {
+          playBeep(240, 0.14);
+          showToast("PIN ไม่ถูกต้อง");
+          pinBuffer = "";
+          renderPinDots();
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & EMPLOYEE SWITCHER
+    // =========================================================================
+    function renderBottomNav() {
+      const tabs = [
+        { id: 1, icon: "fa-regular fa-clock", label: "ลงเวลา" },
+        { id: 2, icon: "fa-solid fa-pen-to-square", label: "ย้อนหลัง" },
+        { id: 3, icon: "fa-regular fa-calendar-xmark", label: "วันลา" },
+        { id: 4, icon: "fa-solid fa-chart-simple", label: "สรุปผล" },
+        { id: 5, icon: "fa-regular fa-calendar-days", label: "วางกะ" }
+      ];
+      $("bottomNavBar").innerHTML = tabs.map(t => `
+        <button type="button" onclick="switchTab(${t.id})" class="py-2 flex flex-col items-center justify-center gap-0.5 text-[10.5px] ${activeTab === t.id ? "nav-active" : "nav-idle"}">
+          <i class="${t.icon} text-[16px]"></i>
+          <span>${t.label}</span>
+        </button>
+      `).join("");
+    }
+
+    function switchTab(id) {
+      activeTab = id;
+      for (let i = 1; i <= 5; i++) $("tab-" + i).classList.toggle("hidden", i !== id);
+      renderBottomNav();
+      if (id === 1) renderLiveTab();
+      if (id === 2) loadExistingManualDate();
+      if (id === 3) renderLeaveTab();
+      if (id === 4) renderSummaryTab();
+      if (id === 5) renderRosterTab();
+      playBeep(540, 0.03);
+    }
+
+    function renderEmpSwitcher() {
+      $("empSwitcher").innerHTML = appState.employees.map(e =>
+        `<option value="${e.id}" ${e.id === appState.activeEmpId ? "selected" : ""}>${e.id} · ${e.name}</option>`
+      ).join("");
+    }
+
+    function switchEmployee(empId) {
+      appState.activeEmpId = empId;
+      saveState();
+      renderAll();
+      showToast("สลับพนักงานเรียบร้อย");
+    }
+
+    // =========================================================================
+    // 6. TAB 1: LIVE CLOCK, SLIDER & SIMULATOR
+    // =========================================================================
+    function warmGPS() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(
+        pos => { cachedCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude, ts: Date.now() }; },
+        () => {},
+        { enableHighAccuracy: false, timeout: 6000, maximumAge: 180000 }
+      );
+    }
+
+    function enableAutoShift() {
+      appState.live.autoShift = true;
+      const today = toISO();
+      const [y, m, d] = today.split("-").map(Number);
+      appState.live.shift = getCalendarShift(today);
+      appState.live.dayType = isNonBiz(new Date(y, m - 1, d)) ? "HOLIDAY" : "REGULAR";
+      saveState();
+      renderLiveTab();
+      showToast("ตั้งกะตามปฏิทินวันนี้แล้ว");
+    }
+
+    function setLiveSwitch(key, val) {
+      appState.live.autoShift = false;
+      appState.live[key] = val;
+      saveState();
+      renderLiveTab();
+      playBeep(580, 0.03);
+    }
+
+    function toggleNoOtMode() {
+      appState.live.allowOt = !appState.live.allowOt;
+      saveState();
+      renderLiveTab();
+      playBeep(600, 0.03);
+    }
+
+    function onSimSliderInput(val) {
+      appState.live.simExtraMin = Number(val);
+      renderLiveSimulator();
+    }
+    function resetSimSlider() {
+      appState.live.simExtraMin = 0;
+      $("simRangeInput").value = 0;
+      renderLiveSimulator();
+    }
+
+    function renderLiveSimulator() {
+      const lv = appState.live;
+      const startM = lv.shift === "NIGHT" ? 20 * 60 : 8 * 60;
+      const normalEndM = startM + 530;
+      const simOutM = normalEndM + Number(lv.simExtraMin || 0);
+      const inT = minToHHMM(startM);
+      const outT = minToHHMM(simOutM);
+      const calc = calcDayPay({ shift: lv.shift, dayType: lv.dayType, workType: lv.workType, checkIn: inT, checkOut: outT, allowOt: lv.allowOt });
+
+      const otTag = calc.totalOtHrs > 0 ? `(OT ${calc.totalOtHrs.toFixed(1)} ชม.)` : "(เลิกปกติ)";
+      $("simOutDisplay").textContent = `${outT} ${otTag}`;
+      $("simBaseLbl").textContent = lv.dayType === "HOLIDAY" ? "OT วันหยุด" : "ค่าแรง+OT";
+      $("simBaseVal").textContent = `${fmtMoney(calc.basePay + calc.ot15Pay + calc.ot20Pay + calc.ot30Pay)} ฿`;
+      $("simAllowVal").textContent = `${fmtMoney(calc.shiftAllow + calc.totalMeal)} ฿`;
+      $("simTotalVal").textContent = `${fmtMoney(calc.total)} ฿`;
+    }
+
+    function renderLiveTab() {
+      const now = new Date();
+      const todayIso = toISO(now);
+      const calSh = getCalendarShift(todayIso);
+      const isHolToday = isNonBiz(now);
+
+      if (appState.live.autoShift && !appState.activeSession) {
+        appState.live.shift = calSh;
+        appState.live.dayType = isHolToday ? "HOLIDAY" : "REGULAR";
+      }
+
+      $("liveDateThai").textContent = fmtThaiDateFull(now);
+      const pill = $("todayCalShiftPill");
+      if (isHolToday) {
+        pill.textContent = PAID_TRAD_HOLIDAYS.has(todayIso) ? "วันหยุดประเพณี" : "วันหยุด";
+        pill.style.cssText = "background:var(--brand-soft);color:var(--brand)";
+      } else if (calSh === "DAY") {
+        pill.textContent = "ปฏิทิน: ชมพู (เช้า)";
+        pill.style.cssText = "background:var(--pink-bg);color:var(--pink-fg);border:1px solid var(--pink-bd)";
+      } else {
+        pill.textContent = "ปฏิทิน: ขาว (ดึก)";
+        pill.style.cssText = "background:var(--white-bg);color:var(--white-fg);border:1px solid var(--white-bd)";
+      }
+
+      const lv = appState.live;
+      $("swShiftDAY").className = `rounded-md py-1.5 text-[11.5px] ${lv.shift === "DAY" ? "sw-active" : "sw-idle"}`;
+      $("swShiftNIGHT").className = `rounded-md py-1.5 text-[11.5px] ${lv.shift === "NIGHT" ? "sw-active" : "sw-idle"}`;
+      $("swDayREGULAR").className = `rounded-md py-1.5 text-[11.5px] ${lv.dayType === "REGULAR" ? "sw-active" : "sw-idle"}`;
+      $("swDayHOLIDAY").className = `rounded-md py-1.5 text-[11.5px] ${lv.dayType === "HOLIDAY" ? "sw-active" : "sw-idle"}`;
+      $("swWorkFULL").className = `rounded-md py-1.5 text-[11.5px] ${lv.workType === "FULL" ? "sw-active" : "sw-idle"}`;
+      $("swWorkHALF").className = `rounded-md py-1.5 text-[11.5px] ${lv.workType === "HALF" ? "sw-active" : "sw-idle"}`;
+
+      $("autoShiftBadge").style.opacity = lv.autoShift ? "1" : "0.55";
+      $("btnToggleNoOt").textContent = lv.allowOt ? "มี OT" : "ไม่มี OT";
+      $("btnToggleNoOt").style.cssText = lv.allowOt
+        ? "background:var(--ok-soft);color:var(--ok);border:1px solid var(--border)"
+        : "background:var(--brand-soft);color:var(--brand);border:1px solid var(--border)";
+      $("otMultiplierPill").textContent = lv.dayType === "HOLIDAY" ? "2.0/3.0x" : "1.5x";
+      $("simRangeInput").value = lv.simExtraMin || 0;
+
+      const sess = appState.activeSession;
+      if (sess) {
+        $("dutyDot").className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+        $("dutyStatusBadge").textContent = `กำลังทำงาน (${sess.shift === "NIGHT" ? "กะดึก" : "กะเช้า"})`;
+        $("inStateLabel").textContent = "ลงเวลาแล้ว";
+        $("dispCheckIn").textContent = sess.checkIn;
+        $("outStateLabel").textContent = "รอออกงาน";
+        $("dispCheckOut").textContent = "--:--";
+        $("igniteLabel").textContent = "เลื่อนขวาเพื่อออกงาน";
         $("liveActiveTelemetry").classList.remove("hidden");
-        const safeTime=padTime(sess.time)||"00:00",[sy,sm,sd]=sess.date.split("-").map(Number),[sh,smin]=safeTime.split(":").map(Number),baseDay=new Date(sy,sm-1,sd).getTime(),startMs=new Date(sy,sm-1,sd,sh,smin).getTime(),dm=Math.max(0,Math.floor((now.getTime()-startMs)/60000)),prog=Math.min(1,dm/530),pct=Math.round(prog*100),isNE=sess.shift==="NIGHT"&&toMins(safeTime)<720,endN=baseDay+(sess.shift==="DAY"?1010:isNE?290:1730)*60000,capOT=baseDay+(sess.shift==="DAY"?1150:isNE?430:1870)*60000,allowOt=sess.allowOt!==false;
-        $("liveElapsedText").textContent=`${String(Math.floor(dm/60)).padStart(2,"0")}h ${String(dm%60).padStart(2,"0")}m`;
-        $("shiftProgressBar").style.width=`${pct}%`;
-        $("shiftProgressBar").style.background=now.getTime()>=endN&&allowOt?"var(--warn)":"var(--ok)";
-        $("shiftPctBadge").textContent=`${pct}%`;
-        $("liveAccruedMoney").textContent=`${fmt(calcPayroll(sess.shift,sess.dayType,safeTime,toHHMM(now),sess.workType,allowOt).totalSalary)} ฿`;
-        const rem=ms=>{const sc=Math.max(0,Math.floor(ms/1000));return`${String(Math.floor(sc/3600)).padStart(2,"0")}:${String(Math.floor((sc%3600)/60)).padStart(2,"0")}:${String(sc%60).padStart(2,"0")}`};
-        $("redlineOtStrip").classList.toggle("hidden",!allowOt||now.getTime()<endN);
-        $("liveCountdownLabel").textContent=now.getTime()<endN?`เลิกกะปกติ (${sess.shift==="DAY"?"16:50":"04:50"})`:!allowOt?"เลิกกะแล้ว (ไม่มี OT)":now.getTime()<capOT?`ครบเพดาน OT (${sess.shift==="DAY"?"19:10":"07:10"})`:"ครบเพดาน OT 2 ชม. แล้ว";
-        $("liveCountdownVal").textContent=now.getTime()<endN?rem(endN-now):!allowOt?"พร้อมออกงาน":now.getTime()<capOT?rem(capOT-now):"พร้อมออกงาน";
-      };tick();setInterval(tick,500);
+      } else {
+        const todayRec = appState.records.find(r => r.date === todayIso && (r.empId || DEF_EMPS[0].id) === appState.activeEmpId);
+        $("dutyDot").className = todayRec ? "w-2 h-2 rounded-full bg-blue-500" : "w-2 h-2 rounded-full bg-zinc-400";
+        $("dutyStatusBadge").textContent = todayRec ? "ลงเวลาวันนี้ครบแล้ว" : "รอเข้างาน";
+        $("inStateLabel").textContent = todayRec ? "บันทึกแล้ว" : "รอเข้า";
+        $("outStateLabel").textContent = todayRec ? "บันทึกแล้ว" : "รอออก";
+        $("dispCheckIn").textContent = todayRec ? todayRec.checkIn : "--:--";
+        $("dispCheckOut").textContent = todayRec ? todayRec.checkOut : "--:--";
+        $("igniteLabel").textContent = "เลื่อนขวาเพื่อเข้างาน";
+        $("liveActiveTelemetry").classList.add("hidden");
+        $("redlineOtStrip").classList.add("hidden");
+      }
+
+      renderLiveSimulator();
+      updateClockTick();
     }
 
-    const applyQuickPreset=(sh,i,o)=>{$("manualShift").value=sh;$("manualWorkType").value="FULL";$("manualIn").value=i;$("manualOut").value=o;$("manualNoOt").checked=false;updateManualPreview();playSound("latch")};
-    function duplicateLatestEntry(){if(!appState.records.length)return showToast("ยังไม่มีรายการเก่า");const l=[...appState.records].sort((a,b)=>b.date.localeCompare(a.date))[0];$("manualShift").value=l.shift;$("manualDayType").value=l.dayType;$("manualWorkType").value=l.workType;$("manualIn").value=l.checkIn;$("manualOut").value=l.checkOut;$("manualNoOt").checked=l.allowOt===false;updateManualPreview();playSound("latch")}
-    function loadExistingManualDate(){const ex=appState.records.find(r=>r.date===$("manualDate").value);$("manualExistingTag").classList.toggle("hidden",!ex);if(ex){$("manualShift").value=ex.shift;$("manualDayType").value=ex.dayType;$("manualWorkType").value=ex.workType;$("manualIn").value=ex.checkIn;$("manualOut").value=ex.checkOut;$("manualNoOt").checked=ex.allowOt===false}else $("manualNoOt").checked=false;updateManualPreview()}
-    function updateManualPreview(){const i=$("manualIn").value,o=$("manualOut").value;if(!i||!o){$("manualPreviewDesc").textContent="กรอกเวลาเข้า-ออกเพื่อคำนวณ";$("manualPreviewNet").textContent="0.00 ฿";return}const allowOt=!$("manualNoOt").checked,c=calcPayroll($("manualShift").value,$("manualDayType").value,i,o,$("manualWorkType").value,allowOt);$("manualPreviewDesc").textContent=`${c.note} · ${allowOt?`OT ${c.otHours} ชม.`:"ไม่มี OT"}`;$("manualPreviewNet").textContent=`${fmt(c.totalSalary)} ฿`}
-    function submitManualForm(e){e.preventDefault();const date=$("manualDate").value,shift=$("manualShift").value,dayType=$("manualDayType").value,workType=$("manualWorkType").value,checkIn=$("manualIn").value,checkOut=$("manualOut").value,allowOt=!$("manualNoOt").checked,rec={date,shift,dayType,workType,allowOt,unsynced:true,checkIn,checkOut,...calcPayroll(shift,dayType,checkIn,checkOut,workType,allowOt)};appState.records=appState.records.filter(r=>r.date!==date);appState.records.push(rec);saveState();playSound("ignite");refreshAll();loadExistingManualDate();const msg=`📝 [บันทึกย้อนหลัง • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nวันที่ ${toBE(date)} (${checkIn}-${checkOut})\n💰 รวม: ${fmt(rec.totalSalary)} ฿`;notifyFastAndSync(msg,{sendLine:true,payrolls:[gasPayrollObj(rec)],lineMessage:msg},true).then(r=>{if(r.ok){const cur=appState.records.find(x=>x.date===date);if(cur)delete cur.unsynced;saveState()}})}
-    function submitLeaveForm(e){e.preventDefault();const startDate=$("leaveStart").value,endDate=$("leaveEnd").value;if(endDate<startDate)return showToast("วันที่สิ้นสุดไม่ถูกต้อง");const item={uid:"LV_"+Date.now(),id:appState.settings.empId,employeeName:appState.settings.empName,leaveType:$("leaveType").value,startDate,endDate,reason:$("leaveReason").value.trim(),createdAt:new Date().toISOString()};appState.leaves=appState.leaves.filter(l=>!(l.startDate===startDate&&l.leaveType===item.leaveType));appState.leaves.push(item);saveState();$("leaveReason").value="";playSound("ignite");refreshAll();const msg=`🏖️ [ใบลา • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nประเภท: ${item.leaveType}\nวันที่: ${toBE(startDate)} - ${toBE(endDate)}\nเหตุผล: ${item.reason||"-"}`;notifyFastAndSync(msg,{sendLine:true,leaves:[item],lineMessage:msg},true)}
-    async function deleteLeave(startDate,leaveType){if(!(await openConfirm(`ลบใบลา "${leaveType}" วันที่ ${toBE(startDate)}?`)))return;appState.leaves=appState.leaves.filter(l=>!(l.startDate===startDate&&l.leaveType===leaveType));saveState();refreshAll();sendToGAS({action:"deleteLeave",id:appState.settings.empId,startDate,leaveType,sendLine:false},true)}
-    function renderLeaves(){const list=[...appState.leaves].sort((a,b)=>(b.startDate||"").localeCompare(a.startDate||""));$("leaveCountPill").textContent=`${list.length} รายการ`;$("leaveHistoryContainer").innerHTML=list.length?list.map(l=>`<div class="sub-box p-2.5 flex items-center justify-between gap-2 text-xs"><div class="min-w-0"><div class="font-semibold flex items-center gap-1.5 flex-wrap"><span class="px-1.5 py-0.5 rounded text-[10.5px]" style="background:var(--brand-soft);color:var(--brand)">${esc(l.leaveType)}</span><span class="font-mono text-[11.5px]">${toBE(l.startDate)}${l.endDate&&l.endDate!==l.startDate?" – "+toBE(l.endDate):""}</span></div><div class="text-[11px] t-muted mt-0.5 truncate">เหตุผล: ${esc(l.reason||"-")}</div></div><button type="button" onclick="deleteLeave('${esc(l.startDate)}','${esc(l.leaveType)}')" class="press-fx icon-btn !w-7 !h-7 shrink-0" style="color:var(--brand)"><i class="fa-solid fa-trash-can text-[10px]"></i></button></div>`).join(""):`<p class="text-center text-xs t-muted py-4">ยังไม่มีประวัติการลา</p>`}
+    function updateClockTick() {
+      const now = new Date();
+      $("liveDigitalClock").textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+      const sess = appState.activeSession;
+      if (!sess) {
+        $("shiftPctBadge").textContent = "0%";
+        $("shiftProgressBar").style.width = "0%";
+        return;
+      }
+      const startTs = sess.startTs || Date.now();
+      const elapsedSec = Math.max(0, Math.floor((Date.now() - startTs) / 1000));
+      const normalSec = 530 * 60;
+      const pct = Math.min(100, Math.round((elapsedSec / normalSec) * 100));
+      $("shiftPctBadge").textContent = `${pct}%`;
+      $("shiftProgressBar").style.width = `${pct}%`;
+      $("shiftProgressBar").style.background = elapsedSec > normalSec ? "var(--warn)" : "var(--ok)";
 
-    function buildCutoffs(){const sel=$("cutoffSelect"),prev=sel.value,now=new Date(),opts=[];for(let i=0;i<6;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1),y=d.getFullYear(),m=d.getMonth()+1,lbl=d.toLocaleDateString("th-TH",{month:"long",year:"numeric"}),last=new Date(y,m,0).getDate(),ym=`${y}-${String(m).padStart(2,"0")}`;opts.push({label:`งวด 16 - ${last} ${lbl}`,val:`${ym}-16|${ym}-${last}`},{label:`งวด 1 - 15 ${lbl}`,val:`${ym}-01|${ym}-15`})}opts.push({label:"แสดงทั้งหมด",val:"2000-01-01|2099-12-31"});sel.innerHTML=opts.map(o=>`<option value="${o.val}">${o.label}</option>`).join("");sel.value=prev&&opts.some(o=>o.val===prev)?prev:opts[now.getDate()<=15?1:0].val}
-    const jumpToCurrentCutoff=()=>{$("cutoffSelect").selectedIndex=new Date().getDate()<=15?1:0;renderSummaryTab();playSound("latch")};
-    const getCutoff=()=>{const k=$("cutoffSelect")?.value||"2000-01-01|2099-12-31",[start,end]=k.split("|");return{key:k,start,end}};
-    function renderSummaryTab(){
-      const{start,end}=getCutoff(),rows=appState.records.filter(r=>r.date>=start&&r.date<=end).sort((a,b)=>b.date.localeCompare(a.date)),vacAmt=paidVacDays(appState.leaves,start,end)*400,inc=rows.reduce((s,r)=>s+(+r.totalSalary||0),0)+vacAmt,ot=rows.reduce((s,r)=>s+(+r.otHours||0),0),meal=rows.reduce((s,r)=>s+(+r.totalMealAllowance||0),0),estNet=Math.max(0,inc+calcHazard(appState.records,start).amount+calcDiligence(appState.records,appState.leaves,start)-calcSSO(appState.records,start));
-      $("sumWorkDaysBadge").textContent=`${rows.length} วันทำงาน`;$("sumTotalIncome").textContent=`${fmt(inc)} ฿`;const pct=Math.min(100,Math.round((inc/10000)*100));$("sumTargetPct").textContent=`${pct}%`;$("sumTargetBar").style.width=`${pct}%`;$("sumTotalOtHrs").textContent=`${ot.toFixed(1)} ชม.`;$("sumTotalMeals").textContent=`${fmt(meal)} ฿`;$("sumEstNet").textContent=`${fmt(estNet)} ฿`;
-      const asc=[...rows].reverse().slice(-16),maxD=Math.max(...asc.map(r=>r.totalSalary),1);
-      $("dailyBarsBox").innerHTML=asc.length?asc.map(r=>`<button type="button" onclick="openDailyDetail('${esc(r.date)}')" class="press-fx flex-1 min-w-[20px] h-full flex flex-col items-center justify-end gap-1"><div class="w-full rounded-t-sm" style="height:${Math.max(16,Math.round((r.totalSalary/maxD)*100))}%;background:${r.dayType==="HOLIDAY"?"var(--brand)":r.otHours>0?"var(--warn)":"var(--muted)"}"></div><span class="text-[9.5px] font-mono t-muted">${r.date.slice(8)}</span></button>`).join(""):`<div class="w-full text-center text-xs t-muted my-auto">ไม่มีข้อมูล</div>`;
-      $("historyCountNum").textContent=rows.length;
-      $("recordsHistoryList").innerHTML=rows.length?rows.map(r=>`<div class="sub-box p-2.5 flex items-center justify-between gap-2 text-xs"><div onclick="openDailyDetail('${esc(r.date)}')" class="cursor-pointer min-w-0 flex-1"><div class="flex items-center gap-1.5 flex-wrap font-mono font-semibold"><span>${toBE(r.date)}</span><span class="text-[10px] font-sans px-1.5 py-0.5 rounded" style="background:var(--surface);border:1px solid var(--border);color:var(--text-2)">${r.shift==="NIGHT"?"กะดึก":"กะเช้า"}</span>${r.dayType==="HOLIDAY"?`<span class="text-[10px] font-sans px-1.5 py-0.5 rounded" style="background:var(--brand-soft);color:var(--brand)">หยุด</span>`:""}${r.otHours>0?`<span class="text-[10px] font-mono" style="color:var(--warn)">+OT ${r.otHours}h</span>`:""}${r.unsynced?`<span class="text-[9.5px] font-sans px-1 py-0.5 rounded" style="background:var(--warn-soft);color:var(--warn)">รอซิงค์</span>`:""}</div><div class="text-[11px] t-muted font-mono mt-0.5">${esc(r.checkIn)} – ${esc(r.checkOut)} (${r.workedHours} ชม.)</div></div><div class="flex items-center gap-1.5 shrink-0"><span class="font-mono font-bold money-val mr-1">${fmt(r.totalSalary)} ฿</span><button type="button" onclick="editRecord('${esc(r.date)}')" class="press-fx icon-btn !w-7 !h-7"><i class="fa-solid fa-pen text-[10px]"></i></button><button type="button" onclick="deleteWorkRecord('${esc(r.date)}')" class="press-fx icon-btn !w-7 !h-7" style="color:var(--brand)"><i class="fa-solid fa-trash-can text-[10px]"></i></button></div></div>`).join(""):`<p class="text-center text-xs t-muted py-5">ไม่พบบันทึกในงวดนี้</p>`;
+      const eh = Math.floor(elapsedSec / 3600);
+      const em = Math.floor((elapsedSec % 3600) / 60);
+      $("liveElapsedText").textContent = `${pad2(eh)}h ${pad2(em)}m`;
+
+      const nowHHMM = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+      const acc = calcDayPay({ ...sess, checkOut: nowHHMM });
+      $("liveAccruedMoney").textContent = `${fmtMoney(acc.total)} ฿`;
+
+      const remSec = normalSec - elapsedSec;
+      if (remSec > 0) {
+        $("redlineOtStrip").classList.add("hidden");
+        $("liveCountdownLabel").textContent = "เหลือเวลาเลิกกะปกติ";
+        const rh = Math.floor(remSec / 3600), rm = Math.floor((remSec % 3600) / 60), rs = remSec % 60;
+        $("liveCountdownVal").textContent = `${pad2(rh)}:${pad2(rm)}:${pad2(rs)}`;
+      } else {
+        $("redlineOtStrip").classList.remove("hidden");
+        const otElapsed = Math.abs(remSec);
+        $("liveCountdownLabel").textContent = "เกินเวลาเลิกกะปกติแล้ว";
+        const oh = Math.floor(otElapsed / 3600), om = Math.floor((otElapsed % 3600) / 60), os = otElapsed % 60;
+        $("liveCountdownVal").textContent = `+${pad2(oh)}:${pad2(om)}:${pad2(os)}`;
+      }
+    }
+
+    function liftSafetyCover() {
+      safetyLifted = true;
+      $("safetyCoverEl").classList.add("lifted");
+      $("safetyHintBtn").textContent = "ล็อกไว้";
+      warmGPS();
+      playBeep(620, 0.04);
+    }
+    function lockSafetyCover() {
+      safetyLifted = false;
+      $("safetyCoverEl").classList.remove("lifted");
+      $("safetyHintBtn").textContent = "ปลดล็อก";
+    }
+    function toggleSafetyCoverLock() {
+      if (safetyLifted) lockSafetyCover(); else liftSafetyCover();
+    }
+
+    function initIgniteSlider() {
+      const rail = $("igniteRail"), knob = $("igniteKnob"), fill = $("igniteFill");
+      let dragging = false, startX = 0, maxX = 0, curX = 0;
+
+      const onStart = e => {
+        if (!safetyLifted || isPunching) return;
+        dragging = true;
+        maxX = rail.clientWidth - knob.clientWidth - 8;
+        startX = (e.touches ? e.touches[0].clientX : e.clientX) - curX;
+      };
+      const onMove = e => {
+        if (!dragging) return;
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        curX = Math.max(0, Math.min(maxX, cx - startX));
+        knob.style.transform = `translateX(${curX}px)`;
+        const pct = maxX > 0 ? (curX / maxX) * 100 : 0;
+        fill.style.width = `${pct}%`;
+        fill.style.background = appState.activeSession ? "rgba(200,30,30,.22)" : "rgba(21,128,61,.22)";
+      };
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        const triggered = maxX > 0 && curX >= maxX * 0.82;
+        curX = 0;
+        knob.style.transform = "translateX(0px)";
+        fill.style.width = "0%";
+        if (triggered) handlePunchTrigger();
+      };
+
+      knob.addEventListener("mousedown", onStart);
+      knob.addEventListener("touchstart", onStart, { passive: true });
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("touchmove", onMove, { passive: true });
+      window.addEventListener("mouseup", onEnd);
+      window.addEventListener("touchend", onEnd);
+    }
+
+    async function handlePunchTrigger() {
+      if (isPunching) return;
+      isPunching = true;
+      lockSafetyCover();
+      try {
+        const now = new Date();
+        const hhmm = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+        const emp = getActiveEmp();
+        const gpsText = cachedCoords ? `\n📍 https://maps.google.com/?q=${cachedCoords.lat.toFixed(5)},${cachedCoords.lng.toFixed(5)}` : "";
+
+        if (!appState.activeSession) {
+          const todayIso = toISO(now);
+          appState.activeSession = {
+            empId: emp.id,
+            date: todayIso,
+            shift: appState.live.shift,
+            dayType: appState.live.dayType,
+            workType: appState.live.workType,
+            allowOt: appState.live.allowOt,
+            checkIn: hhmm,
+            startTs: now.getTime()
+          };
+          appState.pendingClearSession = false;
+          saveState();
+          renderLiveTab();
+          playBeep(880, 0.09);
+          showToast(`ลงเวลาเข้างาน ${hhmm} แล้ว`);
+
+          const msg = `🟢 เข้างาน ${hhmm}\n👤 ${emp.name} (${emp.id})\n📅 ${fmtThaiDateShort(todayIso)} · ${appState.live.shift === "NIGHT" ? "กะดึก" : "กะเช้า"} (${appState.live.dayType === "HOLIDAY" ? "วันหยุด" : "วันปกติ"})${gpsText}`;
+          pushTelegramDirect(msg);
+          postToGas({ action: "clockIn", empId: emp.id, empName: emp.name, ...appState.activeSession, lineTarget: appState.settings.lineTarget, message: msg });
+        } else {
+          const sess = { ...appState.activeSession };
+          const calc = calcDayPay({ ...sess, checkOut: hhmm });
+          const rec = {
+            id: `${sess.empId}_${sess.date}`,
+            empId: sess.empId,
+            date: sess.date,
+            shift: sess.shift,
+            dayType: sess.dayType,
+            workType: sess.workType,
+            allowOt: sess.allowOt,
+            checkIn: sess.checkIn,
+            checkOut: hhmm,
+            unsynced: true,
+            ...calc
+          };
+          upsertRecord(rec);
+          appState.activeSession = null;
+          appState.pendingClearSession = true;
+          saveState();
+          renderAll();
+          playBeep(720, 0.12);
+          showToast(`ลงเวลาออกงาน ${hhmm} · รวม ${fmtMoney(calc.total)} ฿`);
+
+          const msg = `🔴 ออกงาน ${hhmm}\n👤 ${emp.name} (${emp.id})\n📅 ${fmtThaiDateShort(sess.date)} (${sess.checkIn} - ${hhmm})\n⏱ OT ${calc.totalOtHrs.toFixed(1)} ชม. · 💰 ${fmtMoney(calc.total)} ฿${gpsText}`;
+          pushTelegramDirect(msg);
+          syncRecordToGas(rec, msg);
+        }
+      } finally {
+        setTimeout(() => { isPunching = false; }, 600);
+      }
+    }
+
+    function upsertRecord(rec) {
+      const empId = rec.empId || DEF_EMPS[0].id;
+      const normalized = {
+        id: rec.id || `${empId}_${rec.date}`,
+        empId,
+        date: rec.date,
+        shift: rec.shift || "DAY",
+        dayType: rec.dayType || "REGULAR",
+        workType: rec.workType || "FULL",
+        checkIn: rec.checkIn || "08:00",
+        checkOut: rec.checkOut || "16:50",
+        allowOt: rec.allowOt !== false && rec.allowOt !== "false",
+        unsynced: Boolean(rec.unsynced)
+      };
+      const calc = calcDayPay(normalized);
+      const merged = { ...rec, ...normalized, ...calc };
+      const idx = appState.records.findIndex(r => r.date === merged.date && (r.empId || DEF_EMPS[0].id) === empId);
+      if (idx >= 0) appState.records[idx] = merged;
+      else appState.records.push(merged);
+      appState.records.sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function normalizeSheetRecord(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const rawDate = String(raw.date || raw.workDate || raw.day || "").trim();
+      const dateMatch = rawDate.match(/^(\d{4}-\d{2}-\d{2})/);
+      const date = dateMatch ? dateMatch[1] : "";
+      if (!date) return null;
+
+      const shiftRaw = String(raw.shift || raw.shiftType || "DAY").toUpperCase();
+      const shift = shiftRaw.includes("NIGHT") || shiftRaw.includes("ดึก") ? "NIGHT" : "DAY";
+
+      const dayRaw = String(raw.dayType || raw.type || "REGULAR").toUpperCase();
+      const dayType = dayRaw.includes("HOL") || dayRaw.includes("หยุด") ? "HOLIDAY" : "REGULAR";
+
+      const workRaw = String(raw.workType || raw.duration || "FULL").toUpperCase();
+      const workType = workRaw.includes("HALF") || workRaw.includes("ครึ่ง") ? "HALF" : "FULL";
+
+      const checkIn = String(raw.checkIn || raw.inTime || raw.clockIn || (shift === "NIGHT" ? "20:00" : "08:00")).slice(0, 5);
+      const checkOut = String(raw.checkOut || raw.outTime || raw.clockOut || (shift === "NIGHT" ? "04:50" : "16:50")).slice(0, 5);
+
+      return {
+        id: raw.id || `${raw.empId || appState.activeEmpId}_${date}`,
+        empId: String(raw.empId || appState.activeEmpId || DEF_EMPS[0].id),
+        date,
+        shift,
+        dayType,
+        workType,
+        checkIn,
+        checkOut,
+        allowOt: raw.allowOt === false || raw.allowOt === "false" || raw.noOt === true ? false : true,
+        unsynced: false
+      };
+    }
+
+    function normalizeSheetLeave(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const start = String(raw.start || raw.startDate || raw.from || "").slice(0, 10);
+      const end = String(raw.end || raw.endDate || raw.to || start).slice(0, 10);
+      if (!start) return null;
+      return {
+        id: String(raw.id || `LV_${start}_${end}_${raw.type || "leave"}`),
+        empId: String(raw.empId || appState.activeEmpId || DEF_EMPS[0].id),
+        type: String(raw.type || raw.leaveType || "ลากิจ"),
+        start,
+        end: end || start,
+        reason: String(raw.reason || raw.note || "")
+      };
+    }
+
+    function mergeEmployeesFromSheet(list) {
+      if (!Array.isArray(list) || !list.length) return;
+      const map = new Map(appState.employees.map(e => [String(e.id), { ...e }]));
+      list.forEach(item => {
+        if (!item || !item.id) return;
+        const id = String(item.id).trim();
+        const prev = map.get(id) || {};
+        map.set(id, {
+          ...prev,
+          id,
+          name: String(item.name || item.empName || prev.name || id),
+          dept: String(item.dept || item.department || prev.dept || "MAT"),
+          startDate: String(item.startDate || item.hireDate || prev.startDate || "2026-01-01"),
+          bankAcc: String(item.bankAcc || item.accountNo || prev.bankAcc || ""),
+          refPeriod: String(item.refPeriod ?? prev.refPeriod ?? ""),
+          refYtdEarnings: Number(item.refYtdEarnings ?? prev.refYtdEarnings ?? 0),
+          refYtdSocial: Number(item.refYtdSocial ?? prev.refYtdSocial ?? 0)
+        });
+      });
+      appState.employees = Array.from(map.values());
+    }
+
+    async function fetchGasJson(url) {
+      const res = await fetch(url, { method: "GET", cache: "no-store", redirect: "follow" });
+      const text = await res.text();
+      const cleaned = text.replace(/^\)\]\}',?\s*/, "").trim();
+      if (!cleaned) return null;
+      return JSON.parse(cleaned);
+    }
+
+    // =========================================================================
+    // 7. TAB 2: MANUAL ENTRY
+    // =========================================================================
+    function renderQuickPresets() {
+      $("quickPresetsGrid").innerHTML = QUICK_PRESETS.map((p, idx) =>
+        `<button type="button" onclick="applyQuickPreset(${idx})" class="press-fx btn-ghost px-2 py-1.5 text-[11px] text-left truncate">${p.label}</button>`
+      ).join("");
+    }
+
+    function applyQuickPreset(idx) {
+      const p = QUICK_PRESETS[idx];
+      $("manualShift").value = p.shift;
+      $("manualDayType").value = p.dayType;
+      $("manualWorkType").value = p.workType;
+      $("manualIn").value = p.inT;
+      $("manualOut").value = p.outT;
+      $("manualNoOt").checked = p.noOt;
+      updateManualPreview();
+      playBeep(560, 0.03);
+    }
+
+    function duplicateLatestEntry() {
+      const mine = appState.records.filter(r => (r.empId || DEF_EMPS[0].id) === appState.activeEmpId);
+      if (!mine.length) return showToast("ยังไม่มีข้อมูลเก่าให้คัดลอก");
+      const last = mine[mine.length - 1];
+      $("manualShift").value = last.shift;
+      $("manualDayType").value = last.dayType;
+      $("manualWorkType").value = last.workType;
+      $("manualIn").value = last.checkIn;
+      $("manualOut").value = last.checkOut;
+      $("manualNoOt").checked = last.allowOt === false;
+      updateManualPreview();
+      showToast("นำค่าล่าสุดมาใส่แล้ว");
+    }
+
+    function onManualShiftChange() {
+      const sh = $("manualShift").value;
+      $("manualIn").value = sh === "NIGHT" ? "20:00" : "08:00";
+      $("manualOut").value = sh === "NIGHT" ? "04:50" : "16:50";
+      updateManualPreview();
+    }
+
+    function loadExistingManualDate() {
+      if (!$("manualDate").value) $("manualDate").value = toISO();
+      const d = $("manualDate").value;
+      const ex = appState.records.find(r => r.date === d && (r.empId || DEF_EMPS[0].id) === appState.activeEmpId);
+      $("manualExistingTag").classList.toggle("hidden", !ex);
+      if (ex) {
+        $("manualShift").value = ex.shift;
+        $("manualDayType").value = ex.dayType;
+        $("manualWorkType").value = ex.workType;
+        $("manualIn").value = ex.checkIn;
+        $("manualOut").value = ex.checkOut;
+        $("manualNoOt").checked = ex.allowOt === false;
+      } else if (d) {
+        const [y, m, day] = d.split("-").map(Number);
+        const sh = getCalendarShift(d);
+        $("manualShift").value = sh;
+        $("manualDayType").value = isNonBiz(new Date(y, m - 1, day)) ? "HOLIDAY" : "REGULAR";
+        $("manualIn").value = sh === "NIGHT" ? "20:00" : "08:00";
+        $("manualOut").value = sh === "NIGHT" ? "04:50" : "16:50";
+        $("manualNoOt").checked = false;
+      }
+      updateManualPreview();
+    }
+
+    function updateManualPreview() {
+      const c = calcDayPay({
+        shift: $("manualShift").value,
+        dayType: $("manualDayType").value,
+        workType: $("manualWorkType").value,
+        checkIn: $("manualIn").value || "08:00",
+        checkOut: $("manualOut").value || "16:50",
+        allowOt: !$("manualNoOt").checked
+      });
+      $("manualPreviewDesc").textContent = `ปกติ ${fmtMoney(c.basePay)} + OT ${c.totalOtHrs.toFixed(1)} ชม. + กะ/อาหาร ${fmtMoney(c.shiftAllow + c.totalMeal)}`;
+      $("manualPreviewNet").textContent = `${fmtMoney(c.total)} ฿`;
+    }
+
+    function submitManualForm(e) {
+      e.preventDefault();
+      const emp = getActiveEmp();
+      const date = $("manualDate").value;
+      const payload = {
+        shift: $("manualShift").value,
+        dayType: $("manualDayType").value,
+        workType: $("manualWorkType").value,
+        checkIn: $("manualIn").value,
+        checkOut: $("manualOut").value,
+        allowOt: !$("manualNoOt").checked
+      };
+      const calc = calcDayPay(payload);
+      const rec = { id: `${emp.id}_${date}`, empId: emp.id, date, unsynced: true, ...payload, ...calc };
+      upsertRecord(rec);
+      saveState();
+      renderAll();
+      playBeep(760, 0.08);
+      showToast(`บันทึก ${fmtThaiDateShort(date)} แล้ว (${fmtMoney(calc.total)} ฿)`);
+      syncRecordToGas(rec, "");
+    }
+
+    // =========================================================================
+    // 8. TAB 3: LEAVE
+    // =========================================================================
+    function renderLeaveTab() {
+      if (!$("leaveStart").value) $("leaveStart").value = toISO();
+      if (!$("leaveEnd").value) $("leaveEnd").value = toISO();
+      const mine = appState.leaves.filter(l => (l.empId || DEF_EMPS[0].id) === appState.activeEmpId).sort((a, b) => b.start.localeCompare(a.start));
+      $("leaveCountPill").textContent = `${mine.length} รายการ`;
+      if (!mine.length) {
+        $("leaveHistoryContainer").innerHTML = `<div class="text-center text-xs t-muted py-5">ยังไม่มีประวัติการลา</div>`;
+        return;
+      }
+      $("leaveHistoryContainer").innerHTML = mine.map(lv => `
+        <div class="sub-box p-3 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-semibold">${lv.type} · <span class="font-mono font-normal">${fmtThaiDateShort(lv.start)}${lv.end !== lv.start ? " – " + fmtThaiDateShort(lv.end) : ""}</span></div>
+            <div class="text-[11px] t-muted truncate mt-0.5">${lv.reason || "-"}</div>
+          </div>
+          <button type="button" onclick="deleteLeave('${lv.id}')" class="t-muted hover:text-red-500 p-1.5"><i class="fa-regular fa-trash-can"></i></button>
+        </div>
+      `).join("");
+    }
+
+    function submitLeaveForm(e) {
+      e.preventDefault();
+      const emp = getActiveEmp();
+      const start = $("leaveStart").value, end = $("leaveEnd").value;
+      if (end < start) return showToast("วันที่สิ้นสุดต้องไม่น้อยกว่าวันเริ่มต้น");
+      const lv = {
+        id: `LV_${Date.now()}`,
+        empId: emp.id,
+        type: $("leaveType").value,
+        start, end,
+        reason: $("leaveReason").value.trim()
+      };
+      appState.leaves.push(lv);
+      saveState();
+      $("leaveReason").value = "";
+      renderLeaveTab();
+      playBeep(680, 0.07);
+      showToast("บันทึกใบลาเรียบร้อย");
+
+      const msg = `📝 แจ้ง${lv.type}\n👤 ${emp.name} (${emp.id})\n📅 ${fmtThaiDateShort(start)} ถึง ${fmtThaiDateShort(end)}\n💬 ${lv.reason || "-"}`;
+      pushTelegramDirect(msg);
+      postToGas({ action: "saveLeave", ...lv, empName: emp.name, lineTarget: appState.settings.lineTarget, message: msg });
+    }
+
+    async function deleteLeave(id) {
+      if (!(await askConfirm("ต้องการลบรายการลานี้หรือไม่?"))) return;
+      appState.leaves = appState.leaves.filter(l => l.id !== id);
+      saveState();
+      renderLeaveTab();
+      showToast("ลบประวัติการลาแล้ว");
+    }
+
+    // =========================================================================
+    // 9. TAB 4: SUMMARY, CHARTS & ANNUAL STATS
+    // =========================================================================
+    function initCutoffSelect() {
+      $("cutoffSelect").innerHTML = CUTOFFS.map(c => `<option value="${c.key}">${c.label}</option>`).join("");
+      $("cutoffSelect").value = getCurrentCutoffKey();
+      const years = [...new Set(CUTOFFS.map(c => c.year))];
+      $("annualYearSelect").innerHTML = years.map(y => `<option value="${y}">พ.ศ. ${y + 543}</option>`).join("");
+      $("annualYearSelect").value = String(new Date().getFullYear());
+    }
+
+    function jumpToCurrentCutoff() {
+      $("cutoffSelect").value = getCurrentCutoffKey();
+      renderSummaryTab();
+      showToast("กลับมาที่งวดปัจจุบันแล้ว");
+    }
+
+    function getSelectedCutoff() {
+      const k = $("cutoffSelect").value;
+      return CUTOFFS.find(c => c.key === k) || CUTOFFS[0];
+    }
+
+    function renderSummaryTab() {
+      const cutoff = getSelectedCutoff();
+      const s = calcCutoffSummary(cutoff, false);
+
+      $("sumWorkDaysBadge").textContent = `${s.workDays} วันทำงาน${s.tradDays ? ` (+${s.tradDays} ประเพณี)` : ""}`;
+      $("sumTotalIncome").textContent = `${fmtMoney(s.totalEarn)} ฿`;
+      const pct = Math.min(100, Math.round((s.totalEarn / 10000) * 100));
+      $("sumTargetPct").textContent = `${pct}%`;
+      $("sumTargetBar").style.width = `${pct}%`;
+      $("sumTotalOtHrs").textContent = `${s.totalOtHrs.toFixed(1)} ชม.`;
+      $("sumTotalMeals").textContent = `${fmtMoney(s.totalMeal)} ฿`;
+      $("sumEstNet").textContent = `${fmtMoney(s.netPay)} ฿`;
+
+      if (!s.recs.length) {
+        $("dailyBarsBox").innerHTML = `<div class="w-full text-center text-xs t-muted self-center">ยังไม่มีข้อมูลในงวดนี้</div>`;
+      } else {
+        const maxVal = Math.max(410, ...s.recs.map(r => calcDayPay(r).total));
+        $("dailyBarsBox").innerHTML = s.recs.map(r => {
+          const c = calcDayPay(r);
+          const h = Math.max(14, Math.round((c.total / maxVal) * 68));
+          const col = r.dayType === "HOLIDAY" ? "var(--brand)" : (r.shift === "NIGHT" ? "var(--info)" : "var(--text)");
+          return `
+            <button type="button" onclick="openRecordDetail('${r.date}')" class="flex-1 min-w-[26px] flex flex-col items-center justify-end gap-1 h-full">
+              <div class="w-full max-w-[22px] rounded-t" style="height:${h}px;background:${col}"></div>
+              <span class="text-[9.5px] font-mono t-muted">${r.date.slice(8)}</span>
+            </button>
+          `;
+        }).join("");
+      }
+
+      $("historyCountNum").textContent = s.recs.length;
+      if (!s.recs.length) {
+        $("recordsHistoryList").innerHTML = `<div class="text-center text-xs t-muted py-5">ยังไม่มีรายการลงเวลาในงวดนี้</div>`;
+      } else {
+        $("recordsHistoryList").innerHTML = [...s.recs].reverse().map(r => {
+          const c = calcDayPay(r);
+          const badge = r.dayType === "HOLIDAY"
+            ? `<span class="px-1.5 py-0.5 rounded text-[10px]" style="background:var(--brand-soft);color:var(--brand)">หยุด</span>`
+            : (r.shift === "NIGHT"
+              ? `<span class="px-1.5 py-0.5 rounded text-[10px]" style="background:var(--white-bg);border:1px solid var(--white-bd);color:var(--white-fg)">ดึก</span>`
+              : `<span class="px-1.5 py-0.5 rounded text-[10px]" style="background:var(--pink-bg);border:1px solid var(--pink-bd);color:var(--pink-fg)">เช้า</span>`);
+          return `
+            <div onclick="openRecordDetail('${r.date}')" class="sub-box p-2.5 flex items-center justify-between gap-2 cursor-pointer">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 text-xs font-semibold">
+                  <span class="font-mono">${fmtThaiDateShort(r.date)}</span>
+                  ${badge}
+                  ${r.unsynced ? `<span class="w-1.5 h-1.5 rounded-full bg-amber-500" title="รอซิงค์"></span>` : ""}
+                </div>
+                <div class="text-[11px] t-muted font-mono mt-0.5">${r.checkIn}–${r.checkOut} · OT ${c.totalOtHrs.toFixed(1)} ชม.</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-mono text-xs font-bold money-val" style="color:var(--ok)">${fmtMoney(c.total)} ฿</span>
+                <button type="button" onclick="event.stopPropagation();deleteRecord('${r.date}')" class="t-muted hover:text-red-500 p-1"><i class="fa-regular fa-trash-can text-xs"></i></button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
       renderAnnualWealth();
     }
-    function openDailyDetail(d){const r=appState.records.find(x=>x.date===d);if(!r)return;$("detailModalBody").innerHTML=`<div class="sub-box p-2.5 space-y-1"><div class="font-semibold">${toBE(r.date)} (${r.shift==="DAY"?"กะเช้า":"กะดึก"})</div><div class="font-mono t-sub">${esc(r.checkIn)} – ${esc(r.checkOut)} (${r.workedHours} ชม.)</div></div><div class="space-y-1 pt-1 font-mono"><div class="flex justify-between"><span class="font-sans t-muted">ค่าแรงปกติ:</span><span class="money-val">${fmt(r.baseSalary)} ฿</span></div><div class="flex justify-between"><span class="font-sans t-muted">ค่า OT (${r.otHours}h):</span><span class="money-val" style="color:var(--warn)">+${fmt(r.otPay)} ฿</span></div><div class="flex justify-between"><span class="font-sans t-muted">ค่ากะดึก:</span><span class="money-val">+${fmt(r.shiftAllowance)} ฿</span></div><div class="flex justify-between"><span class="font-sans t-muted">ค่าอาหาร:</span><span class="money-val">+${fmt(r.totalMealAllowance)} ฿</span></div><div class="border-t b-line pt-1.5 flex justify-between font-bold text-sm"><span class="font-sans">รวมสุทธิ:</span><span class="money-val" style="color:var(--ok)">${fmt(r.totalSalary)} ฿</span></div></div>`;$("detailModal").classList.remove("hidden")}
-    const editRecord=d=>{$("manualDate").value=d;loadExistingManualDate();switchTab(2)};
-    async function deleteWorkRecord(date){if(!(await openConfirm(`ลบข้อมูลวันที่ ${toBE(date)}?`)))return;appState.records=appState.records.filter(r=>r.date!==date);saveState();refreshAll();const msg=`🗑️ [ลบข้อมูล • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nวันที่ลบ: ${toBE(date)}`;notifyFastAndSync(msg,{action:"deletePayroll",id:appState.settings.empId,date,sendLine:true,lineMessage:msg},true)}
-    function exportCutoffCSV(){const{start,end}=getCutoff(),rows=appState.records.filter(r=>r.date>=start&&r.date<=end).sort((a,b)=>a.date.localeCompare(b.date));if(!rows.length)return showToast("ไม่มีข้อมูล");const csv="\uFEFFDate,Shift,DayType,WorkType,CheckIn,CheckOut,WorkedHours,BaseSalary,OTHours,OTPay,ShiftAllowance,MealAllowance,TotalSalary\n"+rows.map(r=>[r.date,r.shift,r.dayType,r.workType,r.checkIn,r.checkOut,r.workedHours,r.baseSalary,r.otHours,r.otPay,r.shiftAllowance,r.totalMealAllowance,r.totalSalary].join(",")).join("\n"),a=Object.assign(document.createElement("a"),{href:URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"})),download:`TG_Time_${appState.settings.empId}_${toISO()}.csv`});a.click();URL.revokeObjectURL(a.href)}
-    function renderAnnualWealth(){const sel=$("annualYearSelect"),cy=new Date().getFullYear(),prev=+sel.value||cy,yrs=new Set([cy,cy-1,cy+1,...appState.records.map(r=>+r.date.slice(0,4))]);sel.innerHTML=[...yrs].sort((a,b)=>b-a).map(y=>`<option value="${y}" ${y===prev?"selected":""}>พ.ศ. ${y+543}</option>`).join("");const y=+sel.value||cy,ms=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."],stats=ms.map((lbl,i)=>{const ym=`${y}-${String(i+1).padStart(2,"0")}`,last=String(new Date(y,i+1,0).getDate()).padStart(2,"0"),mr=appState.records.filter(r=>r.date.startsWith(ym)),bm=mr.reduce((s,r)=>s+(+r.baseSalary||0),0),vm=paidVacDays(appState.leaves,`${ym}-01`,`${ym}-${last}`)*400;return{lbl,gross:mr.reduce((s,r)=>s+(+r.totalSalary||0),0)+vm+(mr.length?calcHazard(appState.records,`${ym}-16`).amount+calcDiligence(appState.records,appState.leaves,`${ym}-16`):0),ot:mr.reduce((s,r)=>s+(+r.otHours||0),0),sso:bm>0?Math.min(SSO_CAP,Math.round(bm*.05)):0}}),maxG=Math.max(...stats.map(s=>s.gross),1),peak=[...stats].sort((a,b)=>b.ot-a.ot)[0];$("annual12Bars").innerHTML=stats.map(s=>`<div title="${s.lbl}: ${fmt(s.gross)} ฿" class="h-full flex flex-col items-center justify-end gap-1"><div class="w-full rounded-t-sm" style="height:${s.gross>0?Math.max(12,Math.round((s.gross/maxG)*100)):5}%;background:${s.gross>0?"var(--text)":"var(--border)"}"></div><span class="text-[8.5px] font-mono t-muted">${s.lbl.replace(".","")}</span></div>`).join("");$("peakOtMonth").textContent=peak?.ot>0?`${peak.lbl} ${y+543}`:"-";$("peakOtVal").textContent=`${(peak?.ot||0).toFixed(1)} ชม.`;const annG=stats.reduce((s,x)=>s+x.gross,0),annS=stats.reduce((s,x)=>s+x.sso,0),taxable=Math.max(0,annG-Math.min(100000,annG*.5)-60000-annS);let tax=0,pl=0;for(const[lim,rt]of[[150000,0],[300000,.05],[500000,.1],[750000,.15],[1000000,.2],[2000000,.25],[5000000,.3],[Infinity,.35]]){if(taxable<=pl)break;tax+=(Math.min(taxable,lim)-pl)*rt;pl=lim}$("annGrossVal").textContent=`${Math.round(annG).toLocaleString()} ฿`;$("annSsoVal").textContent=`${Math.round(annS).toLocaleString()} ฿`;$("annTaxVal").textContent=`${Math.round(tax).toLocaleString()} ฿`;$("annTaxFormulaHint").textContent=`เงินได้สุทธิ = ${Math.round(taxable).toLocaleString()} ฿ (${Math.round(tax)===0?"ยกเว้นภาษี":"ขั้นบันได"})`}
 
-    const syncRosterToCloud=()=>{clearTimeout(rosterSyncTimer);rosterSyncTimer=setTimeout(()=>sendToGAS({action:"saveRoster",id:appState.settings.empId,rosterPlans:appState.rosterPlans,sendLine:false},true),600)};
-    const shiftRosterMonth=d=>{rosterMonth+=d;if(rosterMonth<0){rosterMonth=11;rosterYear--}if(rosterMonth>11){rosterMonth=0;rosterYear++}renderRosterTab()};
-    const cycleRosterCell=iso=>{const cur=appState.rosterPlans[iso]||"",nxt=ROSTER_PRESETS[(ROSTER_PRESETS.findIndex(p=>p.key===cur)+1)%ROSTER_PRESETS.length];nxt.key?appState.rosterPlans[iso]=nxt.key:delete appState.rosterPlans[iso];saveState();playSound();renderRosterTab();syncRosterToCloud()};
-    function quickFillRoster(k){const days=new Date(rosterYear,rosterMonth+1,0).getDate(),act=new Set(appState.records.map(r=>r.date));let c=0;for(let d=1;d<=days;d++){const dt=new Date(rosterYear,rosterMonth,d),iso=toISO(dt);if(!act.has(iso)&&!isNonBiz(dt)){appState.rosterPlans[iso]=k;c++}}saveState();playSound("latch");renderRosterTab();syncRosterToCloud();showToast(`เติมแผนกะ ${c} วัน`)}
-    const clearCurrentRosterMonth=()=>{const ym=`${rosterYear}-${String(rosterMonth+1).padStart(2,"0")}-`;Object.keys(appState.rosterPlans).forEach(k=>k.startsWith(ym)&&delete appState.rosterPlans[k]);saveState();renderRosterTab();syncRosterToCloud()};
-    function renderRosterTab(){
-      const hd=new Date(rosterYear,rosterMonth,1);$("rosterMonthHeading").textContent=hd.toLocaleDateString("th-TH",{month:"long",year:"numeric"});
-      const first=hd.getDay(),days=new Date(rosterYear,rosterMonth+1,0).getDate(),today=toISO(),actMap=new Map(appState.records.map(r=>[r.date,r]));
-      let html=`<div class="h-12"></div>`.repeat(first);
-      for(let d=1;d<=days;d++){
-        const dt=new Date(rosterYear,rosterMonth,d),iso=toISO(dt),isOff=isNonBiz(dt),p=ROSTER_PRESETS.find(x=>x.key===(appState.rosterPlans[iso]||""))||ROSTER_PRESETS[0];
-        let badge="";
-        if(actMap.has(iso)){
-          badge=`<span class="text-[8.5px] font-semibold px-1 rounded w-full text-center" style="background:var(--ok);color:#fff">ทำจริง</span>`;
-        }else if(p.key){
-          badge=`<span class="text-[8.5px] font-medium px-0.5 rounded w-full text-center truncate" style="background:${p.bg};color:${p.fg}">${p.label}</span>`;
-        }else if(isOff){
-          badge=`<span class="text-[8.5px] font-medium px-0.5 rounded w-full text-center truncate" style="background:var(--brand-soft);color:var(--brand)">วันหยุด</span>`;
-        }else{
-          badge=`<span class="text-[8.5px] font-medium px-0.5 rounded w-full text-center truncate" style="background:${p.bg};color:${p.fg}">${p.label}</span>`;
-        }
-        const dayColor=dt.getDay()===0?"var(--brand)":isOff?"var(--warn)":"var(--text)";
-        const borderStyle=iso===today?"border:1.5px solid var(--text)":"border:1px solid var(--border)";
-        html+=`<button type="button" onclick="cycleRosterCell('${iso}')" class="press-fx h-12 rounded-lg p-1 flex flex-col items-center justify-between" style="background:var(--surface-2);${borderStyle}"><span class="text-[10px] font-mono font-semibold" style="color:${dayColor}">${d}</span>${badge}</button>`;
-      }
-      $("rosterCalendarGrid").innerHTML=html;
-      const now=new Date(),cy=now.getFullYear(),cm=now.getMonth()+1,f1=now.getDate()<=15,ym=`${cy}-${String(cm).padStart(2,"0")}`,cs=`${ym}-${f1?"01":"16"}`,ce=`${ym}-${f1?"15":String(new Date(cy,cm,0).getDate()).padStart(2,"0")}`;
-      $("forecastPeriodSub").textContent=`งวด ${toBE(cs)} – ${toBE(ce)}`;
-      const merged=new Map();let ac=0,pc=0;appState.records.forEach(r=>r.date>=cs&&r.date<=ce&&(merged.set(r.date,r),ac++));
-      Object.entries(appState.rosterPlans).forEach(([iso,k])=>{if(iso>=cs&&iso<=ce&&!merged.has(iso)){const p=ROSTER_PRESETS.find(x=>x.key===k);if(p?.shift){merged.set(iso,{date:iso,shift:p.shift,dayType:p.dayType,workType:"FULL",...calcPayroll(p.shift,p.dayType,p.inTime,p.outTime,"FULL")});pc++}}});
-      const plist=[...merged.values()],pool=[...appState.records.filter(r=>r.date<cs||r.date>ce),...plist],haz=calcHazard(pool,cs).amount,dil=calcDiligence(pool,appState.leaves,cs),sso=calcSSO(pool,cs),vac=paidVacDays(appState.leaves,cs,ce)*400,gross=Math.round((plist.reduce((s,r)=>s+(+r.totalSalary||0),0)+vac+haz+dil)*100)/100,net=Math.max(0,Math.round((gross-sso)*100)/100);
-      $("fcGross").textContent=`${fmt(gross)} ฿`;$("fcDaysSplit").textContent=`จริง ${ac} วัน + แผน ${pc} วัน`;$("fcNet").textContent=`${fmt(net)} ฿`;$("fcAllowDed").textContent=`ขยัน+เสี่ยง ${fmt(haz+dil)} / ปกส. -${fmt(sso)}`;
-      const tgt=+$("otTargetInput").value||0,gap=tgt-net;
-      $("otSolverResult").innerHTML=tgt<=0?`ระบุเป้าหมาย`:gap<=0?`<span class="font-semibold" style="color:var(--ok)">ถึงเป้าหมายแล้ว</span> เกิน <strong class="font-mono money-val">${fmt(-gap)} ฿</strong>`:`ขาด <strong class="font-mono money-val" style="color:var(--brand)">${fmt(gap)} ฿</strong> · ทำ OT 1.5x เพิ่ม <strong class="font-mono">${(Math.ceil((gap/75)*10)/10).toFixed(1)} ชม.</strong> หรือวันหยุด <strong class="font-mono">${Math.ceil(gap/885)} วัน</strong>`;
-      $("lineFlexPreviewCard").innerHTML=`<div class="bg-zinc-900 text-white px-3 py-2"><div class="text-[10px] text-zinc-400">${APP_BRAND}</div><div class="font-semibold text-xs">สรุปรายได้ประจำงวด</div></div><div class="p-3 space-y-1"><div class="font-semibold">${esc(appState.settings.empName)} (${esc(appState.settings.empId)})</div><div class="text-[11px] text-zinc-500">รวม ${ac+pc} วัน</div><div class="border-t pt-1.5 text-xl font-bold text-emerald-700 font-mono money-val">${fmt(net)} ฿</div></div>`;
+    function openRecordDetail(date) {
+      const rec = appState.records.find(r => r.date === date && (r.empId || DEF_EMPS[0].id) === appState.activeEmpId);
+      if (!rec) return;
+      const c = calcDayPay(rec);
+      $("detailModalBody").innerHTML = `
+        <div class="flex justify-between"><span class="t-muted">วันที่</span><span class="font-mono font-semibold">${fmtThaiDateShort(rec.date)}</span></div>
+        <div class="flex justify-between"><span class="t-muted">กะ / ประเภท</span><span>${rec.shift === "NIGHT" ? "กะดึก" : "กะเช้า"} · ${rec.dayType === "HOLIDAY" ? "วันหยุด" : "วันปกติ"}</span></div>
+        <div class="flex justify-between"><span class="t-muted">เวลาเข้า–ออก</span><span class="font-mono">${rec.checkIn} – ${rec.checkOut}</span></div>
+        <div class="border-t b-line my-1.5"></div>
+        <div class="flex justify-between"><span class="t-muted">ค่าแรงปกติ</span><span class="font-mono money-val">${fmtMoney(c.basePay)} ฿</span></div>
+        <div class="flex justify-between"><span class="t-muted">OT (${c.totalOtHrs.toFixed(1)} ชม.)</span><span class="font-mono money-val">${fmtMoney(c.ot15Pay + c.ot20Pay + c.ot30Pay)} ฿</span></div>
+        <div class="flex justify-between"><span class="t-muted">ค่ากะดึก</span><span class="font-mono money-val">${fmtMoney(c.shiftAllow)} ฿</span></div>
+        <div class="flex justify-between"><span class="t-muted">ค่าอาหาร (กลางวัน+OT)</span><span class="font-mono money-val">${fmtMoney(c.totalMeal)} ฿</span></div>
+        <div class="border-t b-line my-1.5"></div>
+        <div class="flex justify-between font-bold text-sm"><span>รวมวันนี้</span><span class="font-mono money-val" style="color:var(--ok)">${fmtMoney(c.total)} ฿</span></div>
+      `;
+      $("detailModal").classList.remove("hidden");
     }
-    function downloadRosterICS(){const ym=`${rosterYear}-${String(rosterMonth+1).padStart(2,"0")}-`,items=Object.entries(appState.rosterPlans).filter(([i,k])=>i.startsWith(ym)&&k).sort();if(!items.length)return showToast("เลือกกะก่อน");const stp=dt=>`${dt.getFullYear()}${String(dt.getMonth()+1).padStart(2,"0")}${String(dt.getDate()).padStart(2,"0")}T${String(dt.getHours()).padStart(2,"0")}${String(dt.getMinutes()).padStart(2,"0")}00`,lines=["BEGIN:VCALENDAR","VERSION:2.0","CALSCALE:GREGORIAN"];items.forEach(([iso,k])=>{const p=ROSTER_PRESETS.find(x=>x.key===k);if(!p?.shift)return;const[y,m,d]=iso.split("-").map(Number),isD=p.shift==="DAY";lines.push("BEGIN:VEVENT",`UID:tg-${iso}-${k}@tgtime`,`DTSTAMP:${stp(new Date())}`,`DTSTART:${stp(new Date(y,m-1,d,isD?7:19,15))}`,`DTEND:${stp(new Date(y,m-1,d,isD?8:20,0))}`,`SUMMARY:เข้ากะ ${p.label} (${p.inTime})`,"BEGIN:VALARM","TRIGGER:-PT0M","ACTION:DISPLAY","DESCRIPTION:เข้ากะ","END:VALARM","END:VEVENT")});lines.push("END:VCALENDAR");const a=Object.assign(document.createElement("a"),{href:URL.createObjectURL(new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"})),download:`TG_Roster_${ym.slice(0,7)}.ics`});a.click();URL.revokeObjectURL(a.href);showToast(`สร้าง .ICS (${items.length} กะ) แล้ว`)}
-    function sendFlexSummaryToLine(){const{start,end}=getCutoff(),recs=appState.records.filter(r=>r.date>=start&&r.date<=end),sum=recs.reduce((s,r)=>s+(+r.totalSalary||0),0)+paidVacDays(appState.leaves,start,end)*400,ot=recs.reduce((s,r)=>s+(+r.otHours||0),0),msg=`📊 [สรุปรายได้ • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nงวด ${toBE(start)} - ${toBE(end)}\nทำงาน ${recs.length} วัน | OT ${ot.toFixed(1)} ชม.\n💰 ยอดรวม: ${fmt(sum)} ฿`;notifyFastAndSync(msg,{action:"sendFlexSummary",sendLine:true,lineMessage:msg},false)}
 
-    const requestOpenPayslip=()=>requirePin("กรอก PIN เพื่อเปิดสลิป A5",()=>{if($("cutoffSelect").value==="2000-01-01|2099-12-31"){$("cutoffSelect").selectedIndex=new Date().getDate()<=15?1:0;renderSummaryTab()}$("mobileSlipFallback").classList.add("hidden");renderSlip(true);$("payslipModal").classList.remove("hidden");playSound("latch")});
-    const closePayslipModal=()=>$("payslipModal").classList.add("hidden"),toggleSlipAdjustPanel=()=>$("slipAdjustPanel").classList.toggle("hidden"),toggleAttendanceSheet=()=>{showAtt=!showAtt;$("attendanceAttachmentBox").classList.toggle("hidden",!showAtt);if(showAtt)renderSlip(false)};
-    function getSlipData(){const{key,start,end}=getCutoff(),recs=appState.records.filter(r=>r.date>=start&&r.date<=end);let nd=0,bt=0,o15h=0,o15p=0,o20h=0,o20p=0,o30h=0,o30p=0,sp=0,nmp=0,omp=0;recs.forEach(r=>{if(r.baseSalary>0){nd+=r.workType==="HALF"?.5:(r.workedHours>=8?1:+(r.workedHours/8).toFixed(2));bt+=r.baseSalary}if(r.dayType==="HOLIDAY"){o20h+=r.ot20Hours||0;o20p+=r.ot20Pay||0;o30h+=r.ot30Hours||0;o30p+=r.ot30Pay||0}else{o15h+=r.otHours||0;o15p+=r.otPay||0}sp+=r.shiftAllowance||0;nmp+=r.normalMeal||0;omp+=r.otMeal||0});const vacAmt=paidVacDays(appState.leaves,start,end)*400,prevY=calcPrevYTD(appState.records,appState.leaves,start),sv=appState.slipAdjustments[key]||{},adj={diligence:sv.diligence??calcDiligence(appState.records,appState.leaves,start),hazard:sv.hazard??calcHazard(appState.records,start).amount,bonus:sv.bonus??0,otherInc:sv.otherIncome??sv.otherInc??0,uniform:sv.uniform??0,sso:sv.socSec??sv.sso??calcSSO(appState.records,start),medical:sv.medical??0,otherDed:sv.otherDed??0,slf:sv.studentLoan??sv.slf??0,garnish:sv.garnish??0,ytdIncBase:sv.baseYTDEarnings??prevY.ytdEarnings,ytdSsoBase:sv.baseYTDSocial??prevY.ytdSocial},totalEarn=bt+o15p+o20p+o30p+sp+omp+adj.diligence+vacAmt+adj.otherInc+nmp+adj.bonus+adj.hazard,totalDed=adj.uniform+adj.sso+adj.medical+adj.otherDed+adj.slf+adj.garnish,payISO=payDateISO(start);return{key,start,end,payISO,recs,nd,bt,o15h,o15p,o20h,o20p,o30h,o30p,sp,nmp,omp,vacAmt,adj,totalEarn,totalDed,netPay:Math.max(0,totalEarn-totalDed),ytdInc:adj.ytdIncBase+totalEarn,ytdSso:adj.ytdSsoBase+adj.sso}}
-    function renderSlip(fill=false){const d=getSlipData(),s=appState.settings;if(fill)[["adjDiligence",d.adj.diligence],["adjHazard",d.adj.hazard],["adjBonus",d.adj.bonus],["adjOtherInc",d.adj.otherInc],["adjUniform",d.adj.uniform],["adjSso",d.adj.sso],["adjMedical",d.adj.medical],["adjOtherDed",d.adj.otherDed],["adjSlf",d.adj.slf],["adjGarnish",d.adj.garnish],["adjYtdIncBase",d.adj.ytdIncBase],["adjYtdSsoBase",d.adj.ytdSsoBase]].forEach(([id,v])=>$(id).value=v);[["slipEmpId",s.empId],["slipEmpName",s.empName],["slipEmpDept",s.empDept||"MAT"],["slipStartDate",s.startDate||""],["slipBankAcc",s.bankAcc||""],["slE1","400.00"],["slE2q",fmt(d.nd)],["slE2",fmt(d.bt)],["slE4q",fmt(d.o15h*60)],["slE4",fmt(d.o15p)],["slE5q",fmt(d.o20h*60)],["slE5",fmt(d.o20p)],["slE6q",fmt(d.o30h*60)],["slE6",fmt(d.o30p)],["slE7",fmt(d.sp)],["slE8",fmt(d.omp)],["slE9",fmt(d.adj.diligence)],["slE10",fmt(d.vacAmt)],["slE13",fmt(d.adj.otherInc)],["slE14",fmt(d.nmp)],["slE15",fmt(d.adj.bonus)],["slE16",fmt(d.adj.hazard)],["slD1",fmt(d.adj.uniform)],["slD2",fmt(d.adj.sso)],["slD3",fmt(d.adj.medical)],["slD4",fmt(d.adj.otherDed)],["slD5",fmt(d.adj.slf)],["slD6",fmt(d.adj.garnish)],["slTotalEarn",fmt(d.totalEarn)],["slTotalDed",fmt(d.totalDed)],["slPayDate",toBE(d.payISO)],["slYtdInc",fmt(d.ytdInc)],["slYtdSso",fmt(d.ytdSso)],["slNetPay",fmt(d.netPay)],["slDocId",`E_PaySlip : ID:${d.payISO.replace(/-/g,"")}-${s.empId}`]].forEach(([id,v])=>$(id).textContent=v);$("attPeriodTag").textContent=`งวด ${toBE(d.start)} - ${toBE(d.end)}`;const asc=[...d.recs].sort((a,b)=>a.date.localeCompare(b.date));$("attendanceSheetBody").innerHTML=asc.length?asc.map(r=>`<tr class="border-b border-gray-300"><td class="border-r border-black py-0.5">${toBE(r.date)}</td><td class="border-r border-black py-0.5">${r.shift==="NIGHT"?"ดึก":"เช้า"}</td><td class="border-r border-black py-0.5">${r.dayType==="HOLIDAY"?"หยุด":r.workType==="HALF"?"ครึ่ง":"ปกติ"}</td><td class="border-r border-black py-0.5">${esc(r.checkIn)}</td><td class="border-r border-black py-0.5">${esc(r.checkOut)}</td><td class="border-r border-black py-0.5">${r.dayType==="REGULAR"?r.workedHours.toFixed(2):"-"}</td><td class="border-r border-black py-0.5">${r.dayType==="REGULAR"&&r.otHours>0?r.otHours.toFixed(2):"-"}</td><td class="border-r border-black py-0.5">${r.ot20Hours>0?r.ot20Hours.toFixed(2):"-"}</td><td class="border-r border-black py-0.5">${r.ot30Hours>0?r.ot30Hours.toFixed(2):"-"}</td><td class="border-r border-black py-0.5">${fmt((r.shiftAllowance||0)+(r.totalMealAllowance||0))}</td><td class="py-0.5 font-bold">${fmt(r.totalSalary)}</td></tr>`).join(""):`<tr><td colspan="11" class="py-2 text-gray-500">ไม่มีข้อมูล</td></tr>`}
-    function saveSlipAdj(){const{key}=getCutoff(),obj={diligence:+$("adjDiligence").value||0,hazard:+$("adjHazard").value||0,bonus:+$("adjBonus").value||0,otherIncome:+$("adjOtherInc").value||0,uniform:+$("adjUniform").value||0,socSec:+$("adjSso").value||0,medical:+$("adjMedical").value||0,otherDed:+$("adjOtherDed").value||0,studentLoan:+$("adjSlf").value||0,garnish:+$("adjGarnish").value||0,baseYTDEarnings:+$("adjYtdIncBase").value||0,baseYTDSocial:+$("adjYtdSsoBase").value||0};appState.slipAdjustments[key]=obj;saveState();renderSlip(false);clearTimeout(slipAdjTimer);slipAdjTimer=setTimeout(()=>sendToGAS({action:"saveSlipAdj",storageKey:`slip_adj_${appState.settings.empId}_${key}`,adjustment:obj,sendLine:false},true),800)}
-    const pullPrevYTDToInputs=()=>{const p=calcPrevYTD(appState.records,appState.leaves,getCutoff().start);$("adjYtdIncBase").value=p.ytdEarnings;$("adjYtdSsoBase").value=p.ytdSocial;saveSlipAdj();showToast(`ดึงยอดสะสม ${fmt(p.ytdEarnings)} ฿`)};
-    const resetSlipAdj=()=>{const{key}=getCutoff();delete appState.slipAdjustments[key];saveState();renderSlip(true);sendToGAS({action:"deleteSlipAdj",storageKey:`slip_adj_${appState.settings.empId}_${key}`,sendLine:false},true);showToast("รีเซ็ตแล้ว")};
-    async function captureA5Payslip(){const btn=$("btnCaptureA5"),orig=btn.innerHTML;btn.disabled=true;btn.textContent="...";try{const cv=await html2canvas($("payslipCaptureContent"),{scale:2.2,backgroundColor:"#fff",width:840,windowWidth:1024}),url=cv.toDataURL("image/png"),fn=`PaySlip_A5_${appState.settings.empId}_${toISO()}.png`,blob=await new Promise(r=>cv.toBlob(r,"image/png"));if(blob&&navigator.canShare){const f=new File([blob],fn,{type:"image/png"});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"ใบจ่ายเงินเดือน A5"});return}}Object.assign(document.createElement("a"),{download:fn,href:url}).click();$("mobileSlipImg").src=url;$("mobileSlipFallback").classList.remove("hidden");showToast("บันทึกรูปแล้ว")}catch(_){showToast("สร้างรูปไม่สำเร็จ")}finally{btn.disabled=false;btn.innerHTML=orig}}
-    async function sendPayslipLine(){const btn=$("btnSendSlipLine"),orig=btn.innerHTML,d=getSlipData(),sel=$("cutoffSelect"),periodLabel=sel?.options[sel.selectedIndex]?.text||`${toBE(d.start)} - ${toBE(d.end)}`,payDate=toBE(d.payISO);btn.disabled=true;btn.textContent="กำลังส่ง...";let b64="";try{b64=(await html2canvas($("payslipCaptureContent"),{scale:1.8,backgroundColor:"#fff",width:840,windowWidth:1024})).toDataURL("image/png")}catch(_){}const msg=`🧾 [ใบจ่ายเงินเดือน • ${APP_BRAND}]\n👤 ${appState.settings.empName} (${appState.settings.empId})\n📅 งวด: ${periodLabel}\n🗓 วันที่จ่าย: ${payDate}\n➕ รวมรายได้: ${fmt(d.totalEarn)} ฿\n➖ รวมรายการหัก: ${fmt(d.totalDed)} ฿\n💰 เงินรับสุทธิ: ${fmt(d.netPay)} ฿`;sendTelegramFast(msg);const res=await sendToGAS({sendLine:true,slipImageBase64:b64,slipFileName:`PaySlip_${appState.settings.empId}_${d.payISO}.png`,payslip:{id:appState.settings.empId,employeeName:appState.settings.empName,periodLabel,payDate,workDays:+d.nd.toFixed(2),totalEarnings:+d.totalEarn.toFixed(2),totalDeductions:+d.totalDed.toFixed(2),netPay:+d.netPay.toFixed(2),ytdEarnings:+d.ytdInc.toFixed(2),ytdSocial:+d.ytdSso.toFixed(2)},lineMessage:msg},true);btn.disabled=false;btn.innerHTML=orig;showToast(res.ok?(res.data?.lineError?`LINE: ${res.data.lineError}`:(res.data?.imageWarning||"ส่งสลิปเข้า LINE & TG แล้ว!")):(res.message||"ส่งไม่สำเร็จ"))}
-
-    function openSettingsModal(){const s=appState.settings;[["cfgEmpId",s.empId],["cfgEmpName",s.empName],["cfgEmpDept",s.empDept||"MAT"],["cfgStartDate",s.startDate||""],["cfgBankAcc",s.bankAcc||""],["cfgHazardRate",s.hazardRate],["cfgGasUrl",s.gasUrl],["cfgLineTarget",s.lineTarget],["cfgTgToken",s.tgToken||DEF_TG_TOKEN],["cfgTgChatId",s.tgChatId||DEF_TG_CHAT_ID],["cfgPin",s.pinCode]].forEach(([id,v])=>$(id).value=v);$("settingsModal").classList.remove("hidden")}
-    function saveSettings(){const pin=$("cfgPin").value.trim();if(pin&&!/^\d{4}$/.test(pin))return showToast("PIN ต้องเป็นเลข 4 หลัก");const rawHr=$("cfgHazardRate").value.trim();Object.assign(appState.settings,{empId:$("cfgEmpId").value.trim()||"50001024",empName:$("cfgEmpName").value.trim()||"นายพันธกานต์  จูมจันทร์",empDept:$("cfgEmpDept").value.trim()||"MAT",startDate:$("cfgStartDate").value.trim(),bankAcc:$("cfgBankAcc").value.trim(),hazardRate:rawHr===""?20:Math.max(0,Number(rawHr)||0),gasUrl:$("cfgGasUrl").value.trim()||DEF_GAS,lineTarget:$("cfgLineTarget").value.trim()||DEF_UID,tgToken:$("cfgTgToken").value.trim()||DEF_TG_TOKEN,tgChatId:$("cfgTgChatId").value.trim()||DEF_TG_CHAT_ID,pinCode:pin});const idx=appState.employees.findIndex(e=>e.id===appState.settings.empId);if(idx>=0)Object.assign(appState.employees[idx],{name:appState.settings.empName,dept:appState.settings.empDept,startDate:appState.settings.startDate,bankAcc:appState.settings.bankAcc});saveState();applyHeader();refreshAll();$("settingsModal").classList.add("hidden");playSound("ignite");showToast("บันทึกแล้ว")}
-    const resetDefaultGasLine=()=>{appState.settings.gasUrl=DEF_GAS;appState.settings.lineTarget=DEF_UID;appState.settings.tgToken=DEF_TG_TOKEN;appState.settings.tgChatId=DEF_TG_CHAT_ID;saveState();$("cfgGasUrl").value=DEF_GAS;$("cfgLineTarget").value=DEF_UID;$("cfgTgToken").value=DEF_TG_TOKEN;$("cfgTgChatId").value=DEF_TG_CHAT_ID;showToast("รีเซ็ต URL/ID แล้ว")};
-    async function testLineNotification(){appState.settings.gasUrl=$("cfgGasUrl").value.trim()||DEF_GAS;appState.settings.lineTarget=$("cfgLineTarget").value.trim()||DEF_UID;appState.settings.tgToken=$("cfgTgToken").value.trim()||DEF_TG_TOKEN;appState.settings.tgChatId=$("cfgTgChatId").value.trim()||DEF_TG_CHAT_ID;saveState();const btn=$("btnTestLine"),orig=btn.innerHTML;btn.disabled=true;btn.textContent="...";const msg=`🔔 [ทดสอบระบบ • ${APP_BRAND}]\nเชื่อมต่อสำเร็จ\n👤 ${appState.settings.empName} (${appState.settings.empId})\n⏰ ${toBE(toISO())} ${toHHMM()} น.`;const tg=await sendTelegramFast(msg);const res=await sendToGAS({action:"testLine",sendLine:true,lineMessage:msg},true);btn.disabled=false;btn.innerHTML=orig;showToast(`TG (${tg.ms}ms) · ${res.ok?"LINE ปกติ":(res.message||"ส่งไม่สำเร็จ")}`)}
-    const requirePin=(desc,cb)=>{if(!appState.settings.pinCode||appState.settings.pinCode.length!==4)return cb();pinBuffer="";pinCallback=cb;$("pinDesc").textContent=desc;renderPinDots();$("pinModal").classList.remove("hidden")};
-    const closePinModal=()=>{pinBuffer="";pinCallback=null;$("pinModal").classList.add("hidden")};
-    const renderPinDots=()=>document.querySelectorAll("#pinDots span").forEach((el,i)=>{el.style.background=i<pinBuffer.length?"var(--text)":"transparent";el.style.borderColor="var(--text)"});
-    const tapPin=d=>{if(pinBuffer.length>=4)return;pinBuffer+=d;playSound();renderPinDots();if(pinBuffer.length===4){if(pinBuffer===appState.settings.pinCode){const cb=pinCallback;closePinModal();playSound("latch");cb&&cb()}else{showToast("PIN ผิด");setTimeout(()=>{pinBuffer="";renderPinDots()},200)}}};
-    const clearPin=()=>{pinBuffer="";renderPinDots()},backPin=()=>{pinBuffer=pinBuffer.slice(0,-1);renderPinDots()};
-    const requestClearAllData=()=>requirePin("กรอก PIN เพื่อล้างข้อมูลในเครื่อง",async()=>{if(!(await openConfirm("ยืนยันล้างประวัติทั้งหมดในเครื่อง?")))return;appState.records=[];appState.leaves=[];appState.rosterPlans={};appState.slipAdjustments={};appState.activeSession=null;appState.pendingClearSession=null;saveState();refreshAll();showToast("ล้างข้อมูลแล้ว")});
-    const exportBackupJSON=()=>{const a=Object.assign(document.createElement("a"),{href:URL.createObjectURL(new Blob([JSON.stringify({exportedAt:new Date().toISOString(),state:appState},null,2)],{type:"application/json"})),download:`TG_Time_Backup_${toISO()}.json`});a.click();URL.revokeObjectURL(a.href)};
-    function importBackupJSON(e){const f=e.target.files?.[0];if(!f)return;const rd=new FileReader();rd.onload=async ev=>{try{const inc=JSON.parse(ev.target.result),st=inc.state||inc;if(!Array.isArray(st?.records))return showToast("ไฟล์ไม่ถูกต้อง");if(!(await openConfirm(`กู้คืน ${st.records.length} รายการ?`)))return;appState={...appState,...st,settings:{...appState.settings,...(st.settings||{})}};delete appState.settings.lineToken;saveState();applyHeader();refreshAll();$("settingsModal").classList.add("hidden");showToast("กู้คืนสำเร็จ")}catch(_){showToast("อ่านไฟล์ไม่ได้")}finally{e.target.value=""}};rd.readAsText(f)}
-
-    async function sendToGAS(payload,silent=false){
-      const url=appState.settings.gasUrl||DEF_GAS,body={sendLine:false,lineMessage:"",...payload,userId:appState.settings.lineTarget||DEF_UID};setConnBadge("SYNCING");
-      if(hasGas())return new Promise(res=>google.script.run.withSuccessHandler(r=>{const d=typeof r==="string"?JSON.parse(r):r,ok=Boolean(d&&d.status!=="error");setConnBadge(ok?"LINKED":"ERROR");if(!silent)showToast(d?.message||(ok?"ซิงค์แล้ว":"ผิดพลาด"));res({ok,message:d?.message||"",data:d})}).withFailureHandler(()=>{setConnBadge("ERROR");res({ok:false,message:"GAS Error"})}).processWebAppPayload(body));
-      if(isSandbox()){setConnBadge("SANDBOX");return{ok:false,message:"Sandbox"}}
-      const bodyStr=JSON.stringify(body),useKeepalive=bodyStr.length<60000,timeoutMs=body.slipImageBase64?30000:20000;
-      const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),timeoutMs);
-      try{
-        const opts={method:"POST",redirect:"follow",signal:ctrl.signal,headers:{"Content-Type":"text/plain;charset=utf-8"},body:bodyStr};
-        if(useKeepalive)opts.keepalive=true;
-        const r=await fetch(url,opts);
-        clearTimeout(timer);
-        let data=null;try{data=await r.json()}catch(_){}
-        const ok=r.ok&&!!data&&data.status!=="error",msg=!data?"เซิร์ฟเวอร์ตอบกลับผิดพลาด":(data?.lineError?`Sheets OK • LINE: ${data.lineError}`:(data?.message||(ok?"ส่งแล้ว":"ไม่สำเร็จ")));
-        setConnBadge(ok?"LINKED":"ERROR");if(!silent)showToast(msg);return{ok,message:msg,data};
-      }catch(err){
-        clearTimeout(timer);setConnBadge("ERROR");
-        const isAbort=err?.name==="AbortError";
-        if(!silent)showToast(isAbort?"ซิงค์ GAS เกินเวลา (เก็บไว้ในเครื่องแล้ว)":"เชื่อมต่อ GAS ไม่สำเร็จ");
-        return{ok:false,message:isAbort?"Timeout":"Network error"};
-      }
+    async function deleteRecord(date) {
+      if (!(await askConfirm(`ลบข้อมูลลงเวลาวันที่ ${fmtThaiDateShort(date)} ?`))) return;
+      appState.records = appState.records.filter(r => !(r.date === date && (r.empId || DEF_EMPS[0].id) === appState.activeEmpId));
+      saveState();
+      renderAll();
+      showToast("ลบรายการแล้ว");
     }
-    function mergePulled(data,silent=false){
-      if(data?.status!=="success"){setConnBadge("ERROR");if(!silent)showToast(data?.message||"ดึงข้อมูลไม่สำเร็จ");return}
-      if(Array.isArray(data.employees)&&data.employees.length){appState.employees=data.employees;renderEmpSwitcher()}
-      const id=appState.settings.empId,pr=(data.payrolls||[]).filter(r=>!r.id||String(r.id).trim()===id),map=new Map();
-      const unsyncedLocal=(appState.records||[]).filter(r=>r.unsynced&&r.date);
-      pr.forEach(r=>{const sh=String(r.shift||"DAY").toUpperCase(),dt=String(r.dayType||"REGULAR").toUpperCase(),wt=(+r.baseSalary>0&&+r.baseSalary<=200)?"HALF":"FULL",ci=padTime(String(r.checkIn||"").replace(/^'/,"")),co=padTime(String(r.checkOut||"").replace(/^'/,"")),rc=ci&&co?calcPayroll(sh,dt,ci,co,wt,true):{workedHours:8,ot20Hours:0,ot20Pay:0,ot30Hours:0,ot30Pay:0,normalMeal:10,otMeal:0,note:""},tm=+r.totalMealAllowance||0,nm=tm>=10?10:tm;if(r.date)map.set(String(r.date).slice(0,10),{...rc,date:String(r.date).slice(0,10),shift:sh,dayType:dt,workType:wt,allowOt:(+r.otHours===0&&rc.otHours>0)?false:true,checkIn:ci,checkOut:co,baseSalary:+r.baseSalary||0,otHours:+r.otHours||0,otRate:+r.otRate||1.5,otPay:+r.otPay||0,shiftAllowance:+r.shiftAllowance||0,normalMeal:nm,otMeal:Math.max(0,tm-nm),totalMealAllowance:tm,totalSalary:+r.totalSalary||0})});
-      const retryPayrolls=[];
-      unsyncedLocal.forEach(r=>{
-        const cloudRec=map.get(r.date);
-        if(!cloudRec||cloudRec.checkOut!==r.checkOut){map.set(r.date,r);retryPayrolls.push(gasPayrollObj(r))}
+
+    function renderAnnualWealth() {
+      const year = Number($("annualYearSelect").value || new Date().getFullYear());
+      const monthly = Array.from({ length: 12 }, () => ({ earn: 0, sso: 0, ot: 0 }));
+
+      CUTOFFS.filter(c => c.year === year).forEach(c => {
+        const s = calcCutoffSummary(c, false);
+        monthly[c.month - 1].earn += s.totalEarn;
+        monthly[c.month - 1].sso += s.sso;
+        monthly[c.month - 1].ot += s.totalOtHrs;
       });
-      appState.records=[...map.values()].sort((a,b)=>a.date.localeCompare(b.date));
-      appState.leaves=(data.leaves||[]).filter(l=>!l.id||String(l.id).trim()===id).map(l=>({uid:`LV_${l.startDate}_${l.leaveType}`,id,employeeName:l.employeeName||appState.settings.empName,leaveType:l.leaveType,startDate:String(l.startDate).slice(0,10),endDate:String(l.endDate||l.startDate).slice(0,10),reason:l.reason||"",createdAt:l.createdAt||""}));
-      appState.slipAdjustments={};if(data.slipAdjustments)Object.entries(data.slipAdjustments).forEach(([k,v])=>k.startsWith(`slip_adj_${id}_`)&&(appState.slipAdjustments[k.slice(`slip_adj_${id}_`.length)]=v));
-      const cs=data.activeSessions?.[id]||null,pend=appState.pendingClearSession;
-      const isPendingClear=pend&&String(pend.id)===String(id)&&cs&&cs.date===pend.date&&(Date.now()-pend.at)<600000;
-      if(isPendingClear){
-        appState.activeSession=null;
-        sendToGAS({action:"checkOut",id,clearActiveSession:true,sendLine:false,payrolls:retryPayrolls},true).then(r=>{if(r.ok){appState.records.forEach(x=>delete x.unsynced);appState.pendingClearSession=null;saveState();renderSummaryTab()}});
-      }else if(cs&&cs.date&&cs.time){
-        appState.pendingClearSession=null;
-        appState.activeSession={...cs,time:padTime(cs.time)||cs.time,synced:true};liveShift=cs.shift||liveShift;liveDayType=cs.dayType||liveDayType;liveWorkType=cs.workType||"FULL";liveAllowOt=cs.allowOt!==false;renderSwitches();updateSim();
-      }else if(appState.activeSession){
-        const done=appState.records.some(r=>r.date===appState.activeSession.date),wrong=appState.activeSession.id&&String(appState.activeSession.id)!==String(id);
-        if(appState.activeSession.synced||done||wrong)appState.activeSession=null;
-        else sendToGAS({action:"checkIn",activeSession:{id,...appState.activeSession},sendLine:false},true).then(r=>{if(r.ok&&appState.activeSession){appState.activeSession.synced=true;saveState()}});
-      }else if(retryPayrolls.length){
-        sendToGAS({id,sendLine:false,payrolls:retryPayrolls},true).then(r=>{if(r.ok){appState.records.forEach(x=>delete x.unsynced);saveState();renderSummaryTab()}});
-      }
-      if(data.rosterPlans&&data.rosterPlans[id])appState.rosterPlans=data.rosterPlans[id];else if(Object.keys(appState.rosterPlans||{}).length)syncRosterToCloud();
-      saveState();refreshAll();if(!$("payslipModal").classList.contains("hidden"))renderSlip(true);setConnBadge("LINKED");if(!silent)showToast(`ซิงค์สำเร็จ (${pr.length} รายการ)`);
-    }
-    const pullJsonp=url=>new Promise((res,rej)=>{const cb="__cb_"+Date.now(),sc=document.createElement("script"),t=setTimeout(()=>{cleanup();rej()},10000),cleanup=()=>{clearTimeout(t);delete window[cb];sc.remove()};window[cb]=d=>{cleanup();res(d)};sc.onerror=()=>{cleanup();rej()};sc.src=`${url}${url.includes("?")?"&":"?"}action=getAllData&callback=${cb}&t=${Date.now()}`;document.body.appendChild(sc)});
-    async function pullFromGoogleSheets(silent=false){const url=appState.settings.gasUrl||DEF_GAS;setConnBadge("SYNCING");if(hasGas())return google.script.run.withSuccessHandler(r=>mergePulled(typeof r==="string"?JSON.parse(r):r,silent)).withFailureHandler(()=>setConnBadge("ERROR")).getAllData();if(isSandbox()){setConnBadge("SANDBOX");return}try{mergePulled(await(await fetch(`${url}${url.includes("?")?"&":"?"}action=getAllData&t=${Date.now()}`,{redirect:"follow"})).json(),silent)}catch(_){try{mergePulled(await pullJsonp(url),silent)}catch(_){setConnBadge("ERROR");if(!silent)showToast("ดึงข้อมูลไม่สำเร็จ")}}}
-    const pushAllToGoogleSheets=()=>sendToGAS({id:appState.settings.empId,sendLine:false,payrolls:appState.records.map(gasPayrollObj),leaves:appState.leaves,rosterPlans:appState.rosterPlans,activeSession:appState.activeSession?{id:appState.settings.empId,...appState.activeSession}:null},false).then(r=>{if(r.ok){appState.records.forEach(x=>delete x.unsynced);appState.pendingClearSession=null;saveState();renderSummaryTab()}});
 
-    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-lastAutoPull>15000){lastAutoPull=Date.now();pullFromGoogleSheets(true)}});
-    window.addEventListener("online",()=>{if(appState.pendingClearSession||appState.records.some(r=>r.unsynced)||appState.activeSession?.synced===false){lastAutoPull=Date.now();pullFromGoogleSheets(true)}});
-    function switchTab(n){document.querySelectorAll(".tab-panel").forEach(el=>el.classList.add("hidden"));$(`tab-${n}`).classList.remove("hidden");for(let i=1;i<=5;i++)$(`nav-${i}`).className=`press-fx py-2 flex flex-col items-center justify-center ${i===n?"nav-active":"nav-idle"}`;playSound();window.scrollTo({top:0,behavior:"smooth"});if(n===2)loadExistingManualDate();if(n===4)renderSummaryTab();if(n===5)renderRosterTab()}
-    const refreshAll=()=>{refreshLive();renderLeaves();renderSummaryTab();renderRosterTab()};
-    window.addEventListener("DOMContentLoaded",()=>{buildDynamicUI();loadState();applyHeader();initSlide();liveShift=appState.settings.autoShift?autoShift():"DAY";if(!appState.activeSession)liveDayType=isNonBiz(new Date())?"HOLIDAY":"REGULAR";renderSwitches();updateSim();const td=toISO();$("manualDate").value=td;$("leaveStart").value=td;$("leaveEnd").value=td;buildCutoffs();refreshAll();loadExistingManualDate();startClock();pullFromGoogleSheets(true)});
+      const emp = getActiveEmp();
+      let refInc = 0, refSso = 0;
+      if (emp.refPeriod && Number(emp.refPeriod.slice(0, 4)) === year) {
+        refInc = Number(emp.refYtdEarnings || 0);
+        refSso = Number(emp.refYtdSocial || 0);
+      }
+
+      const annGross = refInc + monthly.reduce((a, b) => a + b.earn, 0);
+      const annSso = refSso + monthly.reduce((a, b) => a + b.sso, 0);
+
+      const expenseDed = Math.min(100000, annGross * 0.5);
+      const netTaxable = Math.max(0, annGross - expenseDed - 60000 - Math.min(9000, annSso));
+      let estTax = 0;
+      if (netTaxable > 150000) {
+        const b1 = Math.min(netTaxable, 300000) - 150000;
+        estTax += b1 * 0.05;
+        if (netTaxable > 300000) estTax += (Math.min(netTaxable, 500000) - 300000) * 0.10;
+      }
+
+      const maxEarn = Math.max(1000, ...monthly.map(m => m.earn));
+      $("annual12Bars").innerHTML = monthly.map((m, i) => {
+        const h = m.earn > 0 ? Math.max(10, Math.round((m.earn / maxEarn) * 76)) : 3;
+        return `
+          <div class="flex flex-col items-center justify-end gap-1 h-full">
+            <div class="w-full rounded-t" style="height:${h}px;background:${m.earn > 0 ? "var(--text)" : "var(--border)"}"></div>
+            <span class="text-[9px] t-muted">${TH_MONTHS_SHORT[i].replace(".", "")}</span>
+          </div>
+        `;
+      }).join("");
+
+      let peakIdx = -1, peakOt = 0;
+      monthly.forEach((m, i) => { if (m.ot > peakOt) { peakOt = m.ot; peakIdx = i; } });
+      $("peakOtMonth").textContent = peakIdx >= 0 ? TH_MONTHS_FULL[peakIdx] : "-";
+      $("peakOtVal").textContent = `${peakOt.toFixed(1)} ชม.`;
+      $("annGrossVal").textContent = `${Math.round(annGross).toLocaleString()} ฿`;
+      $("annSsoVal").textContent = `${Math.round(annSso).toLocaleString()} ฿`;
+      $("annTaxVal").textContent = `${Math.round(estTax).toLocaleString()} ฿`;
+      $("annTaxFormulaHint").textContent = `เงินได้สุทธิประเมิน ${Math.round(netTaxable).toLocaleString()} ฿ (ยกเว้น 150,000 แรก)`;
+    }
+
+    function exportCutoffCSV() {
+      const s = calcCutoffSummary(getSelectedCutoff(), false);
+      const rows = [["Date","Shift","DayType","WorkType","CheckIn","CheckOut","BasePay","OT_Hrs","OT_Pay","ShiftAllow","Meal","Total"]];
+      s.recs.forEach(r => {
+        const c = calcDayPay(r);
+        rows.push([r.date, r.shift, r.dayType, r.workType, r.checkIn, r.checkOut, c.basePay, c.totalOtHrs, c.ot15Pay + c.ot20Pay + c.ot30Pay, c.shiftAllow, c.totalMeal, c.total]);
+      });
+      const csv = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `TG_${appState.activeEmpId}_${s.cutoff.key}.csv`;
+      a.click();
+      showToast("ดาวน์โหลดไฟล์ CSV แล้ว");
+    }
+
+    // =========================================================================
+    // 10. TAB 5: ROSTER PLANNER (ชมพู = กะเช้า / ขาว = กะดึก)
+    // =========================================================================
+    function shiftRosterMonth(delta) {
+      rosterCursor = new Date(rosterCursor.getFullYear(), rosterCursor.getMonth() + delta, 1);
+      renderRosterTab();
+      playBeep(520, 0.03);
+    }
+
+    function cycleRosterDay(iso) {
+      const dt = parseISO(iso);
+      const isHol = isNonBiz(dt);
+      const cur = appState.roster[iso] || "";
+      const seq = isHol
+        ? ["", "HOL_8", "HOL_OT2"]
+        : ["", "DAY_REG", "DAY_OT2", "NIGHT_REG", "NIGHT_OT2"];
+      const next = seq[(seq.indexOf(cur) + 1) % seq.length];
+      if (next) appState.roster[iso] = next;
+      else delete appState.roster[iso];
+      saveState();
+      renderRosterTab();
+      playBeep(560, 0.03);
+    }
+
+    function quickFillRoster(mode) {
+      const y = rosterCursor.getFullYear(), m = rosterCursor.getMonth();
+      const days = new Date(y, m + 1, 0).getDate();
+      for (let d = 1; d <= days; d++) {
+        const dt = new Date(y, m, d);
+        const iso = toISO(dt);
+        if (isNonBiz(dt)) {
+          delete appState.roster[iso];
+          continue;
+        }
+        const sh = getCalendarShift(iso);
+        if (mode === "AUTO_REG") appState.roster[iso] = sh === "DAY" ? "DAY_REG" : "NIGHT_REG";
+        if (mode === "AUTO_OT2") appState.roster[iso] = sh === "DAY" ? "DAY_OT2" : "NIGHT_OT2";
+      }
+      saveState();
+      renderRosterTab();
+      showToast(mode === "AUTO_OT2" ? "เติมแผนกะตามปฏิทิน + OT 2 ชม. แล้ว" : "เติมแผนกะตามปฏิทิน (ชมพูเช้า/ขาวดึก) แล้ว");
+    }
+
+    function clearCurrentRosterMonth() {
+      const y = rosterCursor.getFullYear(), m = rosterCursor.getMonth();
+      const prefix = `${y}-${pad2(m + 1)}-`;
+      Object.keys(appState.roster).forEach(k => { if (k.startsWith(prefix)) delete appState.roster[k]; });
+      saveState();
+      renderRosterTab();
+      showToast("ล้างแผนกะเดือนนี้แล้ว");
+    }
+
+    function renderRosterTab() {
+      const y = rosterCursor.getFullYear(), m = rosterCursor.getMonth();
+      $("rosterMonthHeading").textContent = `${TH_MONTHS_FULL[m]} ${y + 543}`;
+      const firstDow = new Date(y, m, 1).getDay();
+      const days = new Date(y, m + 1, 0).getDate();
+      const todayIso = toISO();
+      const empId = appState.activeEmpId;
+      const recMap = new Map(appState.records.filter(r => (r.empId || DEF_EMPS[0].id) === empId).map(r => [r.date, r]));
+
+      let html = "";
+      for (let i = 0; i < firstDow; i++) html += `<div></div>`;
+
+      for (let d = 1; d <= days; d++) {
+        const dt = new Date(y, m, d);
+        const iso = toISO(dt);
+        const isHol = isNonBiz(dt);
+        const isTrad = PAID_TRAD_HOLIDAYS.has(iso);
+        const ev = EVENT_DAYS[iso];
+        const rec = recMap.get(iso);
+        const plan = appState.roster[iso];
+        const calSh = getCalendarShift(iso);
+
+        let cls = calSh === "DAY" ? "rc-pink" : "rc-white";
+        let sub = calSh === "DAY" ? "กะเช้า" : "กะดึก";
+        let dot = "";
+        let titleAttr = ev ? ev.tip : "";
+
+        if (rec) {
+          const c = calcDayPay(rec);
+          cls = rec.dayType === "HOLIDAY" ? "rc-hol-work" : (rec.shift === "NIGHT" ? "rc-white" : "rc-pink");
+          sub = rec.dayType === "HOLIDAY"
+            ? (c.ot30Hrs > 0 ? "หยุด+OT" : "หยุด8h")
+            : `${rec.shift === "NIGHT" ? "ดึก" : "เช้า"}${c.totalOtHrs > 0 ? "+" + c.totalOtHrs.toFixed(0) : ""}`;
+          dot = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 absolute top-1 right-1"></span>`;
+        } else if (plan && ROSTER_PRESETS[plan]) {
+          cls = ROSTER_PRESETS[plan].cls;
+          sub = ROSTER_PRESETS[plan].label;
+          dot = `<span class="w-1.5 h-1.5 rounded-full bg-blue-500 absolute top-1 right-1"></span>`;
+        } else if (ev) {
+          cls = "rc-event";
+          sub = ev.label;
+        } else if (isTrad) {
+          cls = "rc-trad";
+          sub = "ประเพณี";
+        } else if (isHol) {
+          cls = "rc-hol";
+          sub = "วันหยุด";
+        }
+
+        html += `
+          <button type="button" onclick="cycleRosterDay('${iso}')" title="${titleAttr}" class="roster-cell ${cls} ${iso === todayIso ? "rc-today" : ""}">
+            ${dot}
+            <span class="font-mono text-[11.5px] font-bold leading-none mt-0.5">${d}</span>
+            <span class="text-[9.5px] font-medium leading-tight truncate max-w-full px-0.5">${sub}</span>
+          </button>
+        `;
+      }
+      $("rosterCalendarGrid").innerHTML = html;
+
+      const cutoff = getSelectedCutoff();
+      const fc = calcCutoffSummary(cutoff, true);
+      const actualCount = fc.recs.filter(r => !r.isPlan).length;
+      const planCount = fc.recs.filter(r => r.isPlan).length;
+
+      $("forecastPeriodSub").textContent = cutoff.label;
+      $("fcGross").textContent = `${fmtMoney(fc.totalEarn)} ฿`;
+      $("fcDaysSplit").textContent = `ทำจริง ${actualCount} + แผน ${planCount} วัน${fc.tradDays ? ` (+${fc.tradDays} ประเพณี)` : ""}`;
+      $("fcNet").textContent = `${fmtMoney(fc.netPay)} ฿`;
+      $("fcAllowDed").textContent = `ขยัน+เสี่ยง ${fmtMoney(fc.diligence + fc.hazard)} / ปกส. ${fmtMoney(fc.sso)}`;
+
+      const target = Number($("otTargetInput").value || 0);
+      const gap = target - fc.netPay;
+      if (gap <= 0) {
+        $("otSolverResult").innerHTML = `<span style="color:var(--ok)" class="font-semibold">ถึงเป้าหมายแล้ว!</span> (เกินเป้า <span class="font-mono">${fmtMoney(Math.abs(gap))} ฿</span>)`;
+      } else {
+        const hrsReg = Math.ceil((gap / 75) * 2) / 2;
+        const holDays = (gap / 875).toFixed(1);
+        $("otSolverResult").innerHTML = `ยังขาด <strong class="font-mono" style="color:var(--brand)">${fmtMoney(gap)} ฿</strong> · ต้องทำ OT ปกติเพิ่ม ~<strong>${hrsReg} ชม.</strong> หรือโอวันหยุด ~<strong>${holDays} วัน</strong>`;
+      }
+
+      const emp = getActiveEmp();
+      $("lineFlexPreviewCard").innerHTML = `
+        <div class="bg-[#c81e1e] text-white px-3 py-2 flex items-center justify-between">
+          <span class="font-bold">TG Time • สรุปงวด</span>
+          <span class="font-mono text-[10px]">${emp.id}</span>
+        </div>
+        <div class="p-3 space-y-1.5">
+          <div class="font-semibold text-zinc-800">${cutoff.label}</div>
+          <div class="flex justify-between text-zinc-600"><span>ทำงาน ${fc.workDays} วัน · OT ${fc.totalOtHrs.toFixed(1)} ชม.</span><span class="font-mono">${fmtMoney(fc.totalEarn)} ฿</span></div>
+          <div class="flex justify-between font-bold text-emerald-700 border-t pt-1.5"><span>รับสุทธิคาดการณ์</span><span class="font-mono">${fmtMoney(fc.netPay)} ฿</span></div>
+        </div>
+      `;
+    }
+
+    function downloadRosterICS() {
+      const y = rosterCursor.getFullYear(), m = rosterCursor.getMonth();
+      const prefix = `${y}-${pad2(m + 1)}-`;
+      const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//TG Time//TH"];
+      Object.entries(appState.roster).filter(([k]) => k.startsWith(prefix)).forEach(([iso, pk]) => {
+        const p = ROSTER_PRESETS[pk];
+        if (!p) return;
+        const dStr = iso.replace(/-/g, "");
+        lines.push("BEGIN:VEVENT", `DTSTART;VALUE=DATE:${dStr}`, `SUMMARY:TG ${p.label} (${p.inT}-${p.outT})`, "END:VEVENT");
+      });
+      lines.push("END:VCALENDAR");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" }));
+      a.download = `TG_Roster_${y}_${pad2(m + 1)}.ics`;
+      a.click();
+      showToast("ดาวน์โหลดไฟล์ปฏิทิน .ICS แล้ว");
+    }
+
+    // =========================================================================
+    // 11. A5 PAYSLIP MODAL
+    // =========================================================================
+    function requestOpenPayslip() {
+      requirePin("ใส่ PIN 4 หลักเพื่อเปิดสลิปเงินเดือน A5", openPayslipModal);
+    }
+
+    function openPayslipModal() {
+      renderPayslip();
+      $("payslipModal").classList.remove("hidden");
+    }
+    function closePayslipModal() {
+      $("payslipModal").classList.add("hidden");
+      $("mobileSlipFallback").classList.add("hidden");
+    }
+    function toggleSlipAdjustPanel() { $("slipAdjustPanel").classList.toggle("hidden"); }
+    function toggleAttendanceSheet() { $("attendanceAttachmentBox").classList.toggle("hidden"); }
+
+    function renderPayslip() {
+      const cutoff = getSelectedCutoff();
+      const emp = getActiveEmp();
+      const s = calcCutoffSummary(cutoff, false);
+      const ytd = calcYTD(cutoff);
+
+      $("slipEmpId").textContent = emp.id;
+      $("slipEmpName").textContent = emp.name;
+      $("slipEmpDept").textContent = emp.dept;
+      $("slipStartDate").textContent = fmtThaiDateShort(emp.startDate);
+      $("slipBankAcc").textContent = emp.bankAcc;
+      $("slPayDate").textContent = fmtThaiDateShort(cutoff.payDate);
+      $("slDocId").textContent = `DOC: ${emp.id}-${cutoff.key} | PERIOD: ${cutoff.start} TO ${cutoff.end}`;
+
+      const adj = appState.slipAdj[cutoff.key] || {};
+      $("slipAdjGrid").innerHTML = SLIP_ADJ_FIELDS.map(f => `
+        <div>
+          <label class="block text-[10.5px] t-muted mb-0.5">${f.label}</label>
+          <input type="number" step="0.01" value="${adj[f.key] ?? ""}" oninput="onSlipAdjInput('${f.key}', this.value)" class="field !min-h-[34px] !py-1 font-mono text-xs" placeholder="0" />
+        </div>
+      `).join("");
+
+      const earnRows = [
+        ["ค่าจ้างรายวัน", s.regularDays ? `${s.regularDays} วัน` : "", s.basePay],
+        ["วันหยุดประเพณี", s.tradDays ? `${s.tradDays} วัน` : "", s.tradPay],
+        ["ค่าล่วงเวลา 1.5 เท่า", s.ot15Hrs ? `${s.ot15Hrs.toFixed(1)} ชม.` : "", s.ot15Pay],
+        ["ค่าทำงานวันหยุด 2.0 เท่า", s.ot20Hrs ? `${s.ot20Hrs.toFixed(1)} ชม.` : "", s.ot20Pay],
+        ["ค่าล่วงเวลาวันหยุด 3.0 เท่า", s.ot30Hrs ? `${s.ot30Hrs.toFixed(1)} ชม.` : "", s.ot30Pay],
+        ["ค่ากะดึก", s.nightDays ? `${s.nightDays} วัน` : "", s.shiftAllow],
+        ["ค่าอาหารกลางวัน", s.mealLunch ? `${s.workDays} วัน` : "", s.mealLunch],
+        ["ค่าอาหาร OT / วันหยุด", "", s.mealOt],
+        ["เบี้ยขยัน", "", s.diligence],
+        ["ค่าเสี่ยงภัย", "", s.hazard],
+        ["รายได้อื่นๆ", "", s.otherEarn]
+      ];
+      const dedRows = [
+        ["ประกันสังคม", s.sso],
+        ["ภาษีหัก ณ ที่จ่าย", s.tax],
+        ["กองทุนสำรองเลี้ยงชีพ", s.fund],
+        ["หักเบิกล่วงหน้า / เงินกู้", s.loan],
+        ["รายการหักอื่นๆ", s.otherDed]
+      ];
+
+      const maxRows = Math.max(earnRows.length, dedRows.length, 11);
+      let tbody = "";
+      for (let i = 0; i < maxRows; i++) {
+        const e = earnRows[i] || ["", "", 0];
+        const d = dedRows[i] || ["", 0];
+        tbody += `
+          <tr>
+            <td class="px-2 py-0.5 border-r border-black">${e[0]}</td>
+            <td class="px-2 py-0.5 border-r border-black text-center">${e[1]}</td>
+            <td class="px-2 py-0.5 border-r border-black text-right money-val">${e[2] ? fmtMoney(e[2]) : ""}</td>
+            <td class="px-2 py-0.5 border-r border-black">${d[0]}</td>
+            <td class="px-2 py-0.5 text-right money-val">${d[1] ? fmtMoney(d[1]) : ""}</td>
+          </tr>
+        `;
+      }
+      $("slipMainTbody").innerHTML = tbody;
+      $("slTotalEarn").textContent = fmtMoney(s.totalEarn);
+      $("slTotalDed").textContent = fmtMoney(s.totalDed);
+      $("slNetPay").textContent = fmtMoney(s.netPay);
+      $("slYtdInc").textContent = fmtMoney(ytd.ytdInc);
+      $("slYtdTax").textContent = fmtMoney(ytd.ytdTax);
+      $("slYtdFund").textContent = fmtMoney(ytd.ytdFund);
+      $("slYtdOther").textContent = "0.00";
+      $("slYtdSso").textContent = fmtMoney(ytd.ytdSso);
+
+      $("attPeriodTag").textContent = cutoff.label;
+      $("attendanceSheetBody").innerHTML = s.recs.map(r => {
+        const c = calcDayPay(r);
+        return `
+          <tr class="border-b border-black">
+            <td class="border-r border-black py-0.5">${fmtThaiDateShort(r.date)}</td>
+            <td class="border-r border-black py-0.5">${r.shift === "NIGHT" ? "ดึก" : "เช้า"}</td>
+            <td class="border-r border-black py-0.5">${r.dayType === "HOLIDAY" ? "หยุด" : "ปกติ"}</td>
+            <td class="border-r border-black py-0.5">${r.checkIn}</td>
+            <td class="border-r border-black py-0.5">${r.checkOut}</td>
+            <td class="border-r border-black py-0.5">${fmtMoney(c.basePay)}</td>
+            <td class="border-r border-black py-0.5">${c.ot15Hrs || "-"}</td>
+            <td class="border-r border-black py-0.5">${c.ot20Hrs || "-"}</td>
+            <td class="border-r border-black py-0.5">${c.ot30Hrs || "-"}</td>
+            <td class="border-r border-black py-0.5">${fmtMoney(c.shiftAllow + c.totalMeal)}</td>
+            <td class="py-0.5 font-bold">${fmtMoney(c.total)}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="11" class="py-2">ไม่มีรายการทำงานในงวดนี้</td></tr>`;
+    }
+
+    function onSlipAdjInput(key, val) {
+      const k = getSelectedCutoff().key;
+      if (!appState.slipAdj[k]) appState.slipAdj[k] = {};
+      if (val === "" || val === null) delete appState.slipAdj[k][key];
+      else appState.slipAdj[k][key] = Number(val);
+      saveState();
+      renderPayslip();
+      renderSummaryTab();
+    }
+    function resetSlipAdj() {
+      delete appState.slipAdj[getSelectedCutoff().key];
+      saveState();
+      renderPayslip();
+      renderSummaryTab();
+      showToast("รีเซ็ตช่องปรับปรุงแล้ว");
+    }
+    function pullPrevYTDToInputs() {
+      const ytd = calcYTD(getSelectedCutoff());
+      showToast(`สะสมปีนี้: รายได้ ${fmtMoney(ytd.ytdInc)} / ปกส. ${fmtMoney(ytd.ytdSso)} ฿`);
+    }
+
+    async function captureA5Payslip() {
+      const btn = $("btnCaptureA5");
+      btn.disabled = true;
+      btn.textContent = "กำลังสร้างรูป...";
+      try {
+        const wasBlur = document.body.classList.contains("privacy-blur");
+        if (wasBlur) document.body.classList.remove("privacy-blur");
+        const canvas = await html2canvas($("payslipCaptureContent"), { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+        if (wasBlur) document.body.classList.add("privacy-blur");
+        const dataUrl = canvas.toDataURL("image/png");
+        $("mobileSlipImg").src = dataUrl;
+        $("mobileSlipFallback").classList.remove("hidden");
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = `Slip_${appState.activeEmpId}_${getSelectedCutoff().key}.png`;
+        a.click();
+        showToast("สร้างรูปสลิป A5 เรียบร้อย");
+      } catch (e) {
+        showToast("สร้างรูปไม่สำเร็จ: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "บันทึกรูป";
+      }
+    }
+
+    async function sendPayslipLine() {
+      const btn = $("btnSendSlipLine");
+      btn.disabled = true;
+      btn.textContent = "กำลังส่ง...";
+      try {
+        const canvas = await html2canvas($("payslipCaptureContent"), { scale: 1.6, backgroundColor: "#ffffff", useCORS: true });
+        const base64 = canvas.toDataURL("image/jpeg", 0.88).split(",")[1];
+        const cutoff = getSelectedCutoff();
+        const s = calcCutoffSummary(cutoff, false);
+        const emp = getActiveEmp();
+        await fetch(appState.settings.gasUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "sendPayslipImage",
+            empId: emp.id,
+            empName: emp.name,
+            periodKey: cutoff.key,
+            periodLabel: cutoff.label,
+            netPay: s.netPay,
+            lineTarget: appState.settings.lineTarget,
+            imageBase64: base64
+          })
+        });
+        showToast("ส่งสลิป A5 เข้า LINE แล้ว");
+      } catch (e) {
+        showToast("ส่งสลิปไม่สำเร็จ");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ส่ง LINE";
+      }
+    }
+
+    // =========================================================================
+    // 12. CLOUD SYNC (GOOGLE SHEETS, LINE & TELEGRAM)
+    // =========================================================================
+    function setCloudStatus(state, text) {
+      const colors = { ok: "bg-emerald-500", sync: "bg-amber-500 animate-pulse", err: "bg-red-500" };
+      $("cloudDot").className = `w-1.5 h-1.5 rounded-full ${colors[state] || colors.ok}`;
+      $("cloudPillLabel").textContent = text;
+    }
+
+    async function pushTelegramDirect(text) {
+      const token = (appState.settings.tgToken || "").trim();
+      const chatId = (appState.settings.tgChatId || "").trim();
+      if (!token || !chatId || !text) return;
+      try {
+        await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: chatId, text })
+        });
+      } catch (e) {}
+    }
+
+    async function postToGas(payload) {
+      const url = (appState.settings.gasUrl || "").trim();
+      if (!url) return false;
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function syncRecordToGas(rec, message = "") {
+      setCloudStatus("sync", "กำลังส่ง");
+      const ok = await postToGas({
+        action: "saveRecord",
+        record: rec,
+        empName: getActiveEmp().name,
+        lineTarget: appState.settings.lineTarget,
+        message
+      });
+      if (ok) {
+        rec.unsynced = false;
+        appState.pendingClearSession = false;
+        saveState();
+        setCloudStatus("ok", "ซิงค์แล้ว");
+        if (activeTab === 4) renderSummaryTab();
+      } else {
+        setCloudStatus("err", "รอเน็ต");
+      }
+    }
+
+    async function retryPendingSync() {
+      const pending = appState.records.filter(r => r.unsynced);
+      if (!pending.length) return;
+      for (const rec of pending) await syncRecordToGas(rec, "");
+    }
+
+    async function pullFromGoogleSheets(silent = false) {
+      const url = (appState.settings.gasUrl || "").trim();
+      if (!url) {
+        if (!silent) showToast("ยังไม่ได้ตั้งค่า GAS Web App URL");
+        return;
+      }
+      setCloudStatus("sync", "กำลังดึง");
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const empQuery = `empId=${encodeURIComponent(appState.activeEmpId)}&_t=${Date.now()}`;
+        let data = await fetchGasJson(`${url}${sep}action=getAllData&${empQuery}`);
+
+        if (!data || (data.ok === false && !data.records && !data.data)) {
+          data = await fetchGasJson(`${url}${sep}${empQuery}`);
+        }
+
+        const payload = data && data.data && typeof data.data === "object" && !Array.isArray(data.data) ? data.data : data;
+        if (!payload || typeof payload !== "object") {
+          throw new Error("รูปแบบข้อมูลจาก Sheets ไม่ถูกต้อง");
+        }
+
+        if (Array.isArray(payload.employees)) {
+          mergeEmployeesFromSheet(payload.employees);
+        }
+
+        const rawRecords = Array.isArray(payload.records)
+          ? payload.records
+          : (Array.isArray(payload.rows) ? payload.rows : (Array.isArray(payload.payroll) ? payload.payroll : []));
+
+        let importedCount = 0;
+        rawRecords.forEach(raw => {
+          const rec = normalizeSheetRecord(raw);
+          if (!rec) return;
+          const local = appState.records.find(x => x.date === rec.date && (x.empId || DEF_EMPS[0].id) === rec.empId);
+          if (local && local.unsynced) return;
+          upsertRecord(rec);
+          importedCount++;
+        });
+
+        if (Array.isArray(payload.leaves)) {
+          const leaveMap = new Map(appState.leaves.map(l => [String(l.id), l]));
+          payload.leaves.forEach(raw => {
+            const lv = normalizeSheetLeave(raw);
+            if (lv) leaveMap.set(lv.id, lv);
+          });
+          appState.leaves = Array.from(leaveMap.values());
+        }
+
+        if (payload.roster && typeof payload.roster === "object" && !Array.isArray(payload.roster)) {
+          appState.roster = { ...payload.roster, ...appState.roster };
+        }
+
+        if (Object.prototype.hasOwnProperty.call(payload, "activeSession")) {
+          if (payload.activeSession && typeof payload.activeSession === "object") {
+            if (!appState.pendingClearSession) {
+              appState.activeSession = {
+                ...appState.activeSession,
+                ...payload.activeSession,
+                startTs: payload.activeSession.startTs || Date.now()
+              };
+            }
+          } else if (!appState.activeSession || appState.pendingClearSession) {
+            appState.activeSession = null;
+          }
+        }
+
+        saveState();
+        renderAll();
+        setCloudStatus("ok", "ซิงค์แล้ว");
+        if (!silent) showToast(`ดึงข้อมูลจาก Sheets สำเร็จ (${importedCount} รายการ)`);
+      } catch (e) {
+        setCloudStatus("err", "ออฟไลน์");
+        if (!silent) showToast("ดึงข้อมูลไม่สำเร็จ (ตรวจสิทธิ์ Web App เป็น Anyone)");
+      }
+    }
+
+    async function pushAllToGoogleSheets() {
+      const mine = appState.records.filter(r => (r.empId || DEF_EMPS[0].id) === appState.activeEmpId);
+      if (!mine.length) return showToast("ไม่มีรายการให้ส่ง");
+      setCloudStatus("sync", "กำลังส่ง");
+      const ok = await postToGas({ action: "bulkSave", empId: appState.activeEmpId, records: mine });
+      if (ok) {
+        mine.forEach(r => { r.unsynced = false; });
+        saveState();
+        setCloudStatus("ok", "ส่งครบแล้ว");
+        showToast(`ส่ง ${mine.length} รายการขึ้น Sheets แล้ว`);
+      } else {
+        setCloudStatus("err", "ส่งไม่สำเร็จ");
+        showToast("ส่งขึ้น Sheets ไม่สำเร็จ");
+      }
+    }
+
+    async function sendFlexSummaryToLine() {
+      const cutoff = getSelectedCutoff();
+      const fc = calcCutoffSummary(cutoff, true);
+      const emp = getActiveEmp();
+      const msg = `📊 สรุปคาดการณ์ ${cutoff.label}\n👤 ${emp.name} (${emp.id})\n📅 ทำงาน ${fc.workDays} วัน · OT ${fc.totalOtHrs.toFixed(1)} ชม.\n💰 รายได้รวม ${fmtMoney(fc.totalEarn)} ฿\n✅ รับสุทธิคาดการณ์ ${fmtMoney(fc.netPay)} ฿`;
+      pushTelegramDirect(msg);
+      await postToGas({ action: "pushText", lineTarget: appState.settings.lineTarget, message: msg });
+      showToast("ส่งสรุปงวดเข้า LINE & TG แล้ว");
+    }
+
+    // =========================================================================
+    // 13. SETTINGS & BACKUP
+    // =========================================================================
+    function openSettingsModal() {
+      const emp = getActiveEmp();
+      const st = appState.settings;
+      $("cfgEmpId").value = emp.id;
+      $("cfgEmpName").value = emp.name;
+      $("cfgEmpDept").value = emp.dept;
+      $("cfgStartDate").value = emp.startDate;
+      $("cfgBankAcc").value = emp.bankAcc;
+      $("cfgHazardRate").value = st.hazardRate;
+      $("cfgGasUrl").value = st.gasUrl;
+      $("cfgLineTarget").value = st.lineTarget;
+      $("cfgTgToken").value = st.tgToken;
+      $("cfgTgChatId").value = st.tgChatId;
+      $("cfgPin").value = st.pin || "";
+      $("settingsModal").classList.remove("hidden");
+    }
+
+    function saveSettings() {
+      const emp = getActiveEmp();
+      emp.id = $("cfgEmpId").value.trim() || emp.id;
+      emp.name = $("cfgEmpName").value.trim() || emp.name;
+      emp.dept = $("cfgEmpDept").value.trim() || emp.dept;
+      emp.startDate = $("cfgStartDate").value.trim() || emp.startDate;
+      emp.bankAcc = $("cfgBankAcc").value.trim() || emp.bankAcc;
+      appState.activeEmpId = emp.id;
+
+      const pin = $("cfgPin").value.trim();
+      if (pin && !/^\d{4}$/.test(pin)) return showToast("PIN ต้องเป็นตัวเลข 4 หลัก");
+
+      appState.settings.hazardRate = Number($("cfgHazardRate").value || 0);
+      appState.settings.gasUrl = $("cfgGasUrl").value.trim();
+      appState.settings.lineTarget = $("cfgLineTarget").value.trim();
+      appState.settings.tgToken = $("cfgTgToken").value.trim();
+      appState.settings.tgChatId = $("cfgTgChatId").value.trim();
+      appState.settings.pin = pin;
+
+      saveState();
+      $("settingsModal").classList.add("hidden");
+      renderAll();
+      showToast("บันทึกการตั้งค่าแล้ว");
+    }
+
+    async function testLineNotification() {
+      const msg = `✅ ทดสอบการแจ้งเตือนจาก TG Time (${fmtThaiDateFull()})`;
+      await pushTelegramDirect(msg);
+      await postToGas({ action: "pushText", lineTarget: appState.settings.lineTarget, message: msg });
+      showToast("ส่งข้อความทดสอบไปยัง LINE & TG แล้ว");
+    }
+
+    function resetDefaultGasLine() {
+      appState.settings.gasUrl = DEF_GAS;
+      appState.settings.lineTarget = DEF_UID;
+      appState.settings.tgToken = DEF_TG_TOKEN;
+      appState.settings.tgChatId = DEF_TG_CHAT_ID;
+      saveState();
+      openSettingsModal();
+      showToast("รีเซ็ต URL / ID กลับค่าเริ่มต้นแล้ว");
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `TG_Time_Backup_${toISO()}.json`;
+      a.click();
+      showToast("สำรองไฟล์ JSON แล้ว");
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== "object") throw new Error("รูปแบบไฟล์ไม่ถูกต้อง");
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          appState = loadState();
+          renderAll();
+          $("settingsModal").classList.add("hidden");
+          showToast("กู้คืนข้อมูลสำเร็จ");
+        } catch (err) {
+          showToast("กู้คืนไม่สำเร็จ: ไฟล์เสียหาย");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function requestClearAllData() {
+      if (!(await askConfirm("ล้างข้อมูลลงเวลาทั้งหมดในเครื่องนี้? (ไม่ลบข้อมูลใน Sheets)"))) return;
+      appState.records = [];
+      appState.leaves = [];
+      appState.roster = {};
+      appState.activeSession = null;
+      saveState();
+      renderAll();
+      showToast("ล้างข้อมูลในเครื่องเรียบร้อย");
+    }
+
+    // =========================================================================
+    // 14. BOOTSTRAP
+    // =========================================================================
+    function renderAll() {
+      applyTheme();
+      renderEmpSwitcher();
+      renderBottomNav();
+      renderLiveTab();
+      renderSummaryTab();
+      renderRosterTab();
+      renderLeaveTab();
+    }
+
+    window.addEventListener("online", () => {
+      setCloudStatus("ok", "ออนไลน์");
+      retryPendingSync();
+    });
+    window.addEventListener("offline", () => setCloudStatus("err", "ออฟไลน์"));
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        updateClockTick();
+        retryPendingSync();
+      }
+    });
+
+    window.onload = function () {
+      appState = loadState();
+      buildPinPad();
+      renderQuickPresets();
+      initCutoffSelect();
+      initIgniteSlider();
+      renderAll();
+      loadExistingManualDate();
+      setInterval(updateClockTick, 1000);
+      if (navigator.onLine) {
+        retryPendingSync();
+        pullFromGoogleSheets(true);
+      }
+    };
   </script>
 </body>
 </html>
