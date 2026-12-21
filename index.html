@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-  <meta name="theme-color" content="#f5f6f8" id="metaThemeColor" />
+  <meta name="theme-color" content="#e6e4de" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
@@ -11,59 +11,129 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Sarabun:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Sarabun:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
   <style>
     :root{
       --safe-top:max(env(safe-area-inset-top,8px),8px);
       --safe-bottom:max(env(safe-area-inset-bottom,10px),10px);
-      --bg:#f4f5f7;--surface:#ffffff;--surface-2:#f0f2f5;--border:#e2e5ea;
-      --text:#111827;--text-2:#4b5563;--muted:#6b7280;--brand:#c81e1e;
-      --brand-soft:rgba(200,30,30,.08);--ok:#15803d;--ok-soft:rgba(21,128,61,.1);
-      --warn:#b45309;--warn-soft:rgba(180,83,9,.1);--primary-bg:#111827;
-      --primary-fg:#ffffff;--rail-bg:#e9ecef;--knob-bg:#111827;--knob-fg:#ffffff;
+      --bg:#e6e4de;--surface:#f7f6f2;--surface-2:#eceae4;--header-bg:#efede8;--nav-bg:#efede8;
+      --border:#cac7be;--border-strong:#9e9a8f;
+      --lcd-bg:#d4d6ca;--lcd-fg:#161814;--lcd-sub:#4b4e43;
+      --text:#141517;--text-2:#33363b;--muted:#61656d;
+      --brand:#c81e1e;--brand-solid:#c81e1e;--brand-soft:rgba(200,30,30,.1);
+      --ok:#047857;--ok-soft:rgba(4,120,87,.12);
+      --warn:#b45309;--warn-soft:rgba(180,83,9,.14);
+      --primary-bg:#151618;--primary-fg:#f7f6f2;
+      --rail-bg:#d8d5cc;--knob-bg:#047857;--knob-fg:#ffffff;
+      --hero-bg:#16171a;--hero-fg:#f5f5f4;--hero-sub:#9ca3af;--hero-line:#2d3036;
+      --hazard-dark:rgba(20,21,23,.14);--hazard-amber:rgba(217,119,6,.55);
+      --cal-day-bg:#fce7f3;--cal-day-fg:#9d174d;--cal-day-num:#831843;
+      --cal-night-bg:#ffffff;--cal-night-fg:#18181b;--cal-night-num:#18181b;
+      --cal-ev-bg:rgba(2,132,199,.13);--cal-ev-fg:#0369a1;
+      --shadow-card:0 2px 0 rgba(20,21,23,.06);
     }
     html.dark{
-      --bg:#0f1115;--surface:#171a21;--surface-2:#1f232c;--border:#2a2f3a;
-      --text:#f3f4f6;--text-2:#d1d5db;--muted:#9ca3af;--brand:#ef4444;
-      --brand-soft:rgba(239,68,68,.14);--ok:#22c55e;--ok-soft:rgba(34,197,94,.14);
-      --warn:#f59e0b;--warn-soft:rgba(245,158,11,.14);--primary-bg:#f3f4f6;
-      --primary-fg:#111827;--rail-bg:#111318;--knob-bg:#f3f4f6;--knob-fg:#111827;
+      --bg:#0e0f11;--surface:#16181b;--surface-2:#1e2024;--header-bg:#121417;--nav-bg:#121417;
+      --border:#26292e;--border-strong:#3d414a;
+      --lcd-bg:#0a0b0c;--lcd-fg:#f4f4f0;--lcd-sub:#8b9098;
+      --text:#f2f2ef;--text-2:#c6c9cf;--muted:#7c828d;
+      --brand:#ef4444;--brand-solid:#d62828;--brand-soft:rgba(214,40,40,.18);
+      --ok:#10b981;--ok-soft:rgba(16,185,129,.15);
+      --warn:#f59e0b;--warn-soft:rgba(245,158,11,.16);
+      --primary-bg:#f2f2ef;--primary-fg:#0e0f11;
+      --rail-bg:#0b0c0e;--knob-bg:#059669;--knob-fg:#ffffff;
+      --hero-bg:#131417;--hero-fg:#f4f4f2;--hero-sub:#8e939c;--hero-line:#2a2d33;
+      --hazard-dark:rgba(0,0,0,.44);--hazard-amber:rgba(245,158,11,.5);
+      --cal-day-bg:rgba(236,72,153,.2);--cal-day-fg:#f9a8d4;--cal-day-num:#fbcfe8;
+      --cal-night-bg:#24272d;--cal-night-fg:#eceef2;--cal-night-num:#f4f4f5;
+      --cal-ev-bg:rgba(56,189,248,.16);--cal-ev-fg:#38bdf8;
+      --shadow-card:0 2px 0 rgba(0,0,0,.38);
     }
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     html,body{
       max-width:100vw;overflow-x:hidden;background:var(--bg);color:var(--text);
       font-family:'IBM Plex Sans Thai',-apple-system,BlinkMacSystemFont,sans-serif;
-      min-height:100dvh;padding-bottom:calc(var(--safe-bottom) + 74px);
+      min-height:100dvh;padding-bottom:calc(var(--safe-bottom) + 78px);
       -webkit-font-smoothing:antialiased;
     }
+    .font-display{font-family:'Chakra Petch','IBM Plex Sans Thai',sans-serif}
     .font-mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
     body.privacy-blur .money-val{filter:blur(6px);user-select:none}
-    .app-header{padding-top:calc(var(--safe-top) + 4px);background:var(--surface);border-bottom:1px solid var(--border)}
-    .card{background:var(--surface);border:1px solid var(--border);border-radius:14px}
-    .sub-box{background:var(--surface-2);border:1px solid var(--border);border-radius:10px}
-    .icon-btn{width:34px;height:34px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);color:var(--text-2);display:inline-flex;align-items:center;justify-content:center;font-size:13px}
-    .btn-primary{background:var(--primary-bg);color:var(--primary-fg);font-weight:600;border-radius:10px}
-    .btn-danger{background:var(--brand);color:#fff;font-weight:600;border-radius:10px}
-    .btn-ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--border);font-weight:500;border-radius:9px}
-    .press-fx{transition:transform .1s ease,opacity .12s ease}.press-fx:active{transform:scale(.97);opacity:.85}
-    .field,input[type="date"],input[type="time"],select.field-select{display:block;width:100%;min-width:0;-webkit-appearance:none;appearance:none;background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:9px 12px;min-height:40px;font-size:13.5px}
-    .field:focus,input[type="date"]:focus,input[type="time"]:focus,select.field-select:focus{outline:none;border-color:var(--text-2)}
-    html.dark input[type="date"]::-webkit-calendar-picker-indicator,html.dark input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(.85);cursor:pointer}
-    select.field-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:14px;padding-right:30px}
+    @keyframes pulseLed{0%,100%{opacity:1}50%{opacity:.28}}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+    .app-header{padding-top:calc(var(--safe-top) + 4px);background:var(--header-bg);border-bottom:1.5px solid var(--border-strong)}
+    .tg-badge{background:var(--brand-solid);color:#fff;font-family:'Chakra Petch',sans-serif;font-weight:700;border-radius:4px;letter-spacing:.04em;box-shadow:inset 0 -2px 0 rgba(0,0,0,.28)}
+    .spec-tag{display:inline-flex;align-items:center;padding:1px 5px;border-radius:2px;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.06em;background:var(--surface-2);border:1px solid var(--border-strong);color:var(--text-2)}
+
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow-card)}
+    .deck-card{border:1px solid var(--border-strong);border-top:3px solid var(--brand-solid)}
+    .sub-box{background:var(--surface-2);border:1px solid var(--border);border-radius:4px}
+
+    .lcd-stage{position:relative;padding:13px 12px 12px;border-radius:4px;background:var(--lcd-bg);border:1.5px solid var(--border-strong);box-shadow:inset 0 2px 6px rgba(0,0,0,.22)}
+    .lcd-num{color:var(--lcd-fg);font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:-0.04em}
+    .lcd-meta{color:var(--lcd-sub)}
+    .lcd-led{width:6px;height:6px;border-radius:1px;background:var(--brand-solid);animation:pulseLed 1.6s steps(2,start) infinite}
+    .led-track{position:relative;height:10px;background:rgba(128,128,128,.22);border:1px solid var(--border-strong);border-radius:2px;overflow:hidden}
+    .led-track::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:repeating-linear-gradient(90deg,transparent 0px,transparent 8px,var(--lcd-bg) 8px,var(--lcd-bg) 11px)}
+
+    .hero-wallet{
+      position:relative;overflow:hidden;background-color:var(--hero-bg);
+      background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.016) 0px,rgba(255,255,255,.016) 2px,transparent 2px,transparent 8px);
+      color:var(--hero-fg);border-radius:6px;border:1px solid #2e3138;border-left:4px solid #d62828;
+      box-shadow:0 3px 0 rgba(0,0,0,.38);
+    }
+    .hero-sub-box{background:#1d2026;border:1px solid #2f333c;border-radius:4px}
+    .perf-line{border-top:1px dashed var(--hero-line)}
+
+    .icon-btn{width:34px;height:34px;border-radius:4px;background:var(--surface-2);border:1px solid var(--border-strong);color:var(--text-2);display:inline-flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer}
+    .btn-primary{background:var(--primary-bg);color:var(--primary-fg);font-family:'Chakra Petch','IBM Plex Sans Thai',sans-serif;font-weight:700;border-radius:4px;letter-spacing:.01em;cursor:pointer}
+    .btn-danger{background:var(--brand-solid);color:#fff;font-family:'Chakra Petch','IBM Plex Sans Thai',sans-serif;font-weight:700;border-radius:4px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.28);cursor:pointer}
+    .btn-ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--border-strong);font-family:'Chakra Petch','IBM Plex Sans Thai',sans-serif;font-weight:600;border-radius:4px;cursor:pointer}
+    .press-fx{transition:transform .08s ease,opacity .1s ease}.press-fx:active{transform:translateY(1px);opacity:.84}
+
+    .field,input[type="date"],input[type="time"],select.field-select{display:block;width:100%;min-width:0;-webkit-appearance:none;appearance:none;background:var(--surface-2);border:1px solid var(--border-strong);color:var(--text);border-radius:4px;padding:8px 11px;min-height:40px;font-size:13.5px}
+    .field:focus,input[type="date"]:focus,input[type="time"]:focus,select.field-select:focus{outline:none;border-color:var(--brand);background:var(--surface)}
+    html.dark input[type="date"]::-webkit-calendar-picker-indicator,html.dark input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(.86);cursor:pointer}
+    select.field-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%237c828d'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:14px;padding-right:30px}
     .grid>div,.flex>div{min-width:0}
-    .seg-wrap{background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:3px;display:grid;grid-template-columns:1fr 1fr;gap:2px}
-    .sw-active{background:var(--surface)!important;color:var(--text)!important;font-weight:600!important;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-    .sw-idle{background:transparent!important;color:var(--muted)!important;font-weight:500!important}
-    .safety-cover{position:absolute;inset:0;z-index:20;background:var(--surface-2);border:1px solid var(--border);border-radius:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .18s ease,transform .18s ease}
-    .safety-cover.lifted{opacity:0;transform:translateY(-4px);pointer-events:none}
-    .ignite-rail{position:relative;height:52px;border-radius:11px;overflow:hidden;touch-action:none;user-select:none;background:var(--rail-bg);border:1px solid var(--border)}
+
+    .seg-wrap{background:var(--surface-2);border:1px solid var(--border-strong);border-radius:4px;padding:2px;display:grid;grid-template-columns:1fr 1fr;gap:2px}
+    .sw-active{background:var(--primary-bg)!important;color:var(--primary-fg)!important;font-family:'Chakra Petch','IBM Plex Sans Thai',sans-serif;font-weight:700!important;border-radius:2px!important;box-shadow:inset 0 -2px 0 var(--brand-solid)}
+    .sw-idle{background:transparent!important;color:var(--muted)!important;font-family:'Chakra Petch','IBM Plex Sans Thai',sans-serif;font-weight:600!important;border-radius:2px!important}
+
+    .safety-cover{
+      position:absolute;inset:0;z-index:20;
+      background-color:var(--surface-2);
+      background-image:repeating-linear-gradient(-45deg,transparent 0px,transparent 10px,var(--hazard-dark) 10px,var(--hazard-dark) 14px);
+      border:1.5px solid var(--border-strong);
+      border-top:3px solid var(--hazard-amber);border-bottom:3px solid var(--hazard-amber);
+      border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;
+      transition:opacity .16s ease,transform .16s ease;
+    }
+    .safety-cover-plate{background:var(--surface);border:1px solid var(--border-strong);padding:5px 12px;border-radius:2px;font-family:'Chakra Petch','IBM Plex Sans Thai',sans-serif;font-size:12px;font-weight:700;color:var(--text);letter-spacing:.02em}
+    .safety-cover.lifted{opacity:0;transform:translateY(-2px);pointer-events:none}
+    .ignite-rail{position:relative;height:54px;border-radius:4px;overflow:hidden;touch-action:none;user-select:none;background:var(--rail-bg);border:1.5px solid var(--border-strong);box-shadow:inset 0 2px 5px rgba(0,0,0,.25)}
     .ignite-fill{position:absolute;inset:0 auto 0 0;width:0%;pointer-events:none}
-    .ignite-knob{position:absolute;top:4px;left:4px;width:42px;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:grab;z-index:10;touch-action:none;background:var(--knob-bg);color:var(--knob-fg);box-shadow:0 2px 6px rgba(0,0,0,.16)}
-    .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:40;background:var(--surface);border-top:1px solid var(--border);padding-bottom:var(--safe-bottom)}
-    .nav-active{color:var(--brand)!important;font-weight:600}.nav-idle{color:var(--muted)}
-    .modal-backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
-    .t-muted{color:var(--muted)}.t-sub{color:var(--text-2)}.b-line{border-color:var(--border)}
-    ::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+    .ignite-knob{position:absolute;top:4px;left:4px;width:46px;height:44px;border-radius:3px;display:flex;align-items:center;justify-content:center;cursor:grab;z-index:10;touch-action:none;background:var(--knob-bg);color:var(--knob-fg);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 -2px 0 rgba(0,0,0,.35),2px 0 6px rgba(0,0,0,.26)}
+    .ignite-knob:active{cursor:grabbing}
+
+    input[type="range"]{-webkit-appearance:none;appearance:none;background:transparent;width:100%}
+    input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:1px;background:var(--rail-bg);border:1px solid var(--border-strong)}
+    input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:22px;border-radius:2px;background:var(--brand-solid);border:1.5px solid var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.4);margin-top:-9px;cursor:pointer}
+
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:40;background:var(--nav-bg);border-top:1.5px solid var(--border-strong);padding-bottom:var(--safe-bottom)}
+    .nav-btn-base{position:relative;font-family:'Chakra Petch','IBM Plex Sans Thai',sans-serif}
+    .nav-active{color:var(--text)!important;font-weight:700}
+    .nav-active i{color:var(--brand)}
+    .nav-active::before{content:"";position:absolute;top:0;left:16%;right:16%;height:3px;background:var(--brand-solid)}
+    .nav-idle{color:var(--muted)}
+
+    .tab-panel{animation:fadeIn .12s ease}
+    .modal-backdrop{background:rgba(10,11,13,.82)}
+    .t-muted{color:var(--muted)}.t-sub{color:var(--text-2)}.b-line{border-color:var(--border-strong)}
+    ::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:2px}
+
     .payslip-paper{font-family:'Sarabun',sans-serif!important;background:#fff!important;color:#000!important;width:840px;min-width:840px;font-style:italic}
     .payslip-paper *{font-family:'Sarabun',sans-serif}.payslip-paper table{border-collapse:collapse}.payslip-no-italic{font-style:normal!important}
     @media print{@page{size:A5 landscape;margin:5mm}body *{visibility:hidden!important}#payslipModal,#payslipModal *{visibility:visible!important}#payslipModal{position:fixed!important;inset:0!important;background:#fff!important;padding:0!important;overflow:visible!important}.no-print{display:none!important}#payslipCaptureContent{width:100%!important;min-width:0!important;margin:0 auto!important;box-shadow:none!important}}
@@ -73,19 +143,20 @@
   <header class="app-header sticky top-0 z-30 px-3.5 pb-2.5">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0 flex-1">
-        <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 overflow-hidden font-bold text-xs tracking-tight" style="background:var(--brand-soft);color:var(--brand);border:1px solid var(--border)">
+        <div class="tg-badge w-9 h-9 flex items-center justify-center shrink-0 overflow-hidden text-xs">
           <img src="./tg_emblem.png" alt="TG" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')" />
           <span class="hidden">TG</span>
         </div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5 min-w-0">
-            <span class="font-bold text-[14px] truncate">TG Time</span>
-            <span id="cloudSyncPill" onclick="pullFromGoogleSheets(false)" class="cursor-pointer px-1.5 py-0.5 rounded text-[10px] font-mono font-medium shrink-0 flex items-center gap-1" style="background:var(--surface-2);border:1px solid var(--border);color:var(--muted)"><span id="cloudDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span id="cloudPillLabel">พร้อม</span></span>
+            <span class="font-display font-bold text-[15px] tracking-wider truncate">TG TIME</span>
+            <span class="spec-tag shrink-0">UNIT-A</span>
+            <span id="cloudSyncPill" onclick="pullFromGoogleSheets(false)" class="cursor-pointer px-1.5 py-0.5 rounded-[2px] text-[9.5px] font-mono font-semibold shrink-0 flex items-center gap-1" style="background:var(--surface-2);border:1px solid var(--border-strong);color:var(--muted)"><span id="cloudDot" class="w-1.5 h-1.5 rounded-[1px] bg-emerald-500"></span><span id="cloudPillLabel">พร้อม</span></span>
           </div>
-          <select id="empSwitcher" onchange="switchEmployee(this.value)" class="mt-0.5 bg-transparent text-[11.5px] t-muted truncate max-w-full outline-none cursor-pointer"></select>
+          <select id="empSwitcher" onchange="switchEmployee(this.value)" class="mt-0.5 bg-transparent text-[11px] t-muted truncate max-w-full outline-none cursor-pointer"></select>
         </div>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-1 shrink-0">
         <button type="button" onclick="togglePrivacyMode()" title="ซ่อนตัวเลขเงิน" class="press-fx icon-btn"><i id="privacyIcon" class="fa-regular fa-eye"></i></button>
         <button type="button" onclick="toggleThemeMode()" title="สลับโหมดสว่าง/มืด" class="press-fx icon-btn"><i id="themeIcon" class="fa-regular fa-moon"></i></button>
         <button type="button" onclick="toggleAudioMode()" title="เสียง" class="press-fx icon-btn"><i id="audioIcon" class="fa-solid fa-volume-high"></i></button>
@@ -96,160 +167,170 @@
 
   <main class="max-w-lg mx-auto px-3.5 pt-3.5 space-y-3">
     <section id="tab-1" class="tab-panel space-y-3">
-      <div class="card p-4 space-y-4">
-        <div class="flex items-center justify-between gap-2 pb-3 border-b b-line">
-          <div class="min-w-0">
-            <div id="liveDateThai" class="text-[13px] font-semibold truncate">--/--/----</div>
-            <div class="text-[11px] t-muted mt-0.5 flex items-center gap-1.5">
-              <span id="dutyDot" class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+      <div class="card deck-card p-3.5 space-y-3.5">
+        <div class="flex items-center justify-between gap-2 pb-2.5 border-b b-line">
+          <div class="min-w-0 space-y-1">
+            <div id="liveDateThai" class="text-[12.5px] font-semibold t-sub truncate">--/--/----</div>
+            <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[2px] text-[10.5px] font-display font-bold tracking-wide" style="background:var(--surface-2);border:1px solid var(--border-strong)">
+              <span id="dutyDot" class="w-1.5 h-1.5 rounded-[1px] bg-zinc-400"></span>
               <span id="dutyStatusBadge">รอเข้างาน</span>
             </div>
           </div>
-          <button type="button" onclick="requestOpenPayslip()" class="press-fx btn-ghost px-3 py-1.5 text-[12px] flex items-center gap-1.5 shrink-0">
-            <i class="fa-regular fa-file-lines t-muted"></i> สลิป A5
+          <button type="button" onclick="requestOpenPayslip()" class="press-fx btn-ghost px-3 py-1.5 text-[11.5px] flex items-center gap-1.5 shrink-0">
+            <i class="fa-regular fa-file-lines" style="color:var(--brand)"></i> สลิป A5
           </button>
         </div>
 
-        <div class="text-center py-2 space-y-2.5">
-          <div id="liveDigitalClock" class="font-mono text-4xl font-bold tracking-tight">00:00:00</div>
-          <div class="max-w-xs mx-auto space-y-1">
-            <div class="flex items-center justify-between text-[11px] t-muted">
-              <span>ความคืบหน้ากะ</span>
-              <span id="shiftPctBadge" class="font-mono font-semibold t-sub">0%</span>
+        <div class="lcd-stage">
+          <div class="flex items-center justify-between text-[9.5px] font-mono tracking-[0.16em] uppercase lcd-meta mb-1">
+            <span class="inline-flex items-center gap-1.5"><span class="lcd-led"></span>REC // 24H</span>
+            <span>TOYODA GOSEI</span>
+          </div>
+          <div id="liveDigitalClock" class="lcd-num text-center text-[46px] sm:text-[52px] leading-none font-bold py-1">00:00:00</div>
+          <div class="mt-3 space-y-1">
+            <div class="flex items-center justify-between text-[10px] font-mono lcd-meta">
+              <span>SHIFT PROGRESS</span>
+              <span id="shiftPctBadge" class="font-bold" style="color:var(--lcd-fg)">0%</span>
             </div>
-            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background:var(--surface-2)">
-              <div id="shiftProgressBar" class="h-full rounded-full transition-all duration-500" style="width:0%;background:var(--ok)"></div>
+            <div class="led-track">
+              <div id="shiftProgressBar" class="h-full transition-all duration-500" style="width:0%;background:var(--ok)"></div>
             </div>
           </div>
         </div>
 
-        <div id="redlineOtStrip" class="hidden rounded-lg px-3 py-2 flex items-center justify-between text-[12px]" style="background:var(--warn-soft);color:var(--warn)">
-          <span class="font-medium">อยู่ในช่วงล่วงเวลา (OT)</span>
-          <span class="font-mono font-semibold">สูงสุด 2.0 ชม.</span>
+        <div id="redlineOtStrip" class="hidden rounded-[3px] px-3 py-1.5 flex items-center justify-between text-[11.5px] font-display font-bold" style="background:var(--brand-soft);border:1px solid var(--brand);color:var(--brand)">
+          <span><i class="fa-solid fa-bolt mr-1.5"></i>OT ACTIVE · ล่วงเวลา</span>
+          <span class="font-mono text-[10.5px]">MAX 2.0h</span>
         </div>
 
-        <div id="liveActiveTelemetry" class="hidden sub-box p-3 space-y-1.5 text-[12px]">
+        <div id="liveActiveTelemetry" class="hidden sub-box p-2.5 space-y-1.5 text-[12px]">
           <div class="flex items-center justify-between gap-2">
-            <span class="t-muted">ทำงานแล้ว <strong id="liveElapsedText" class="font-mono ml-1" style="color:var(--text)">00h 00m</strong></span>
-            <span class="font-semibold" style="color:var(--ok)">สะสม <span id="liveAccruedMoney" class="font-mono money-val">0.00 ฿</span></span>
+            <span class="t-muted font-mono text-[11px]">ELAPSED <strong id="liveElapsedText" class="ml-1 text-[12.5px]" style="color:var(--text)">00h 00m</strong></span>
+            <span class="font-mono font-bold text-[12.5px]" style="color:var(--ok)">+<span id="liveAccruedMoney" class="money-val">0.00 ฿</span></span>
           </div>
-          <div class="pt-1.5 border-t b-line flex items-center justify-between text-[11.5px]">
+          <div class="pt-1.5 border-t border-dashed b-line flex items-center justify-between text-[11px]">
             <span id="liveCountdownLabel" class="t-muted">เหลือเวลาเลิกกะปกติ</span>
-            <span id="liveCountdownVal" class="font-mono font-semibold">--:--:--</span>
+            <span id="liveCountdownVal" class="font-mono font-bold">--:--:--</span>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="sub-box p-3 text-center">
-            <div class="text-[11px] t-muted">เข้างาน · <span id="inStateLabel">รอเข้า</span></div>
-            <div id="dispCheckIn" class="font-mono text-xl font-bold mt-0.5">--:--</div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="sub-box p-2.5 flex items-center justify-between">
+            <div>
+              <div class="text-[9.5px] font-mono font-semibold t-muted">TIME IN</div>
+              <div id="dispCheckIn" class="font-mono text-[20px] font-bold leading-tight mt-0.5">--:--</div>
+            </div>
+            <span id="inStateLabel" class="text-[10px] font-display font-bold px-1.5 py-0.5 rounded-[2px]" style="background:var(--surface);border:1px solid var(--border-strong);color:var(--muted)">รอเข้า</span>
           </div>
-          <div class="sub-box p-3 text-center">
-            <div class="text-[11px] t-muted">ออกงาน · <span id="outStateLabel">รอออก</span></div>
-            <div id="dispCheckOut" class="font-mono text-xl font-bold mt-0.5">--:--</div>
+          <div class="sub-box p-2.5 flex items-center justify-between">
+            <div>
+              <div class="text-[9.5px] font-mono font-semibold t-muted">TIME OUT</div>
+              <div id="dispCheckOut" class="font-mono text-[20px] font-bold leading-tight mt-0.5">--:--</div>
+            </div>
+            <span id="outStateLabel" class="text-[10px] font-display font-bold px-1.5 py-0.5 rounded-[2px]" style="background:var(--surface);border:1px solid var(--border-strong);color:var(--muted)">รอออก</span>
           </div>
         </div>
 
         <div class="space-y-1.5 pt-0.5">
-          <div class="flex items-center justify-between text-[11.5px] px-0.5">
-            <span class="t-muted font-medium">ลงเวลาเข้า–ออกงาน</span>
-            <button type="button" onclick="toggleSafetyCoverLock()" id="safetyHintBtn" class="font-medium underline" style="color:var(--text-2)">ปลดล็อก</button>
+          <div class="flex items-center justify-between text-[11px] px-0.5">
+            <span class="font-mono font-semibold t-muted tracking-wider">TIMECLOCK ACTUATOR</span>
+            <button type="button" onclick="toggleSafetyCoverLock()" id="safetyHintBtn" class="font-display font-bold underline cursor-pointer bg-transparent border-0" style="color:var(--brand)">ปลดล็อก</button>
           </div>
           <div class="relative">
             <div id="safetyCoverEl" onclick="liftSafetyCover()" class="safety-cover">
-              <span class="text-[12.5px] font-medium t-sub flex items-center gap-2"><i class="fa-solid fa-lock text-[11px] t-muted"></i> แตะเพื่อปลดล็อกก่อนเลื่อน</span>
+              <span class="safety-cover-plate inline-flex items-center gap-2"><i class="fa-solid fa-lock text-[10px]" style="color:var(--warn)"></i> แตะปลดล็อกเพื่อลงเวลา</span>
             </div>
             <div id="igniteRail" class="ignite-rail flex items-center justify-center">
               <div id="igniteFill" class="ignite-fill"></div>
-              <div id="igniteLabel" class="relative z-0 text-[12.5px] font-semibold pl-9 pointer-events-none t-sub">เลื่อนขวาเพื่อเข้างาน</div>
-              <div id="igniteKnob" class="ignite-knob"><i class="fa-solid fa-arrow-right text-sm"></i></div>
+              <div id="igniteLabel" class="relative z-0 font-display text-[12.5px] font-bold pl-10 pointer-events-none t-sub tracking-wide">เลื่อนขวาเพื่อเข้างาน</div>
+              <div id="igniteKnob" class="ignite-knob"><i class="fa-solid fa-play text-xs"></i></div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="card p-4 space-y-3.5">
-        <div class="flex items-center justify-between pb-2.5 border-b b-line">
+      <div class="card p-3.5 space-y-3">
+        <div class="flex items-center justify-between pb-2 border-b b-line">
           <div class="flex items-center gap-2">
-            <span class="font-semibold text-[13px]">กะทำงาน &amp; ประมาณการวันนี้</span>
-            <button type="button" id="autoShiftBadge" onclick="enableAutoShift()" class="px-2 py-0.5 rounded text-[10.5px] font-medium" style="background:var(--surface-2);border:1px solid var(--border);color:var(--text-2)">อัตโนมัติ</button>
+            <span class="font-display font-bold text-[13px]">กะทำงาน &amp; ประมาณการวันนี้</span>
+            <button type="button" id="autoShiftBadge" onclick="enableAutoShift()" class="px-2 py-0.5 rounded-[2px] text-[10px] font-display font-bold cursor-pointer" style="background:var(--surface-2);border:1px solid var(--border-strong);color:var(--text-2)">อัตโนมัติ</button>
           </div>
           <div class="flex items-center gap-1.5">
-            <button type="button" id="btnToggleNoOt" onclick="toggleNoOtMode()" class="press-fx px-2.5 py-0.5 rounded text-[11px] font-semibold">มี OT</button>
-            <span id="otMultiplierPill" class="px-2 py-0.5 rounded text-[10.5px] font-mono font-medium t-muted" style="background:var(--surface-2);border:1px solid var(--border)">1.5x</span>
+            <button type="button" id="btnToggleNoOt" onclick="toggleNoOtMode()" class="press-fx px-2.5 py-0.5 rounded-[2px] text-[10.5px] font-display font-bold cursor-pointer border-0">มี OT</button>
+            <span id="otMultiplierPill" class="px-1.5 py-0.5 rounded-[2px] text-[10px] font-mono font-bold t-muted" style="background:var(--surface-2);border:1px solid var(--border-strong)">1.5x</span>
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2">
-          <div class="seg-wrap"><button type="button" id="swShiftDAY" onclick="setLiveSwitch('shift','DAY')" class="rounded-md py-1.5 text-[11.5px]">เช้า</button><button type="button" id="swShiftNIGHT" onclick="setLiveSwitch('shift','NIGHT')" class="rounded-md py-1.5 text-[11.5px]">ดึก</button></div>
-          <div class="seg-wrap"><button type="button" id="swDayREGULAR" onclick="setLiveSwitch('dayType','REGULAR')" class="rounded-md py-1.5 text-[11.5px]">ปกติ</button><button type="button" id="swDayHOLIDAY" onclick="setLiveSwitch('dayType','HOLIDAY')" class="rounded-md py-1.5 text-[11.5px]">หยุด</button></div>
-          <div class="seg-wrap"><button type="button" id="swWorkFULL" onclick="setLiveSwitch('workType','FULL')" class="rounded-md py-1.5 text-[11.5px]">เต็มวัน</button><button type="button" id="swWorkHALF" onclick="setLiveSwitch('workType','HALF')" class="rounded-md py-1.5 text-[11.5px]">ครึ่งวัน</button></div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <div class="seg-wrap"><button type="button" id="swShiftDAY" onclick="setLiveSwitch('shift','DAY')" class="py-1.5 text-[11.5px] cursor-pointer border-0">เช้า</button><button type="button" id="swShiftNIGHT" onclick="setLiveSwitch('shift','NIGHT')" class="py-1.5 text-[11.5px] cursor-pointer border-0">ดึก</button></div>
+          <div class="seg-wrap"><button type="button" id="swDayREGULAR" onclick="setLiveSwitch('dayType','REGULAR')" class="py-1.5 text-[11.5px] cursor-pointer border-0">ปกติ</button><button type="button" id="swDayHOLIDAY" onclick="setLiveSwitch('dayType','HOLIDAY')" class="py-1.5 text-[11.5px] cursor-pointer border-0">หยุด</button></div>
+          <div class="seg-wrap"><button type="button" id="swWorkFULL" onclick="setLiveSwitch('workType','FULL')" class="py-1.5 text-[11.5px] cursor-pointer border-0">เต็มวัน</button><button type="button" id="swWorkHALF" onclick="setLiveSwitch('workType','HALF')" class="py-1.5 text-[11.5px] cursor-pointer border-0">ครึ่งวัน</button></div>
         </div>
 
         <div class="sub-box p-3 space-y-2">
           <div class="flex items-center justify-between text-[11.5px]">
-            <span class="t-muted">ลองเลื่อนเวลาออกงาน</span>
+            <span class="font-display font-semibold t-muted">จำลองเวลาออกงาน</span>
             <div class="flex items-center gap-2 font-mono">
-              <span id="simOutDisplay" class="font-semibold">16:50 (เลิกปกติ)</span>
-              <button type="button" onclick="resetSimSlider()" class="text-[11px] t-muted underline">รีเซ็ต</button>
+              <span id="simOutDisplay" class="font-bold px-1.5 py-0.5 rounded-[2px] text-[11px]" style="background:var(--lcd-bg);color:var(--lcd-fg);border:1px solid var(--border-strong)">16:50 (เลิกปกติ)</span>
+              <button type="button" onclick="resetSimSlider()" class="text-[11px] t-muted underline bg-transparent border-0 cursor-pointer">รีเซ็ต</button>
             </div>
           </div>
-          <input id="simRangeInput" type="range" min="0" max="140" step="10" value="0" oninput="onSimSliderInput(this.value)" class="w-full accent-neutral-700 dark:accent-neutral-200 cursor-pointer h-1.5 rounded-lg" />
+          <input id="simRangeInput" type="range" min="0" max="140" step="10" value="0" oninput="onSimSliderInput(this.value)" />
         </div>
 
-        <div class="grid grid-cols-3 gap-2 text-center font-mono">
-          <div class="sub-box p-2.5"><div id="simBaseLbl" class="text-[10.5px] font-sans t-muted">ค่าแรง+OT</div><div id="simBaseVal" class="text-[13px] font-bold mt-0.5 money-val">400.00 ฿</div></div>
-          <div class="sub-box p-2.5"><div class="text-[10.5px] font-sans t-muted">ค่ากะ/อาหาร</div><div id="simAllowVal" class="text-[13px] font-bold mt-0.5 money-val">10.00 ฿</div></div>
-          <div class="rounded-lg p-2.5" style="background:var(--ok-soft);border:1px solid var(--border)"><div class="text-[10.5px] font-sans font-medium" style="color:var(--ok)">รวมวันนี้</div><div id="simTotalVal" class="text-[13px] font-bold mt-0.5 money-val" style="color:var(--ok)">410.00 ฿</div></div>
+        <div class="grid grid-cols-3 gap-1.5 text-center font-mono">
+          <div class="sub-box p-2.5"><div id="simBaseLbl" class="text-[10px] font-sans t-muted">ค่าแรง+OT</div><div id="simBaseVal" class="text-[13px] font-bold mt-0.5 money-val">400.00 ฿</div></div>
+          <div class="sub-box p-2.5"><div class="text-[10px] font-sans t-muted">ค่ากะ/อาหาร</div><div id="simAllowVal" class="text-[13px] font-bold mt-0.5 money-val">10.00 ฿</div></div>
+          <div class="rounded-[4px] p-2.5" style="background:var(--ok-soft);border:1px solid var(--ok)"><div class="text-[10px] font-sans font-semibold" style="color:var(--ok)">รวมวันนี้</div><div id="simTotalVal" class="text-[13px] font-bold mt-0.5 money-val" style="color:var(--ok)">410.00 ฿</div></div>
         </div>
       </div>
     </section>
 
     <section id="tab-2" class="tab-panel hidden space-y-3">
-      <div class="card p-4 space-y-3.5">
+      <div class="card deck-card p-3.5 space-y-3.5">
         <div class="flex items-center justify-between border-b b-line pb-2.5">
-          <div><h2 class="font-semibold text-[14px]">บันทึกเวลาย้อนหลัง</h2><p class="text-[11.5px] t-muted">เช้า 08:00–16:50 · ดึก 20:00–04:50 (OT สูงสุด 2 ชม.)</p></div>
-          <span id="manualExistingTag" class="hidden px-2 py-0.5 rounded text-[10.5px] font-medium" style="background:var(--warn-soft);color:var(--warn)">มีข้อมูลเดิม</span>
+          <div><h2 class="font-display font-bold text-[14.5px]">บันทึกเวลาย้อนหลัง</h2><p class="text-[11px] t-muted">เช้า 08:00–16:50 · ดึก 20:00–04:50 (OT สูงสุด 2 ชม.)</p></div>
+          <span id="manualExistingTag" class="hidden px-2 py-0.5 rounded-[2px] text-[10.5px] font-display font-bold" style="background:var(--warn-soft);border:1px solid var(--warn);color:var(--warn)">มีข้อมูลเดิม</span>
         </div>
         <div class="sub-box p-2.5 space-y-2">
-          <div class="flex items-center justify-between"><span class="text-[11.5px] font-medium t-muted">กรอกด่วน</span><button type="button" onclick="duplicateLatestEntry()" class="press-fx btn-ghost px-2.5 py-1 text-[11px]"><i class="fa-regular fa-copy text-[10px] mr-1"></i>ใช้ค่าล่าสุด</button></div>
+          <div class="flex items-center justify-between"><span class="text-[11px] font-display font-bold t-muted">กรอกด่วน</span><button type="button" onclick="duplicateLatestEntry()" class="press-fx btn-ghost px-2.5 py-1 text-[11px]"><i class="fa-regular fa-copy text-[10px] mr-1"></i>ใช้ค่าล่าสุด</button></div>
           <div id="quickPresetsGrid" class="grid grid-cols-2 gap-1.5"></div>
         </div>
         <form id="manualForm" onsubmit="submitManualForm(event)" class="space-y-3 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div><label class="block text-[11.5px] t-muted mb-1">วันที่ทำงาน</label><input type="date" id="manualDate" required onchange="loadExistingManualDate()" class="font-mono" /></div>
-            <div><label class="block text-[11.5px] t-muted mb-1">กะการทำงาน</label><select id="manualShift" onchange="updateManualPreview()" class="field-select font-medium"><option value="DAY">กะเช้า (08:00 - 16:50)</option><option value="NIGHT">กะดึก (20:00 - 04:50)</option></select></div>
+            <div><label class="block text-[11px] t-muted mb-1">วันที่ทำงาน</label><input type="date" id="manualDate" required onchange="loadExistingManualDate()" class="font-mono" /></div>
+            <div><label class="block text-[11px] t-muted mb-1">กะการทำงาน</label><select id="manualShift" onchange="updateManualPreview()" class="field-select font-medium"><option value="DAY">กะเช้า (08:00 - 16:50)</option><option value="NIGHT">กะดึก (20:00 - 04:50)</option></select></div>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
-            <div><label class="block text-[11.5px] t-muted mb-1">ประเภทวัน</label><select id="manualDayType" onchange="updateManualPreview()" class="field-select font-medium"><option value="REGULAR">วันปกติ (OT 1.5x)</option><option value="HOLIDAY">วันหยุด (OT 2.0/3.0x)</option></select></div>
-            <div><label class="block text-[11.5px] t-muted mb-1">รูปแบบ</label><select id="manualWorkType" onchange="updateManualPreview()" class="field-select font-medium"><option value="FULL">เต็มวัน (400 ฿)</option><option value="HALF">ครึ่งวัน (200 ฿)</option></select></div>
+            <div><label class="block text-[11px] t-muted mb-1">ประเภทวัน</label><select id="manualDayType" onchange="updateManualPreview()" class="field-select font-medium"><option value="REGULAR">วันปกติ (OT 1.5x)</option><option value="HOLIDAY">วันหยุด (OT 2.0/3.0x)</option></select></div>
+            <div><label class="block text-[11px] t-muted mb-1">รูปแบบ</label><select id="manualWorkType" onchange="updateManualPreview()" class="field-select font-medium"><option value="FULL">เต็มวัน (400 ฿)</option><option value="HALF">ครึ่งวัน (200 ฿)</option></select></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div><label class="block text-[11.5px] t-muted mb-1">เวลาเข้า</label><input type="time" id="manualIn" required oninput="updateManualPreview()" class="font-mono" /></div>
-            <div><label class="block text-[11.5px] t-muted mb-1">เวลาออก</label><input type="time" id="manualOut" required oninput="updateManualPreview()" class="font-mono" /></div>
+            <div><label class="block text-[11px] t-muted mb-1">เวลาเข้า</label><input type="time" id="manualIn" required oninput="updateManualPreview()" class="font-mono" /></div>
+            <div><label class="block text-[11px] t-muted mb-1">เวลาออก</label><input type="time" id="manualOut" required oninput="updateManualPreview()" class="font-mono" /></div>
           </div>
-          <label class="flex items-center gap-2 text-[12px] t-sub cursor-pointer select-none px-0.5"><input type="checkbox" id="manualNoOt" onchange="updateManualPreview()" class="w-4 h-4 rounded" /><span>วันนี้ไม่มี OT (ไม่คิดค่าล่วงเวลา)</span></label>
-          <div class="sub-box px-3 py-2.5 flex items-center justify-between text-xs"><span id="manualPreviewDesc" class="t-muted text-[11.5px]">กรอกเวลาเข้า-ออกเพื่อคำนวณ</span><span class="font-mono font-bold money-val" style="color:var(--ok)" id="manualPreviewNet">0.00 ฿</span></div>
-          <button type="submit" class="press-fx w-full py-3 btn-primary text-[13px]">บันทึกเวลา &amp; ซิงค์</button>
+          <label class="flex items-center gap-2 text-[12px] t-sub cursor-pointer select-none px-0.5"><input type="checkbox" id="manualNoOt" onchange="updateManualPreview()" class="w-4 h-4 accent-red-600" /><span>วันนี้ไม่มี OT (ไม่คิดค่าล่วงเวลา)</span></label>
+          <div class="sub-box px-3 py-2.5 flex items-center justify-between text-xs"><span id="manualPreviewDesc" class="t-muted text-[11.5px]">กรอกเวลาเข้า-ออกเพื่อคำนวณ</span><span class="font-mono font-bold text-[14px] money-val" style="color:var(--ok)" id="manualPreviewNet">0.00 ฿</span></div>
+          <button type="submit" class="press-fx w-full py-2.5 btn-danger text-[13px]">บันทึกเวลา &amp; ซิงค์</button>
         </form>
       </div>
     </section>
 
     <section id="tab-3" class="tab-panel hidden space-y-3">
-      <div class="card p-4 space-y-3">
-        <div class="border-b b-line pb-2.5"><h2 class="font-semibold text-[14px]">บันทึกการลา</h2><p class="text-[11.5px] t-muted">ลาป่วย/ลากิจ/อื่นๆ มีผลต่อเบี้ยขยัน (ยกเว้นลาพักร้อน)</p></div>
+      <div class="card deck-card p-3.5 space-y-3">
+        <div class="border-b b-line pb-2.5"><h2 class="font-display font-bold text-[14.5px]">บันทึกการลา</h2><p class="text-[11px] t-muted">ลาป่วย/ลากิจ/อื่นๆ มีผลต่อเบี้ยขยัน (ยกเว้นลาพักร้อน)</p></div>
         <form id="leaveForm" onsubmit="submitLeaveForm(event)" class="space-y-3 text-xs">
-          <div><label class="block text-[11.5px] t-muted mb-1">ประเภทการลา</label><select id="leaveType" class="field-select font-medium"><option value="ลากิจ">ลากิจ</option><option value="ลาป่วย">ลาป่วย</option><option value="ลาพักร้อน">ลาพักร้อน (ไม่ตัดเบี้ยขยัน)</option><option value="ลาอื่นๆ">ลาอื่นๆ</option></select></div>
+          <div><label class="block text-[11px] t-muted mb-1">ประเภทการลา</label><select id="leaveType" class="field-select font-medium"><option value="ลากิจ">ลากิจ</option><option value="ลาป่วย">ลาป่วย</option><option value="ลาพักร้อน">ลาพักร้อน (ไม่ตัดเบี้ยขยัน)</option><option value="ลาอื่นๆ">ลาอื่นๆ</option></select></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div><label class="block text-[11.5px] t-muted mb-1">ตั้งแต่วันที่</label><input type="date" id="leaveStart" required class="font-mono" /></div>
-            <div><label class="block text-[11.5px] t-muted mb-1">ถึงวันที่</label><input type="date" id="leaveEnd" required class="font-mono" /></div>
+            <div><label class="block text-[11px] t-muted mb-1">ตั้งแต่วันที่</label><input type="date" id="leaveStart" required class="font-mono" /></div>
+            <div><label class="block text-[11px] t-muted mb-1">ถึงวันที่</label><input type="date" id="leaveEnd" required class="font-mono" /></div>
           </div>
-          <div><label class="block text-[11.5px] t-muted mb-1">เหตุผล</label><input type="text" id="leaveReason" placeholder="ระบุเหตุผลสั้นๆ..." class="field" /></div>
-          <button type="submit" class="press-fx w-full py-3 btn-danger text-[13px]">ส่งใบลา &amp; แจ้งเตือน</button>
+          <div><label class="block text-[11px] t-muted mb-1">เหตุผล</label><input type="text" id="leaveReason" placeholder="ระบุเหตุผลสั้นๆ..." class="field" /></div>
+          <button type="submit" class="press-fx w-full py-2.5 btn-danger text-[13px]">ส่งใบลา &amp; แจ้งเตือน</button>
         </form>
       </div>
-      <div class="card p-4 space-y-2.5">
-        <div class="flex items-center justify-between"><h3 class="text-[13px] font-semibold">ประวัติการลา</h3><span id="leaveCountPill" class="text-[11px] font-mono px-2 py-0.5 rounded t-muted" style="background:var(--surface-2);border:1px solid var(--border)">0 รายการ</span></div>
+      <div class="card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between"><h3 class="font-display text-[13px] font-bold">ประวัติการลา</h3><span id="leaveCountPill" class="text-[10.5px] font-mono px-2 py-0.5 rounded-[2px] t-muted" style="background:var(--surface-2);border:1px solid var(--border-strong)">0 รายการ</span></div>
         <div id="leaveHistoryContainer" class="space-y-2"></div>
       </div>
     </section>
@@ -257,99 +338,105 @@
     <section id="tab-4" class="tab-panel hidden space-y-3">
       <div class="card p-3.5 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-[13px] font-semibold">รอบตัดยอด</span>
+          <span class="font-display text-[13px] font-bold">รอบตัดยอด</span>
           <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="jumpToCurrentCutoff()" class="press-fx btn-ghost px-2.5 py-1 text-[11.5px]">งวดปัจจุบัน</button>
-            <button type="button" onclick="pullFromGoogleSheets(false)" class="press-fx btn-ghost px-2.5 py-1 text-[11.5px]"><i class="fa-solid fa-rotate mr-1 text-[10px]"></i>ซิงค์</button>
-            <button type="button" onclick="exportCutoffCSV()" class="press-fx btn-ghost px-2.5 py-1 text-[11.5px] font-mono">CSV</button>
-            <button type="button" onclick="requestOpenPayslip()" class="press-fx btn-primary px-3 py-1 text-[11.5px]">เปิดสลิป A5</button>
+            <button type="button" onclick="jumpToCurrentCutoff()" class="press-fx btn-ghost px-2.5 py-1 text-[11px]">งวดปัจจุบัน</button>
+            <button type="button" onclick="pullFromGoogleSheets(false)" class="press-fx btn-ghost px-2.5 py-1 text-[11px]"><i class="fa-solid fa-rotate mr-1 text-[10px]"></i>ซิงค์</button>
+            <button type="button" onclick="exportCutoffCSV()" class="press-fx btn-ghost px-2.5 py-1 text-[11px] font-mono">CSV</button>
+            <button type="button" onclick="requestOpenPayslip()" class="press-fx btn-danger px-3 py-1 text-[11px]">เปิดสลิป A5</button>
           </div>
         </div>
         <select id="cutoffSelect" onchange="renderSummaryTab()" class="field-select font-medium text-[13px]"></select>
       </div>
 
-      <div class="card p-4 space-y-3">
-        <div class="flex items-center justify-between"><span class="text-[12px] t-muted">ยอดรวมในงวด</span><span id="sumWorkDaysBadge" class="px-2 py-0.5 rounded text-[11px] font-medium t-sub" style="background:var(--surface-2);border:1px solid var(--border)">0 วันทำงาน</span></div>
-        <div id="sumTotalIncome" class="font-mono text-3xl font-bold tracking-tight money-val">0.00 ฿</div>
-        <div class="space-y-1.5">
-          <div class="flex justify-between text-[11px] t-muted font-mono"><span>เป้าหมาย 10,000 ฿</span><span id="sumTargetPct" class="font-semibold t-sub">0%</span></div>
-          <div class="w-full h-1.5 rounded-full overflow-hidden" style="background:var(--surface-2)"><div id="sumTargetBar" class="h-full transition-all duration-500" style="width:0%;background:var(--text)"></div></div>
+      <div class="hero-wallet p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[10.5px] font-bold tracking-[0.12em] uppercase" style="color:var(--hero-sub)">PAYROLL // SUMMARY</span>
+          <span id="sumWorkDaysBadge" class="px-2 py-0.5 rounded-[2px] text-[10.5px] font-mono font-bold" style="background:#24272e;color:#f4f4f2;border:1px solid #3c4049">0 วันทำงาน</span>
         </div>
-        <div class="grid grid-cols-3 gap-2 pt-1 text-center font-mono">
-          <div class="sub-box p-2.5"><div class="text-[10.5px] font-sans t-muted">OT รวม</div><div id="sumTotalOtHrs" class="text-[12.5px] font-bold mt-0.5">0.0 ชม.</div></div>
-          <div class="sub-box p-2.5"><div class="text-[10.5px] font-sans t-muted">ค่าอาหารรวม</div><div id="sumTotalMeals" class="text-[12.5px] font-bold mt-0.5 money-val">0.00 ฿</div></div>
-          <div class="sub-box p-2.5"><div class="text-[10.5px] font-sans t-muted">ประมาณการสุทธิ</div><div id="sumEstNet" class="text-[12.5px] font-bold mt-0.5 money-val" style="color:var(--ok)">0.00 ฿</div></div>
+        <div class="perf-line pt-2.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider" style="color:var(--hero-sub)">ยอดรวมในงวด</div>
+          <div id="sumTotalIncome" class="font-mono text-3xl font-bold tracking-tight money-val mt-0.5">0.00 ฿</div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[10.5px] font-mono" style="color:var(--hero-sub)"><span>TARGET 10,000 ฿</span><span id="sumTargetPct" class="font-bold text-white">0%</span></div>
+          <div class="w-full h-1.5 rounded-[1px] overflow-hidden" style="background:#262930"><div id="sumTargetBar" class="h-full transition-all duration-500" style="width:0%;background:#10b981"></div></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-2 perf-line text-center font-mono">
+          <div class="hero-sub-box p-2"><div class="text-[10px] font-sans" style="color:var(--hero-sub)">OT รวม</div><div id="sumTotalOtHrs" class="text-[12.5px] font-bold mt-0.5 text-amber-400">0.0 ชม.</div></div>
+          <div class="hero-sub-box p-2"><div class="text-[10px] font-sans" style="color:var(--hero-sub)">ค่าอาหารรวม</div><div id="sumTotalMeals" class="text-[12.5px] font-bold mt-0.5 money-val">0.00 ฿</div></div>
+          <div class="hero-sub-box p-2"><div class="text-[10px] font-sans" style="color:var(--hero-sub)">ประมาณการสุทธิ</div><div id="sumEstNet" class="text-[12.5px] font-bold mt-0.5 money-val text-emerald-400">0.00 ฿</div></div>
         </div>
       </div>
 
-      <div class="card p-4 space-y-2.5">
-        <div class="flex items-center justify-between text-xs"><span class="font-semibold text-[13px]">รายได้รายวัน</span><span class="text-[11px] t-muted">แตะแท่งเพื่อดูรายละเอียด</span></div>
+      <div class="card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between text-xs"><span class="font-display font-bold text-[13px]">รายได้รายวัน</span><span class="text-[11px] t-muted">แตะแท่งเพื่อดูรายละเอียด</span></div>
         <div id="dailyBarsBox" class="h-24 flex items-end gap-1.5 pt-3 px-2 sub-box overflow-x-auto"></div>
       </div>
 
-      <div class="card p-4 space-y-3">
+      <div class="card p-3.5 space-y-3">
         <div class="flex items-center justify-between gap-2 border-b b-line pb-2.5">
-          <h3 class="text-[13px] font-semibold">สถิติรายปี &amp; ภาษี (12 เดือน)</h3>
+          <h3 class="font-display text-[13px] font-bold">สถิติรายปี &amp; ภาษี (12 เดือน)</h3>
           <select id="annualYearSelect" onchange="renderAnnualWealth()" class="field-select !w-auto min-w-[120px] !pl-2.5 !pr-7 !min-h-[34px] !py-1 text-xs font-mono font-semibold shrink-0"></select>
         </div>
         <div id="annual12Bars" class="h-28 grid grid-cols-12 gap-1.5 items-end pt-4 px-2 sub-box"></div>
-        <div class="sub-box px-3 py-2 flex items-center justify-between text-[11.5px]"><span class="t-muted">เดือน OT สูงสุด: <strong id="peakOtMonth" style="color:var(--text)">-</strong></span><span id="peakOtVal" class="font-mono font-semibold">0.0 ชม.</span></div>
-        <div class="grid grid-cols-3 gap-2 text-center font-mono">
-          <div class="sub-box p-2.5"><div class="text-[10.5px] font-sans t-muted">รายได้รวมปี</div><div id="annGrossVal" class="text-[12.5px] font-bold mt-0.5 money-val" style="color:var(--ok)">0 ฿</div></div>
-          <div class="sub-box p-2.5"><div class="text-[10.5px] font-sans t-muted">ปกส. สะสม</div><div id="annSsoVal" class="text-[12.5px] font-bold mt-0.5 money-val">0 ฿</div></div>
-          <div class="sub-box p-2.5"><div class="text-[10.5px] font-sans t-muted">ภาษีประมาณ</div><div id="annTaxVal" class="text-[12.5px] font-bold mt-0.5 money-val" style="color:var(--brand)">0 ฿</div></div>
+        <div class="sub-box px-3 py-2 flex items-center justify-between text-[11.5px]"><span class="t-muted">เดือน OT สูงสุด: <strong id="peakOtMonth" style="color:var(--text)">-</strong></span><span id="peakOtVal" class="font-mono font-bold">0.0 ชม.</span></div>
+        <div class="grid grid-cols-3 gap-1.5 text-center font-mono">
+          <div class="sub-box p-2.5"><div class="text-[10px] font-sans t-muted">รายได้รวมปี</div><div id="annGrossVal" class="text-[12.5px] font-bold mt-0.5 money-val" style="color:var(--ok)">0 ฿</div></div>
+          <div class="sub-box p-2.5"><div class="text-[10px] font-sans t-muted">ปกส. สะสม</div><div id="annSsoVal" class="text-[12.5px] font-bold mt-0.5 money-val">0 ฿</div></div>
+          <div class="sub-box p-2.5"><div class="text-[10px] font-sans t-muted">ภาษีประมาณ</div><div id="annTaxVal" class="text-[12.5px] font-bold mt-0.5 money-val" style="color:var(--brand)">0 ฿</div></div>
         </div>
         <div id="annTaxFormulaHint" class="text-[11px] t-muted sub-box px-2.5 py-2 font-mono"></div>
       </div>
 
-      <div class="card p-4 space-y-2.5">
-        <div class="flex items-center justify-between"><h3 class="text-[13px] font-semibold">รายการในงวด (<span id="historyCountNum">0</span>)</h3><button type="button" onclick="requestClearAllData()" class="text-[11.5px] font-medium hover:underline" style="color:var(--brand)">ล้างข้อมูลเครื่อง</button></div>
+      <div class="card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between"><h3 class="font-display text-[13px] font-bold">รายการในงวด (<span id="historyCountNum">0</span>)</h3><button type="button" onclick="requestClearAllData()" class="text-[11.5px] font-display font-bold hover:underline bg-transparent border-0 cursor-pointer" style="color:var(--brand)">ล้างข้อมูลเครื่อง</button></div>
         <div id="recordsHistoryList" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
       </div>
     </section>
 
     <section id="tab-5" class="tab-panel hidden space-y-3">
-      <div class="card p-4 space-y-3.5">
+      <div class="card deck-card p-3.5 space-y-3">
         <div class="flex items-center justify-between gap-2 border-b b-line pb-2.5">
-          <div><h2 class="font-semibold text-[14px]">คาดการณ์เงินเดือนทั้งงวด</h2><p id="forecastPeriodSub" class="text-[11.5px] t-muted">รวมวันทำจริง + แผนล่วงหน้า</p></div>
-          <button type="button" onclick="downloadRosterICS()" class="press-fx btn-ghost px-2.5 py-1.5 text-[11.5px] shrink-0"><i class="fa-regular fa-calendar-plus mr-1"></i>.ICS</button>
+          <div><h2 class="font-display font-bold text-[14.5px]">คาดการณ์เงินเดือนทั้งงวด</h2><p id="forecastPeriodSub" class="text-[11px] t-muted">รวมวันทำจริง + แผนล่วงหน้า</p></div>
+          <button type="button" onclick="downloadRosterICS()" class="press-fx btn-ghost px-2.5 py-1.5 text-[11px] shrink-0"><i class="fa-regular fa-calendar-plus mr-1"></i>.ICS</button>
         </div>
-        <div class="grid grid-cols-2 gap-2.5 font-mono">
-          <div class="sub-box p-3"><div class="text-[11px] font-sans t-muted">รายได้รวมคาดการณ์</div><div id="fcGross" class="text-lg font-bold mt-0.5 money-val">0.00 ฿</div><div id="fcDaysSplit" class="text-[10.5px] font-sans t-muted mt-0.5">จริง 0 + แผน 0</div></div>
-          <div class="rounded-lg p-3" style="background:var(--ok-soft);border:1px solid var(--border)"><div class="text-[11px] font-sans font-medium" style="color:var(--ok)">คาดการณ์รับสุทธิ</div><div id="fcNet" class="text-lg font-bold mt-0.5 money-val" style="color:var(--ok)">0.00 ฿</div><div id="fcAllowDed" class="text-[10.5px] font-sans t-muted mt-0.5">ขยัน+เสี่ยง 0 / ปกส. 0</div></div>
+        <div class="grid grid-cols-2 gap-2 font-mono">
+          <div class="sub-box p-2.5"><div class="text-[10.5px] font-sans t-muted">รายได้รวมคาดการณ์</div><div id="fcGross" class="text-lg font-bold mt-0.5 money-val">0.00 ฿</div><div id="fcDaysSplit" class="text-[10px] font-sans t-muted mt-0.5">จริง 0 + แผน 0</div></div>
+          <div class="rounded-[4px] p-2.5" style="background:var(--ok-soft);border:1px solid var(--ok)"><div class="text-[10.5px] font-sans font-semibold" style="color:var(--ok)">คาดการณ์รับสุทธิ</div><div id="fcNet" class="text-lg font-bold mt-0.5 money-val" style="color:var(--ok)">0.00 ฿</div><div id="fcAllowDed" class="text-[10px] font-sans t-muted mt-0.5">ขยัน+เสี่ยง 0 / ปกส. 0</div></div>
         </div>
-        <div class="sub-box p-3 space-y-2">
-          <div class="flex items-center justify-between gap-2"><label for="otTargetInput" class="text-[12px] font-medium shrink-0">เป้าหมายรับสุทธิ (฿)</label><input type="number" id="otTargetInput" value="8000" step="500" oninput="renderRosterTab()" class="field !min-h-[36px] !py-1 max-w-[130px] text-right font-mono font-bold" /></div>
-          <div id="otSolverResult" class="text-[12px] t-sub rounded-lg p-2.5" style="background:var(--surface);border:1px solid var(--border)"></div>
+        <div class="sub-box p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2"><label for="otTargetInput" class="font-display text-[12px] font-bold shrink-0">เป้าหมายรับสุทธิ (฿)</label><input type="number" id="otTargetInput" value="8000" step="500" oninput="renderRosterTab()" class="field !min-h-[36px] !py-1 max-w-[130px] text-right font-mono font-bold" /></div>
+          <div id="otSolverResult" class="text-[12px] t-sub rounded-[3px] p-2.5" style="background:var(--surface);border:1px solid var(--border-strong)"></div>
         </div>
       </div>
 
-      <div class="card p-4 space-y-2.5">
+      <div class="card p-3.5 space-y-2.5">
         <div class="flex items-center justify-between gap-2 border-b b-line pb-2.5">
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="shiftRosterMonth(-1)" class="press-fx icon-btn !w-7 !h-7 text-xs"><i class="fa-solid fa-chevron-left"></i></button>
-            <span id="rosterMonthHeading" class="font-semibold text-[13px] px-1 min-w-[115px] text-center">-- ----</span>
+            <span id="rosterMonthHeading" class="font-display font-bold text-[13.5px] px-1 min-w-[120px] text-center">-- ----</span>
             <button type="button" onclick="shiftRosterMonth(1)" class="press-fx icon-btn !w-7 !h-7 text-xs"><i class="fa-solid fa-chevron-right"></i></button>
           </div>
-          <span class="text-[11px] t-muted">แตะช่องเพื่อสลับกะ</span>
+          <span class="text-[10.5px] t-muted">แตะช่องเพื่อสลับกะ</span>
         </div>
-        <div class="flex flex-wrap items-center gap-2 text-[10.5px] t-muted">
-          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background:rgba(236,72,153,.35);border:1px solid #db2777"></span>ชมพู = เช้า</span>
-          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background:#ffffff;border:1px solid #9ca3af"></span>ขาว = ดึก</span>
-          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background:rgba(21,128,61,.35)"></span>ประเพณี(13)</span>
+        <div class="flex flex-wrap items-center gap-2.5 text-[10.5px] t-muted">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px]" style="background:rgba(236,72,153,.35);border:1px solid #db2777"></span>ชมพู = เช้า</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px]" style="background:var(--cal-night-bg);border:1px solid var(--border-strong)"></span>ขาว = ดึก</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-[2px]" style="background:var(--ok-soft);border:1px solid var(--ok)"></span>ประเพณี(13)</span>
         </div>
         <div class="grid grid-cols-3 gap-1.5">
-          <button type="button" onclick="applyCalendarShiftPlan()" class="press-fx btn-ghost py-1.5 px-2 text-[11px] font-semibold">ตามปฏิทิน</button>
+          <button type="button" onclick="applyCalendarShiftPlan()" class="press-fx btn-ghost py-1.5 px-2 text-[11px]">ตามปฏิทิน</button>
           <button type="button" onclick="quickFillRoster('DAY_OT2')" class="press-fx btn-ghost py-1.5 px-2 text-[11px]">เติมเช้า+2</button>
           <button type="button" onclick="clearCurrentRosterMonth()" class="press-fx btn-ghost py-1.5 px-2 text-[11px]" style="color:var(--brand)">ล้างเดือนนี้</button>
         </div>
-        <div class="grid grid-cols-7 gap-1 text-center font-mono text-[10.5px] font-semibold t-muted pt-1"><div style="color:var(--brand)">อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div></div>
+        <div class="grid grid-cols-7 gap-1 text-center font-display text-[10.5px] font-bold t-muted pt-1"><div style="color:var(--brand)">อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div></div>
         <div id="rosterCalendarGrid" class="grid grid-cols-7 gap-1"></div>
       </div>
 
-      <div class="card p-4 space-y-2.5">
-        <div class="flex items-center justify-between"><span class="text-[13px] font-semibold"><i class="fa-brands fa-line text-[#06C755] mr-1.5"></i>ส่งสรุปงวดเข้า LINE</span><button type="button" onclick="sendFlexSummaryToLine()" class="press-fx px-3 py-1.5 rounded-lg bg-[#06C755] text-white text-[11.5px] font-semibold">ส่งเข้า LINE</button></div>
-        <div id="lineFlexPreviewCard" class="rounded-xl overflow-hidden bg-white text-zinc-900 border border-zinc-200 max-w-xs mx-auto text-xs"></div>
+      <div class="card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between"><span class="font-display text-[13px] font-bold"><i class="fa-brands fa-line text-[#06C755] mr-1.5"></i>ส่งสรุปงวดเข้า LINE</span><button type="button" onclick="sendFlexSummaryToLine()" class="press-fx px-3 py-1.5 rounded-[4px] bg-[#06C755] text-white font-display text-[11.5px] font-bold border-0 cursor-pointer">ส่งเข้า LINE</button></div>
+        <div id="lineFlexPreviewCard" class="rounded-[4px] overflow-hidden bg-white text-zinc-900 border border-zinc-300 max-w-xs mx-auto text-xs"></div>
       </div>
     </section>
   </main>
@@ -362,21 +449,21 @@
         <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" onclick="toggleSlipAdjustPanel()" class="press-fx btn-ghost px-3 py-1.5 text-xs">ปรับยอด</button>
           <button type="button" onclick="toggleAttendanceSheet()" class="press-fx btn-ghost px-3 py-1.5 text-xs">ใบแนบ</button>
-          <button type="button" id="btnCaptureA5" onclick="captureA5Payslip()" class="press-fx px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold">บันทึกรูป</button>
-          <button type="button" id="btnSendSlipLine" onclick="sendPayslipLine()" class="press-fx px-3 py-1.5 rounded-lg bg-[#06C755] text-white text-xs font-semibold">ส่ง LINE</button>
+          <button type="button" id="btnCaptureA5" onclick="captureA5Payslip()" class="press-fx px-3 py-1.5 rounded-[4px] bg-blue-600 text-white font-display text-xs font-bold border-0 cursor-pointer">บันทึกรูป</button>
+          <button type="button" id="btnSendSlipLine" onclick="sendPayslipLine()" class="press-fx px-3 py-1.5 rounded-[4px] bg-[#06C755] text-white font-display text-xs font-bold border-0 cursor-pointer">ส่ง LINE</button>
           <button type="button" onclick="window.print()" class="press-fx btn-primary px-3 py-1.5 text-xs">พิมพ์ A5</button>
         </div>
         <button type="button" onclick="closePayslipModal()" class="press-fx btn-danger px-3 py-1.5 text-xs">ปิด</button>
       </div>
       <div id="slipAdjustPanel" class="no-print hidden card p-3.5 space-y-2.5 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b b-line pb-2">
-          <span class="font-semibold">ปรับปรุงรายการ</span>
-          <div class="flex items-center gap-3"><button type="button" onclick="pullPrevYTDToInputs()" class="underline text-[11.5px] font-medium">ดึงยอดสะสมงวดก่อน</button><button type="button" onclick="resetSlipAdj()" class="underline text-[11.5px] font-medium" style="color:var(--brand)">รีเซ็ต</button></div>
+          <span class="font-display font-bold">ปรับปรุงรายการ</span>
+          <div class="flex items-center gap-3"><button type="button" onclick="pullPrevYTDToInputs()" class="underline text-[11.5px] font-medium bg-transparent border-0 cursor-pointer" style="color:var(--text)">ดึงยอดสะสมงวดก่อน</button><button type="button" onclick="resetSlipAdj()" class="underline text-[11.5px] font-medium bg-transparent border-0 cursor-pointer" style="color:var(--brand)">รีเซ็ต</button></div>
         </div>
         <div id="slipAdjGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
       </div>
       <div id="mobileSlipFallback" class="no-print hidden card p-3 text-center space-y-2">
-        <div class="flex items-center justify-between text-xs font-semibold"><span>แตะค้างที่รูปภาพเพื่อบันทึก</span><button type="button" onclick="$('mobileSlipFallback').classList.add('hidden')" class="t-muted">ปิด</button></div>
+        <div class="flex items-center justify-between text-xs font-semibold"><span>แตะค้างที่รูปภาพเพื่อบันทึก</span><button type="button" onclick="$('mobileSlipFallback').classList.add('hidden')" class="t-muted bg-transparent border-0 cursor-pointer">ปิด</button></div>
         <img id="mobileSlipImg" alt="A5 Payslip" class="w-full rounded border b-line" />
       </div>
       <div class="overflow-x-auto pb-2">
@@ -427,10 +514,11 @@
     </div>
   </div>
 
-  <div id="detailModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4 no-print"><div class="card w-full max-w-xs p-4 space-y-3"><div class="flex items-center justify-between border-b b-line pb-2"><h3 class="font-semibold text-[13px]">รายละเอียดรายวัน</h3><button type="button" onclick="$('detailModal').classList.add('hidden')" class="t-muted"><i class="fa-solid fa-xmark"></i></button></div><div id="detailModalBody" class="space-y-1.5 text-xs"></div><button type="button" onclick="$('detailModal').classList.add('hidden')" class="press-fx w-full py-2 btn-primary text-xs">ปิด</button></div></div>
+  <div id="detailModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4 no-print"><div class="card deck-card w-full max-w-xs p-4 space-y-3"><div class="flex items-center justify-between border-b b-line pb-2"><h3 class="font-display font-bold text-[13.5px]">รายละเอียดรายวัน</h3><button type="button" onclick="$('detailModal').classList.add('hidden')" class="icon-btn !w-7 !h-7"><i class="fa-solid fa-xmark"></i></button></div><div id="detailModalBody" class="space-y-1.5 text-xs"></div><button type="button" onclick="$('detailModal').classList.add('hidden')" class="press-fx w-full py-2 btn-primary text-xs">ปิด</button></div></div>
+
   <div id="settingsModal" class="fixed inset-0 z-50 hidden modal-backdrop overflow-y-auto p-4 no-print">
-    <div class="card w-full max-w-sm mx-auto my-6 p-4 space-y-3">
-      <div class="flex items-center justify-between border-b b-line pb-2.5"><h3 class="font-semibold text-[14px]">ตั้งค่าระบบ</h3><button type="button" onclick="$('settingsModal').classList.add('hidden')" class="t-muted"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="card deck-card w-full max-w-sm mx-auto my-6 p-4 space-y-3">
+      <div class="flex items-center justify-between border-b b-line pb-2.5"><h3 class="font-display font-bold text-[14.5px]">ตั้งค่าระบบ</h3><button type="button" onclick="$('settingsModal').classList.add('hidden')" class="icon-btn !w-7 !h-7"><i class="fa-solid fa-xmark"></i></button></div>
       <div class="space-y-2.5 text-xs">
         <div class="grid grid-cols-2 gap-2"><div><label class="block text-[10.5px] t-muted mb-0.5">รหัสพนักงาน</label><input type="text" id="cfgEmpId" class="field !min-h-[36px] font-mono" /></div><div><label class="block text-[10.5px] t-muted mb-0.5">ค่าเสี่ยงภัย (฿/วัน)</label><input type="number" step="0.01" id="cfgHazardRate" class="field !min-h-[36px] font-mono" /></div></div>
         <div><label class="block text-[10.5px] t-muted mb-0.5">ชื่อ-นามสกุล</label><input type="text" id="cfgEmpName" class="field !min-h-[36px]" /></div>
@@ -439,7 +527,7 @@
         <div><label class="block text-[10.5px] t-muted mb-0.5">LINE User ID</label><input type="text" id="cfgLineTarget" class="field !min-h-[36px] font-mono text-[11px]" /></div>
         <div class="grid grid-cols-2 gap-2"><div><label class="block text-[10.5px] t-muted mb-0.5">TG Bot Token</label><input type="text" id="cfgTgToken" class="field !min-h-[36px] font-mono text-[10.5px]" /></div><div><label class="block text-[10.5px] t-muted mb-0.5">TG Chat ID</label><input type="text" id="cfgTgChatId" class="field !min-h-[36px] font-mono text-[11px]" /></div></div>
         <div><label class="block text-[10.5px] t-muted mb-0.5">PIN 4 หลัก (เว้นว่างได้)</label><input type="password" inputmode="numeric" maxlength="4" id="cfgPin" class="field !min-h-[36px] font-mono tracking-widest" /></div>
-        <button type="button" onclick="saveSettings()" class="press-fx w-full py-2.5 btn-primary text-xs">บันทึกการตั้งค่า</button>
+        <button type="button" onclick="saveSettings()" class="press-fx w-full py-2.5 btn-danger text-xs">บันทึกการตั้งค่า</button>
         <div class="grid grid-cols-2 gap-2"><button type="button" id="btnTestLine" onclick="testLineNotification()" class="press-fx btn-ghost py-2 text-[11px]">ทดสอบ LINE &amp; TG</button><button type="button" onclick="resetDefaultGasLine()" class="press-fx btn-ghost py-2 text-[11px]">รีเซ็ต URL/ID</button></div>
         <div class="pt-2 border-t b-line grid grid-cols-2 gap-2">
           <button type="button" onclick="pullFromGoogleSheets(false)" class="press-fx btn-ghost py-2 text-[11px]">ดึงจาก Sheets</button>
@@ -450,9 +538,12 @@
       </div>
     </div>
   </div>
-  <div id="pinModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4 no-print"><div class="card w-full max-w-[270px] p-4 space-y-3 text-center"><div class="flex items-center justify-between border-b b-line pb-2"><span class="font-semibold text-[13px]">ยืนยัน PIN</span><button type="button" onclick="closePinModal()" class="t-muted"><i class="fa-solid fa-xmark"></i></button></div><p id="pinDesc" class="text-[11.5px] t-muted"></p><div id="pinDots" class="flex justify-center gap-3 py-1"><span class="w-3 h-3 rounded-full border b-line"></span><span class="w-3 h-3 rounded-full border b-line"></span><span class="w-3 h-3 rounded-full border b-line"></span><span class="w-3 h-3 rounded-full border b-line"></span></div><div id="pinPad" class="grid grid-cols-3 gap-2 font-mono font-semibold text-sm"></div></div></div>
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4 no-print"><div class="card w-full max-w-xs p-4 space-y-3"><h3 class="font-semibold text-[13px] border-b b-line pb-2">ยืนยันการทำรายการ</h3><p id="confirmMessage" class="text-[12.5px] t-sub"></p><div class="grid grid-cols-2 gap-2"><button type="button" onclick="resolveConfirm(false)" class="press-fx btn-ghost py-2 text-xs">ยกเลิก</button><button type="button" onclick="resolveConfirm(true)" class="press-fx btn-danger py-2 text-xs">ยืนยัน</button></div></div></div>
-  <div id="toastBox" class="fixed left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2 rounded-full text-xs font-medium shadow-lg no-print" style="top:calc(var(--safe-top) + 3.5rem);background:var(--primary-bg);color:var(--primary-fg)"><span id="toastText"></span></div>
+
+  <div id="pinModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4 no-print"><div class="card deck-card w-full max-w-[270px] p-4 space-y-3 text-center"><div class="flex items-center justify-between border-b b-line pb-2"><span class="font-display font-bold text-[13.5px]">ยืนยัน PIN</span><button type="button" onclick="closePinModal()" class="icon-btn !w-7 !h-7"><i class="fa-solid fa-xmark"></i></button></div><p id="pinDesc" class="text-[11.5px] t-muted"></p><div id="pinDots" class="flex justify-center gap-3 py-1"><span class="w-3 h-3 rounded-[2px] border b-line"></span><span class="w-3 h-3 rounded-[2px] border b-line"></span><span class="w-3 h-3 rounded-[2px] border b-line"></span><span class="w-3 h-3 rounded-[2px] border b-line"></span></div><div id="pinPad" class="grid grid-cols-3 gap-2 font-mono font-semibold text-sm"></div></div></div>
+
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4 no-print"><div class="card deck-card w-full max-w-xs p-4 space-y-3"><h3 class="font-display font-bold text-[13.5px] border-b b-line pb-2">ยืนยันการทำรายการ</h3><p id="confirmMessage" class="text-[12.5px] t-sub"></p><div class="grid grid-cols-2 gap-2"><button type="button" onclick="resolveConfirm(false)" class="press-fx btn-ghost py-2 text-xs">ยกเลิก</button><button type="button" onclick="resolveConfirm(true)" class="press-fx btn-danger py-2 text-xs">ยืนยัน</button></div></div></div>
+
+  <div id="toastBox" class="fixed left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2 rounded-[3px] text-xs font-medium shadow-xl no-print" style="top:calc(var(--safe-top) + 3.5rem);background:#141518;color:#f4f4f2;border:1px solid #353942;border-left:3px solid #d62828"><span id="toastText"></span></div>
 
   <script>
     const $=id=>document.getElementById(id),APP_BRAND="TG Time",STORAGE_KEY="TG_PK_TITAN_V2_STATE",SSO_CAP=750;
@@ -477,22 +568,23 @@
 
     const EVENT_DAYS=new Map([
       ["2026-12-07","หยุดชดเชย"],
+      ["2027-01-23","กีฬา/ปีใหม่"],
       ["2027-06-26","CSR"],
       ["2027-08-07","เที่ยว"],
       ["2027-08-08","เที่ยว"],
-      ["2027-12-11","ปีใหม่"]
+      ["2027-12-11","กีฬา/ปีใหม่"]
     ]);
 
     const HOLIDAYS=new Set([
       "2026-01-01","2026-01-02","2026-03-02","2026-03-03","2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-05-01","2026-05-04","2026-05-31","2026-06-01","2026-06-02","2026-06-03","2026-07-11","2026-07-27","2026-07-28","2026-07-29","2026-08-12","2026-10-12","2026-10-13","2026-10-23","2026-12-05","2026-12-07","2026-12-28","2026-12-29","2026-12-30","2026-12-31",
-      "2027-01-01","2027-02-22",
+      "2027-01-01","2027-01-23","2027-02-22",
       "2027-04-12","2027-04-13","2027-04-14","2027-04-15","2027-04-16",
       "2027-05-03","2027-05-04","2027-05-20",
       "2027-06-03","2027-06-04",
       "2027-07-19","2027-07-28",
       "2027-08-12",
       "2027-10-13","2027-10-25","2027-10-26","2027-10-27","2027-10-28","2027-10-29",
-      "2027-12-06","2027-12-27","2027-12-28","2027-12-29","2027-12-30","2027-12-31"
+      "2027-12-06","2027-12-11","2027-12-27","2027-12-28","2027-12-29","2027-12-30","2027-12-31"
     ]);
 
     const CAL_2026_PINK_RANGES={
@@ -542,17 +634,17 @@
 
     const ROSTER_PRESETS=[
       {key:"",label:"พัก",bg:"transparent",fg:"var(--muted)",shift:null},
-      {key:"DAY_REG",label:"เช้า",bg:"rgba(236,72,153,.18)",fg:"#db2777",shift:"DAY",dayType:"REGULAR",inTime:"08:00",outTime:"16:50"},
-      {key:"DAY_OT2",label:"เช้า+2",bg:"rgba(236,72,153,.28)",fg:"#be185d",shift:"DAY",dayType:"REGULAR",inTime:"08:00",outTime:"19:10"},
-      {key:"NIGHT_REG",label:"ดึก",bg:"#ffffff",fg:"#111827",shift:"NIGHT",dayType:"REGULAR",inTime:"20:00",outTime:"04:50"},
-      {key:"NIGHT_OT2",label:"ดึก+2",bg:"#f3f4f6",fg:"#374151",shift:"NIGHT",dayType:"REGULAR",inTime:"20:00",outTime:"07:10"},
+      {key:"DAY_REG",label:"เช้า",bg:"rgba(236,72,153,.22)",fg:"var(--cal-day-fg)",shift:"DAY",dayType:"REGULAR",inTime:"08:00",outTime:"16:50"},
+      {key:"DAY_OT2",label:"เช้า+2",bg:"rgba(236,72,153,.35)",fg:"var(--cal-day-fg)",shift:"DAY",dayType:"REGULAR",inTime:"08:00",outTime:"19:10"},
+      {key:"NIGHT_REG",label:"ดึก",bg:"var(--cal-night-bg)",fg:"var(--cal-night-fg)",shift:"NIGHT",dayType:"REGULAR",inTime:"20:00",outTime:"04:50"},
+      {key:"NIGHT_OT2",label:"ดึก+2",bg:"var(--surface-2)",fg:"var(--text)",shift:"NIGHT",dayType:"REGULAR",inTime:"20:00",outTime:"07:10"},
       {key:"HOL_8H",label:"หยุด8h",bg:"#dc2626",fg:"#ffffff",shift:"DAY",dayType:"HOLIDAY",inTime:"08:00",outTime:"16:50"},
       {key:"HOL_OT2",label:"หยุด+2",bg:"#991b1b",fg:"#ffffff",shift:"DAY",dayType:"HOLIDAY",inTime:"08:00",outTime:"19:10"}
     ];
 
-    let appState={settings:{empId:"50001024",empName:"นายพันธกานต์  จูมจันทร์",empDept:"MAT",startDate:"2026-08-03",bankAcc:"5052911817",hazardRate:20,gasUrl:DEF_GAS,lineTarget:DEF_UID,tgToken:DEF_TG_TOKEN,tgChatId:DEF_TG_CHAT_ID,pinCode:"",soundEnabled:true,privacyBlur:false,darkMode:false,autoShift:true},employees:[...DEF_EMPS],records:[],leaves:[],rosterPlans:{},slipAdjustments:{},activeSession:null,pendingClearSession:null};
+    let appState={settings:{empId:"50001024",empName:"นายพันธกานต์  จูมจันทร์",empDept:"MAT",startDate:"2026-08-03",bankAcc:"5052911817",hazardRate:20,gasUrl:DEF_GAS,lineTarget:DEF_UID,tgToken:DEF_TG_TOKEN,tgChatId:DEF_TG_CHAT_ID,pinCode:"",soundEnabled:true,privacyBlur:false,darkMode:true,autoShift:true},employees:[...DEF_EMPS],records:[],leaves:[],rosterPlans:{},slipAdjustments:{},activeSession:null,pendingClearSession:null};
     let liveShift="DAY",liveDayType="REGULAR",liveWorkType="FULL",liveAllowOt=true,simExtraMins=0,coverLifted=false,isPunching=false,audioCtx=null,confirmResolver=null,pinBuffer="",pinCallback=null,toastTimer=null,showAtt=false,slipAdjTimer=null,rosterSyncTimer=null,noOtSyncTimer=null,rosterYear=new Date().getFullYear(),rosterMonth=new Date().getMonth();
-    let gpsWarmWatch=null,gpsBestFix=null,gpsBestAt=0,lastAutoPull=0,lastAutoShiftISO=toISO();
+    let gpsWarmWatch=null,gpsBestFix=null,gpsBestAt=0,lastAutoPull=0,lastAutoShiftISO=toISO(),coverAutoLockTimer=null;
 
     const hasGas=()=>typeof google!=="undefined"&&google.script&&google.script.run;
     const isSandbox=()=>{try{const p=location.protocol,h=location.hostname;return p!=="file:"&&!hasGas()&&(p==="blob:"||p==="about:"||h.includes("scf.usercontent.goog")||self!==top)}catch(_){return !hasGas()}};
@@ -577,8 +669,8 @@
     const notifyFastAndSync=(msg,payload,silent=false)=>{if(msg)sendTelegramFast(msg).then(t=>{if(t.ok)showToast(`ส่ง Telegram แล้ว (${t.ms} ms)`)});return sendToGAS(payload,silent)};
 
     function buildDynamicUI(){
-      $("bottomNavBar").innerHTML=[["clock","ลงเวลา"],["pen-to-square","ย้อนหลัง"],["calendar-minus","วันลา"],["chart-simple","สรุปผล"],["calendar-days","วางกะ"]].map((x,i)=>`<button type="button" onclick="switchTab(${i+1})" id="nav-${i+1}" class="press-fx py-2 flex flex-col items-center justify-center ${i===0?"nav-active":"nav-idle"}"><i class="fa-solid fa-${x[0]} text-[15px]"></i><span class="text-[10.5px] mt-0.5">${x[1]}</span></button>`).join("");
-      $("quickPresetsGrid").innerHTML=[["DAY","08:00","16:50","เช้าปกติ"],["DAY","08:00","19:10","เช้า + OT 2 ชม."],["NIGHT","20:00","04:50","ดึกปกติ"],["NIGHT","20:00","07:10","ดึก + OT 2 ชม."]].map(p=>`<button type="button" onclick="applyQuickPreset('${p[0]}','${p[1]}','${p[2]}')" class="press-fx rounded-lg py-2 px-2.5 text-left text-[11.5px]" style="background:var(--surface);border:1px solid var(--border)"><span class="font-medium block">${p[3]}</span><span class="font-mono text-[11px] t-muted">${p[1]} – ${p[2]}</span></button>`).join("");
+      $("bottomNavBar").innerHTML=[["stopwatch","ลงเวลา"],["clock-rotate-left","ย้อนหลัง"],["calendar-xmark","วันลา"],["chart-column","สรุปผล"],["calendar-days","วางกะ"]].map((x,i)=>`<button type="button" onclick="switchTab(${i+1})" id="nav-${i+1}" class="nav-btn-base press-fx py-2 flex flex-col items-center justify-center bg-transparent border-0 cursor-pointer ${i===0?"nav-active":"nav-idle"}"><i class="fa-solid fa-${x[0]} text-[15px]"></i><span class="text-[10.5px] mt-0.5">${x[1]}</span></button>`).join("");
+      $("quickPresetsGrid").innerHTML=[["DAY","08:00","16:50","เช้าปกติ"],["DAY","08:00","19:10","เช้า + OT 2 ชม."],["NIGHT","20:00","04:50","ดึกปกติ"],["NIGHT","20:00","07:10","ดึก + OT 2 ชม."]].map(p=>`<button type="button" onclick="applyQuickPreset('${p[0]}','${p[1]}','${p[2]}')" class="press-fx rounded-[4px] py-2 px-2.5 text-left text-[11.5px] cursor-pointer" style="background:var(--surface);border:1px solid var(--border-strong)"><span class="font-display font-bold block" style="color:var(--text)">${p[3]}</span><span class="font-mono text-[10.5px] t-muted">${p[1]} – ${p[2]}</span></button>`).join("");
       $("slipAdjGrid").innerHTML=[["adjDiligence","เบี้ยขยัน"],["adjTrad","วันหยุดประเพณี"],["adjHazard","ค่าเสี่ยงภัย"],["adjBonus","Bonus/ค่ารถ"],["adjOtherInc","ค่าแรง 75%/อื่นๆ"],["adjUniform","หักชุดฟอร์ม"],["adjSso","หักปกส."],["adjMedical","ตรวจร่างกาย"],["adjOtherDed","หักอื่นๆ"],["adjSlf","หักกยศ."],["adjGarnish","อายัดบังคับคดี"],["adjYtdIncBase","เงินได้สะสมยกมา"],["adjYtdSsoBase","ปกส.สะสมยกมา"]].map(f=>`<div><label class="block text-[10.5px] t-muted mb-0.5">${f[1]}</label><input type="number" step="0.01" id="${f[0]}" oninput="saveSlipAdj()" class="field !min-h-[36px] !py-1 font-mono" /></div>`).join("");
       $("slipMainTbody").innerHTML=[["อัตราเงินเดือน","","slE1","หักค่าชุดฟอร์ม","slD1"],["เงินเดือน","slE2q","slE2","หักสมทบประกันสังคม","slD2"],["ค่าล่วงเวลา1เท่า","0.00","0.00","ค่าตรวจร่างกาย","slD3"],["ค่าล่วงเวลา 1.5เท่า","slE4q","slE4","หักค่าอื่นๆ","slD4"],["ค่าล่วงเวลา 2 เท่า","slE5q","slE5","หักกยศ./กรอ","slD5"],["ค่าล่วงเวลา 3 เท่า","slE6q","slE6","หักอายัดตามกรมบังคับคดี","slD6"],["ค่ากะ","","slE7","",""],["ค่าอาหารโอที","","slE8","",""],["เบี้ยขยัน","","slE9","",""],["ลาป่วย/พักร้อน/ลากิจ","","slE10","",""],["วันหยุดประเพณี","","slE11","",""],["ค่าแรงตกจ่าย","","0.00","",""],["ค่าแรง 75%/อื่นๆ","","slE13","",""],["ค่าอาหารกลางวัน","","slE14","",""],["Bonus/ค่ารถ","","slE15","",""],["ค่าเสี่ยงภัย","","slE16","",""]].map((r,i)=>`<tr><td class="px-2 ${i===0?"pt-1":i===15?"pb-1.5":""} font-bold border-r border-black">${r[0]}</td><td class="px-2 text-right border-r border-black" ${r[1].startsWith("sl")?`id="${r[1]}"`:""}>${r[1].startsWith("sl")?"0.00":r[1]}</td><td class="px-2 text-right border-r border-black" ${r[2].startsWith("sl")?`id="${r[2]}"`:""}>${r[2].startsWith("sl")?"0.00":r[2]}</td><td class="px-2 font-bold border-r border-black">${r[3]}</td><td class="px-2 text-right" ${r[4]?`id="${r[4]}"`:""}>${r[4]?"0.00":""}</td></tr>`).join("")+`<tr class="h-full"><td class="border-r border-black"></td><td class="border-r border-black"></td><td class="border-r border-black"></td><td class="border-r border-black"></td><td></td></tr>`;
       $("pinPad").innerHTML=["1","2","3","4","5","6","7","8","9","C","0","B"].map(k=>k==="C"?`<button type="button" onclick="clearPin()" class="press-fx btn-ghost py-2.5 text-xs" style="color:var(--brand)">ล้าง</button>`:k==="B"?`<button type="button" onclick="backPin()" class="press-fx btn-ghost py-2.5 text-xs"><i class="fa-solid fa-delete-left"></i></button>`:`<button type="button" onclick="tapPin('${k}')" class="press-fx btn-ghost py-2.5">${k}</button>`).join("");
@@ -590,12 +682,12 @@
     const toggleThemeMode=()=>{appState.settings.darkMode=!appState.settings.darkMode;saveState();applyHeader();playSound("latch")};
     function renderEmpSwitcher(){const sel=$("empSwitcher"),m=new Map();[...DEF_EMPS,...(appState.employees||[])].forEach(e=>e.id&&m.set(String(e.id),e));if(!m.has(appState.settings.empId))m.set(appState.settings.empId,{id:appState.settings.empId,name:appState.settings.empName,dept:appState.settings.empDept,startDate:appState.settings.startDate,bankAcc:appState.settings.bankAcc});appState.employees=[...m.values()];sel.innerHTML=appState.employees.map(e=>`<option value="${esc(e.id)}" ${e.id===appState.settings.empId?"selected":""}>${esc(e.id)} · ${esc(e.name)}</option>`).join("")}
     function switchEmployee(id){const e=appState.employees.find(x=>x.id===id);if(!e)return;Object.assign(appState.settings,{empId:e.id,empName:e.name,empDept:e.dept||"MAT",startDate:e.startDate||"2026-08-03",bankAcc:e.bankAcc||""});appState.activeSession=null;appState.pendingClearSession=null;appState.rosterPlans={};saveState();applyHeader();pullFromGoogleSheets(false)}
-    function setConnBadge(st="READY"){const s={SYNCING:["bg-amber-500 animate-pulse","กำลังซิงค์"],SANDBOX:["bg-amber-500","พรีวิว"],ERROR:["bg-red-500","ออฟไลน์"],LINKED:["bg-emerald-500","ซิงค์แล้ว"],READY:["bg-emerald-500",hasGas()?"GAS":"พร้อม"]}[st];$("cloudDot").className=`w-1.5 h-1.5 rounded-full ${s[0]}`;$("cloudPillLabel").textContent=s[1]}
+    function setConnBadge(st="READY"){const s={SYNCING:["bg-amber-500 animate-pulse","กำลังซิงค์"],SANDBOX:["bg-amber-500","พรีวิว"],ERROR:["bg-red-500","ออฟไลน์"],LINKED:["bg-emerald-500","ซิงค์แล้ว"],READY:["bg-emerald-500",hasGas()?"GAS":"พร้อม"]}[st];$("cloudDot").className=`w-1.5 h-1.5 rounded-[1px] ${s[0]}`;$("cloudPillLabel").textContent=s[1]}
     function applyHeader(){
       renderEmpSwitcher();
       const dark=!!appState.settings.darkMode;
       document.documentElement.classList.toggle("dark",dark);
-      $("metaThemeColor").setAttribute("content",dark?"#0f1115":"#f4f5f7");
+      $("metaThemeColor").setAttribute("content",dark?"#0e0f11":"#e6e4de");
       $("themeIcon").className=dark?"fa-regular fa-sun":"fa-regular fa-moon";
       document.body.classList.toggle("privacy-blur",!!appState.settings.privacyBlur);
       $("privacyIcon").className=appState.settings.privacyBlur?"fa-regular fa-eye-slash":"fa-regular fa-eye";
@@ -630,7 +722,7 @@
     const setLiveSwitch=(g,v)=>{if(g==="shift"){liveShift=v;appState.settings.autoShift=false;saveState()}if(g==="dayType")liveDayType=v;if(g==="workType")liveWorkType=v;playSound();renderSwitches();updateSim()};
     function toggleNoOtMode(){liveAllowOt=!liveAllowOt;if(!liveAllowOt){simExtraMins=0;$("simRangeInput").value=0}if(appState.activeSession){appState.activeSession.allowOt=liveAllowOt;saveState();clearTimeout(noOtSyncTimer);noOtSyncTimer=setTimeout(()=>{if(!appState.activeSession)return;sendToGAS({action:"checkIn",activeSession:{id:appState.settings.empId,...appState.activeSession},sendLine:false},true)},400)}playSound("latch");renderSwitches();updateSim();showToast(liveAllowOt?"เปิดคิด OT ปกติ":"ตั้งค่าวันนี้: ไม่มี OT")}
     function renderSwitches(){
-      [["swShiftDAY","swShiftNIGHT",liveShift==="DAY"],["swDayREGULAR","swDayHOLIDAY",liveDayType==="REGULAR"],["swWorkFULL","swWorkHALF",liveWorkType==="FULL"]].forEach(([a,b,isA])=>{$(a).className=`rounded-md py-1.5 text-[11.5px] ${isA?"sw-active":"sw-idle"}`;$(b).className=`rounded-md py-1.5 text-[11.5px] ${!isA?"sw-active":"sw-idle"}`});
+      [["swShiftDAY","swShiftNIGHT",liveShift==="DAY"],["swDayREGULAR","swDayHOLIDAY",liveDayType==="REGULAR"],["swWorkFULL","swWorkHALF",liveWorkType==="FULL"]].forEach(([a,b,isA])=>{$(a).className=`py-1.5 text-[11.5px] cursor-pointer border-0 ${isA?"sw-active":"sw-idle"}`;$(b).className=`py-1.5 text-[11.5px] cursor-pointer border-0 ${!isA?"sw-active":"sw-idle"}`});
       $("autoShiftBadge").textContent=appState.settings.autoShift?"อัตโนมัติ":"ปรับเอง";
       const otBtn=$("btnToggleNoOt");otBtn.textContent=liveAllowOt?"มี OT":"ไม่มี OT";otBtn.style.background=liveAllowOt?"var(--ok-soft)":"var(--brand-soft)";otBtn.style.color=liveAllowOt?"var(--ok)":"var(--brand)";
       $("otMultiplierPill").textContent=!liveAllowOt?"NO OT":(liveDayType==="HOLIDAY"?"2.0/3.0x":"1.5x");
@@ -641,8 +733,8 @@
     const fmtGpsPos=p=>`\n📍 พิกัด (±${Math.round(p.coords.accuracy)}ม.): https://maps.google.com/?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`;
     const startGpsWarm=()=>{if(!navigator.geolocation||gpsWarmWatch!==null)return;gpsBestFix=null;gpsBestAt=0;gpsWarmWatch=navigator.geolocation.watchPosition(p=>{if(!gpsBestFix||p.coords.accuracy<=gpsBestFix.coords.accuracy||(Date.now()-gpsBestAt)>10000){gpsBestFix=p;gpsBestAt=Date.now()}},()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:15000})};
     const stopGpsWarm=()=>{if(gpsWarmWatch!==null&&navigator.geolocation){navigator.geolocation.clearWatch(gpsWarmWatch);gpsWarmWatch=null}};
-    const liftSafetyCover=()=>{coverLifted=true;$("safetyCoverEl").classList.add("lifted");$("safetyHintBtn").textContent="ล็อกกลับ";playSound("latch");startGpsWarm()};
-    const lockSafetyCover=()=>{coverLifted=false;$("safetyCoverEl").classList.remove("lifted");$("safetyHintBtn").textContent="ปลดล็อก";stopGpsWarm()};
+    const liftSafetyCover=()=>{coverLifted=true;$("safetyCoverEl").classList.add("lifted");$("safetyHintBtn").textContent="ล็อกกลับ";playSound("latch");startGpsWarm();clearTimeout(coverAutoLockTimer);coverAutoLockTimer=setTimeout(()=>{if(coverLifted&&!isPunching)lockSafetyCover()},25000)};
+    const lockSafetyCover=()=>{clearTimeout(coverAutoLockTimer);coverAutoLockTimer=null;coverLifted=false;$("safetyCoverEl").classList.remove("lifted");$("safetyHintBtn").textContent="ปลดล็อก";stopGpsWarm()};
     const toggleSafetyCoverLock=()=>coverLifted?(lockSafetyCover(),playSound()):liftSafetyCover();
 
     function initSlide(){
@@ -694,11 +786,15 @@
     }
     function refreshLive(){
       const s=appState.activeSession,today=appState.records.find(r=>r.date===toISO());
-      $("igniteFill").style.background=s?"var(--brand-soft)":"var(--ok-soft)";$("igniteKnob").style.background=s?"var(--brand)":"var(--knob-bg)";$("igniteKnob").style.color=s?"#ffffff":"var(--knob-fg)";
-      $("igniteKnob").innerHTML=`<i class="fa-solid fa-${s?"stop":"arrow-right"} text-sm"></i>`;$("igniteLabel").textContent=s?"เลื่อนขวาเพื่อออกงาน":"เลื่อนขวาเพื่อเข้างาน";$("igniteLabel").style.color=s?"var(--brand)":"var(--text-2)";
+      $("igniteFill").style.background=s?"rgba(220,38,38,.22)":"rgba(16,185,129,.22)";
+      $("igniteKnob").style.background=s?"var(--brand-solid)":"var(--knob-bg)";
+      $("igniteKnob").style.color="#ffffff";
+      $("igniteKnob").innerHTML=`<i class="fa-solid fa-${s?"stop":"play"} text-xs"></i>`;
+      $("igniteLabel").textContent=s?"เลื่อนขวาเพื่อออกงาน":"เลื่อนขวาเพื่อเข้างาน";
+      $("igniteLabel").style.color=s?"var(--brand)":"var(--text-2)";
       $("dispCheckIn").textContent=s?s.time:(today?today.checkIn:"--:--");$("dispCheckOut").textContent=s?"--:--":(today?today.checkOut:"--:--");
       $("inStateLabel").textContent=(s||today)?"เข้าแล้ว":"รอเข้า";$("outStateLabel").textContent=today&&!s?"ออกแล้ว":"รอออก";
-      $("dutyStatusBadge").textContent=s?"กำลังปฏิบัติงาน":(today?"เลิกงานแล้ว":"รอเข้างาน");$("dutyDot").className=`w-1.5 h-1.5 rounded-full ${s?"bg-emerald-500":today?"bg-blue-500":"bg-zinc-400"}`;
+      $("dutyStatusBadge").textContent=s?"กำลังปฏิบัติงาน":(today?"เลิกงานแล้ว":"รอเข้างาน");$("dutyDot").className=`w-1.5 h-1.5 rounded-[1px] ${s?"bg-emerald-500 animate-pulse":today?"bg-amber-400":"bg-zinc-400"}`;
     }
     function startClock(){
       const tick=()=>{
@@ -715,7 +811,7 @@
         const sess=appState.activeSession;if(!sess){$("liveActiveTelemetry").classList.add("hidden");$("redlineOtStrip").classList.add("hidden");$("shiftProgressBar").style.width="0%";$("shiftPctBadge").textContent="0%";return}
         $("liveActiveTelemetry").classList.remove("hidden");
         const safeTime=padTime(sess.time)||"00:00",[sy,sm,sd]=sess.date.split("-").map(Number),[sh,smin]=safeTime.split(":").map(Number),baseDay=new Date(sy,sm-1,sd).getTime(),startMs=new Date(sy,sm-1,sd,sh,smin).getTime(),dm=Math.max(0,Math.floor((now.getTime()-startMs)/60000)),prog=Math.min(1,dm/530),pct=Math.round(prog*100),isNE=sess.shift==="NIGHT"&&toMins(safeTime)<720,endN=baseDay+(sess.shift==="DAY"?1010:isNE?290:1730)*60000,capOT=baseDay+(sess.shift==="DAY"?1150:isNE?430:1870)*60000,allowOt=sess.allowOt!==false;
-        $("liveElapsedText").textContent=`${String(Math.floor(dm/60)).padStart(2,"0")}h ${String(dm%60).padStart(2,"0")}m`;$("shiftProgressBar").style.width=`${pct}%`;$("shiftProgressBar").style.background=now.getTime()>=endN&&allowOt?"var(--warn)":"var(--ok)";$("shiftPctBadge").textContent=`${pct}%`;
+        $("liveElapsedText").textContent=`${String(Math.floor(dm/60)).padStart(2,"0")}h ${String(dm%60).padStart(2,"0")}m`;$("shiftProgressBar").style.width=`${pct}%`;$("shiftProgressBar").style.background=now.getTime()>=endN&&allowOt?"var(--brand)":"var(--ok)";$("shiftPctBadge").textContent=`${pct}%`;
         $("liveAccruedMoney").textContent=`${fmt(calcPayroll(sess.shift,sess.dayType,safeTime,toHHMM(now),sess.workType,allowOt).totalSalary)} ฿`;
         const rem=ms=>{const sc=Math.max(0,Math.floor(ms/1000));return`${String(Math.floor(sc/3600)).padStart(2,"0")}:${String(Math.floor((sc%3600)/60)).padStart(2,"0")}:${String(sc%60).padStart(2,"0")}`};
         $("redlineOtStrip").classList.toggle("hidden",!allowOt||now.getTime()<endN);
@@ -731,7 +827,7 @@
     function submitManualForm(e){e.preventDefault();const date=$("manualDate").value,shift=$("manualShift").value,dayType=$("manualDayType").value,workType=$("manualWorkType").value,checkIn=$("manualIn").value,checkOut=$("manualOut").value,allowOt=!$("manualNoOt").checked,rec={date,shift,dayType,workType,allowOt,unsynced:true,checkIn,checkOut,...calcPayroll(shift,dayType,checkIn,checkOut,workType,allowOt)};appState.records=appState.records.filter(r=>r.date!==date);appState.records.push(rec);saveState();playSound("ignite");refreshAll();loadExistingManualDate();const msg=`📝 [บันทึกย้อนหลัง • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nวันที่ ${toBE(date)} (${checkIn}-${checkOut})\n💰 รวม: ${fmt(rec.totalSalary)} ฿`;notifyFastAndSync(msg,{sendLine:true,payrolls:[gasPayrollObj(rec)],lineMessage:msg},true).then(r=>{if(r.ok){const cur=appState.records.find(x=>x.date===date);if(cur)delete cur.unsynced;saveState()}})}
     function submitLeaveForm(e){e.preventDefault();const startDate=$("leaveStart").value,endDate=$("leaveEnd").value;if(endDate<startDate)return showToast("วันที่สิ้นสุดไม่ถูกต้อง");const item={uid:"LV_"+Date.now(),id:appState.settings.empId,employeeName:appState.settings.empName,leaveType:$("leaveType").value,startDate,endDate,reason:$("leaveReason").value.trim(),createdAt:new Date().toISOString()};appState.leaves=appState.leaves.filter(l=>!(l.startDate===startDate&&l.leaveType===item.leaveType));appState.leaves.push(item);saveState();$("leaveReason").value="";playSound("ignite");refreshAll();const msg=`🏖️ [ใบลา • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nประเภท: ${item.leaveType}\nวันที่: ${toBE(startDate)} - ${toBE(endDate)}\nเหตุผล: ${item.reason||"-"}`;notifyFastAndSync(msg,{sendLine:true,leaves:[item],lineMessage:msg},true)}
     async function deleteLeave(startDate,leaveType){if(!(await openConfirm(`ลบใบลา "${leaveType}" วันที่ ${toBE(startDate)}?`)))return;appState.leaves=appState.leaves.filter(l=>!(l.startDate===startDate&&l.leaveType===leaveType));saveState();refreshAll();sendToGAS({action:"deleteLeave",id:appState.settings.empId,startDate,leaveType,sendLine:false},true)}
-    function renderLeaves(){const list=[...appState.leaves].sort((a,b)=>(b.startDate||"").localeCompare(a.startDate||""));$("leaveCountPill").textContent=`${list.length} รายการ`;$("leaveHistoryContainer").innerHTML=list.length?list.map(l=>`<div class="sub-box p-2.5 flex items-center justify-between gap-2 text-xs"><div class="min-w-0"><div class="font-semibold flex items-center gap-1.5 flex-wrap"><span class="px-1.5 py-0.5 rounded text-[10.5px]" style="background:var(--brand-soft);color:var(--brand)">${esc(l.leaveType)}</span><span class="font-mono text-[11.5px]">${toBE(l.startDate)}${l.endDate&&l.endDate!==l.startDate?" – "+toBE(l.endDate):""}</span></div><div class="text-[11px] t-muted mt-0.5 truncate">เหตุผล: ${esc(l.reason||"-")}</div></div><button type="button" onclick="deleteLeave('${esc(l.startDate)}','${esc(l.leaveType)}')" class="press-fx icon-btn !w-7 !h-7 shrink-0" style="color:var(--brand)"><i class="fa-solid fa-trash-can text-[10px]"></i></button></div>`).join(""):`<p class="text-center text-xs t-muted py-4">ยังไม่มีประวัติการลา</p>`}
+    function renderLeaves(){const list=[...appState.leaves].sort((a,b)=>(b.startDate||"").localeCompare(a.startDate||""));$("leaveCountPill").textContent=`${list.length} รายการ`;$("leaveHistoryContainer").innerHTML=list.length?list.map(l=>`<div class="sub-box p-2.5 flex items-center justify-between gap-2 text-xs"><div class="min-w-0"><div class="font-semibold flex items-center gap-1.5 flex-wrap"><span class="px-1.5 py-0.5 rounded-[2px] text-[10.5px] font-display font-bold" style="background:var(--brand-soft);color:var(--brand)">${esc(l.leaveType)}</span><span class="font-mono text-[11.5px]">${toBE(l.startDate)}${l.endDate&&l.endDate!==l.startDate?" – "+toBE(l.endDate):""}</span></div><div class="text-[11px] t-muted mt-0.5 truncate">เหตุผล: ${esc(l.reason||"-")}</div></div><button type="button" onclick="deleteLeave('${esc(l.startDate)}','${esc(l.leaveType)}')" class="press-fx icon-btn !w-7 !h-7 shrink-0" style="color:var(--brand)"><i class="fa-solid fa-trash-can text-[10px]"></i></button></div>`).join(""):`<p class="text-center text-xs t-muted py-4">ยังไม่มีประวัติการลา</p>`}
 
     function buildCutoffs(){const sel=$("cutoffSelect"),prev=sel.value,now=new Date(),opts=[];for(let i=0;i<6;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1),y=d.getFullYear(),m=d.getMonth()+1,lbl=d.toLocaleDateString("th-TH",{month:"long",year:"numeric"}),last=new Date(y,m,0).getDate(),ym=`${y}-${String(m).padStart(2,"0")}`;opts.push({label:`งวด 16 - ${last} ${lbl}`,val:`${ym}-16|${ym}-${last}`},{label:`งวด 1 - 15 ${lbl}`,val:`${ym}-01|${ym}-15`})}opts.push({label:"แสดงทั้งหมด",val:"2000-01-01|2099-12-31"});sel.innerHTML=opts.map(o=>`<option value="${o.val}">${o.label}</option>`).join("");sel.value=prev&&opts.some(o=>o.val===prev)?prev:opts[now.getDate()<=15?1:0].val}
     const jumpToCurrentCutoff=()=>{$("cutoffSelect").selectedIndex=new Date().getDate()<=15?1:0;renderSummaryTab();playSound("latch")};
@@ -740,16 +836,16 @@
       const{start,end}=getCutoff(),rows=appState.records.filter(r=>r.date>=start&&r.date<=end).sort((a,b)=>b.date.localeCompare(a.date)),vacAmt=paidVacDays(appState.leaves,start,end)*400,tradAmt=paidTradDays(start,end,rows)*400,inc=rows.reduce((s,r)=>s+(+r.totalSalary||0),0)+vacAmt+tradAmt,ot=rows.reduce((s,r)=>s+(+r.otHours||0),0),meal=rows.reduce((s,r)=>s+(+r.totalMealAllowance||0),0),estNet=Math.max(0,inc+calcHazard(appState.records,start).amount+calcDiligence(appState.records,appState.leaves,start)-calcSSO(appState.records,start));
       $("sumWorkDaysBadge").textContent=`${rows.length} วันทำงาน`;$("sumTotalIncome").textContent=`${fmt(inc)} ฿`;const pct=Math.min(100,Math.round((inc/10000)*100));$("sumTargetPct").textContent=`${pct}%`;$("sumTargetBar").style.width=`${pct}%`;$("sumTotalOtHrs").textContent=`${ot.toFixed(1)} ชม.`;$("sumTotalMeals").textContent=`${fmt(meal)} ฿`;$("sumEstNet").textContent=`${fmt(estNet)} ฿`;
       const asc=[...rows].reverse().slice(-16),maxD=Math.max(...asc.map(r=>r.totalSalary),1);
-      $("dailyBarsBox").innerHTML=asc.length?asc.map(r=>`<button type="button" onclick="openDailyDetail('${esc(r.date)}')" class="press-fx flex-1 min-w-[20px] h-full flex flex-col items-center justify-end gap-1"><div class="w-full rounded-t-sm" style="height:${Math.max(16,Math.round((r.totalSalary/maxD)*100))}%;background:${r.dayType==="HOLIDAY"?"var(--brand)":r.otHours>0?"var(--warn)":"var(--muted)"}"></div><span class="text-[9.5px] font-mono t-muted">${r.date.slice(8)}</span></button>`).join(""):`<div class="w-full text-center text-xs t-muted my-auto">ไม่มีข้อมูล</div>`;
+      $("dailyBarsBox").innerHTML=asc.length?asc.map(r=>`<button type="button" onclick="openDailyDetail('${esc(r.date)}')" class="press-fx flex-1 min-w-[20px] h-full flex flex-col items-center justify-end gap-1 bg-transparent border-0 cursor-pointer p-0"><div class="w-full rounded-t-[1px]" style="height:${Math.max(16,Math.round((r.totalSalary/maxD)*100))}%;background:${r.dayType==="HOLIDAY"?"var(--brand)":r.otHours>0?"var(--warn)":"var(--ok)"}"></div><span class="text-[9.5px] font-mono t-muted">${r.date.slice(8)}</span></button>`).join(""):`<div class="w-full text-center text-xs t-muted my-auto">ไม่มีข้อมูล</div>`;
       $("historyCountNum").textContent=rows.length;
-      $("recordsHistoryList").innerHTML=rows.length?rows.map(r=>`<div class="sub-box p-2.5 flex items-center justify-between gap-2 text-xs"><div onclick="openDailyDetail('${esc(r.date)}')" class="cursor-pointer min-w-0 flex-1"><div class="flex items-center gap-1.5 flex-wrap font-mono font-semibold"><span>${toBE(r.date)}</span><span class="text-[10px] font-sans px-1.5 py-0.5 rounded" style="background:var(--surface);border:1px solid var(--border);color:var(--text-2)">${r.shift==="NIGHT"?"กะดึก":"กะเช้า"}</span>${r.dayType==="HOLIDAY"?`<span class="text-[10px] font-sans px-1.5 py-0.5 rounded" style="background:var(--brand-soft);color:var(--brand)">หยุด</span>`:""}${r.otHours>0?`<span class="text-[10px] font-mono" style="color:var(--warn)">+OT ${r.otHours}h</span>`:""}${r.unsynced?`<span class="text-[9.5px] font-sans px-1 py-0.5 rounded" style="background:var(--warn-soft);color:var(--warn)">รอซิงค์</span>`:""}</div><div class="text-[11px] t-muted font-mono mt-0.5">${esc(r.checkIn)} – ${esc(r.checkOut)} (${r.workedHours} ชม.)</div></div><div class="flex items-center gap-1.5 shrink-0"><span class="font-mono font-bold money-val mr-1">${fmt(r.totalSalary)} ฿</span><button type="button" onclick="editRecord('${esc(r.date)}')" class="press-fx icon-btn !w-7 !h-7"><i class="fa-solid fa-pen text-[10px]"></i></button><button type="button" onclick="deleteWorkRecord('${esc(r.date)}')" class="press-fx icon-btn !w-7 !h-7" style="color:var(--brand)"><i class="fa-solid fa-trash-can text-[10px]"></i></button></div></div>`).join(""):`<p class="text-center text-xs t-muted py-5">ไม่พบบันทึกในงวดนี้</p>`;
+      $("recordsHistoryList").innerHTML=rows.length?rows.map(r=>`<div class="sub-box p-2.5 flex items-center justify-between gap-2 text-xs"><div onclick="openDailyDetail('${esc(r.date)}')" class="cursor-pointer min-w-0 flex-1"><div class="flex items-center gap-1.5 flex-wrap font-mono font-semibold"><span>${toBE(r.date)}</span><span class="text-[10px] font-display font-bold px-1.5 py-0.5 rounded-[2px]" style="background:var(--surface);border:1px solid var(--border-strong);color:var(--text-2)">${r.shift==="NIGHT"?"กะดึก":"กะเช้า"}</span>${r.dayType==="HOLIDAY"?`<span class="text-[10px] font-display font-bold px-1.5 py-0.5 rounded-[2px]" style="background:var(--brand-soft);color:var(--brand)">หยุด</span>`:""}${r.otHours>0?`<span class="text-[10px] font-mono font-bold" style="color:var(--warn)">+OT ${r.otHours}h</span>`:""}${r.unsynced?`<span class="text-[9.5px] font-sans px-1 py-0.5 rounded-[2px]" style="background:var(--warn-soft);color:var(--warn)">รอซิงค์</span>`:""}</div><div class="text-[11px] t-muted font-mono mt-0.5">${esc(r.checkIn)} – ${esc(r.checkOut)} (${r.workedHours} ชม.)</div></div><div class="flex items-center gap-1.5 shrink-0"><span class="font-mono font-bold money-val mr-1">${fmt(r.totalSalary)} ฿</span><button type="button" onclick="editRecord('${esc(r.date)}')" class="press-fx icon-btn !w-7 !h-7"><i class="fa-solid fa-pen text-[10px]"></i></button><button type="button" onclick="deleteWorkRecord('${esc(r.date)}')" class="press-fx icon-btn !w-7 !h-7" style="color:var(--brand)"><i class="fa-solid fa-trash-can text-[10px]"></i></button></div></div>`).join(""):`<p class="text-center text-xs t-muted py-5">ไม่พบบันทึกในงวดนี้</p>`;
       renderAnnualWealth();
     }
-    function openDailyDetail(d){const r=appState.records.find(x=>x.date===d);if(!r)return;$("detailModalBody").innerHTML=`<div class="sub-box p-2.5 space-y-1"><div class="font-semibold">${toBE(r.date)} (${r.shift==="DAY"?"กะเช้า":"กะดึก"})</div><div class="font-mono t-sub">${esc(r.checkIn)} – ${esc(r.checkOut)} (${r.workedHours} ชม.)</div></div><div class="space-y-1 pt-1 font-mono"><div class="flex justify-between"><span class="font-sans t-muted">ค่าแรงปกติ:</span><span class="money-val">${fmt(r.baseSalary)} ฿</span></div><div class="flex justify-between"><span class="font-sans t-muted">ค่า OT (${r.otHours}h):</span><span class="money-val" style="color:var(--warn)">+${fmt(r.otPay)} ฿</span></div><div class="flex justify-between"><span class="font-sans t-muted">ค่ากะดึก:</span><span class="money-val">+${fmt(r.shiftAllowance)} ฿</span></div><div class="flex justify-between"><span class="font-sans t-muted">ค่าอาหาร:</span><span class="money-val">+${fmt(r.totalMealAllowance)} ฿</span></div><div class="border-t b-line pt-1.5 flex justify-between font-bold text-sm"><span class="font-sans">รวมสุทธิ:</span><span class="money-val" style="color:var(--ok)">${fmt(r.totalSalary)} ฿</span></div></div>`;$("detailModal").classList.remove("hidden")}
+    function openDailyDetail(d){const r=appState.records.find(x=>x.date===d);if(!r)return;$("detailModalBody").innerHTML=`<div class="sub-box p-2.5 space-y-1"><div class="font-display font-bold">${toBE(r.date)} (${r.shift==="DAY"?"กะเช้า":"กะดึก"})</div><div class="font-mono t-sub">${esc(r.checkIn)} – ${esc(r.checkOut)} (${r.workedHours} ชม.)</div></div><div class="space-y-1 pt-1 font-mono"><div class="flex justify-between"><span class="font-sans t-muted">ค่าแรงปกติ:</span><span class="money-val">${fmt(r.baseSalary)} ฿</span></div><div class="flex justify-between"><span class="font-sans t-muted">ค่า OT (${r.otHours}h):</span><span class="money-val" style="color:var(--warn)">+${fmt(r.otPay)} ฿</span></div><div class="flex justify-between"><span class="font-sans t-muted">ค่ากะดึก:</span><span class="money-val">+${fmt(r.shiftAllowance)} ฿</span></div><div class="flex justify-between"><span class="font-sans t-muted">ค่าอาหาร:</span><span class="money-val">+${fmt(r.totalMealAllowance)} ฿</span></div><div class="border-t b-line pt-1.5 flex justify-between font-bold text-sm"><span class="font-sans">รวมสุทธิ:</span><span class="money-val" style="color:var(--ok)">${fmt(r.totalSalary)} ฿</span></div></div>`;$("detailModal").classList.remove("hidden")}
     const editRecord=d=>{$("manualDate").value=d;loadExistingManualDate();switchTab(2)};
     async function deleteWorkRecord(date){if(!(await openConfirm(`ลบข้อมูลวันที่ ${toBE(date)}?`)))return;appState.records=appState.records.filter(r=>r.date!==date);saveState();refreshAll();const msg=`🗑️ [ลบข้อมูล • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nวันที่ลบ: ${toBE(date)}`;notifyFastAndSync(msg,{action:"deletePayroll",id:appState.settings.empId,date,sendLine:true,lineMessage:msg},true)}
     function exportCutoffCSV(){const{start,end}=getCutoff(),rows=appState.records.filter(r=>r.date>=start&&r.date<=end).sort((a,b)=>a.date.localeCompare(b.date));if(!rows.length)return showToast("ไม่มีข้อมูล");const csv="\uFEFFDate,Shift,DayType,WorkType,CheckIn,CheckOut,WorkedHours,BaseSalary,OTHours,OTPay,ShiftAllowance,MealAllowance,TotalSalary\n"+rows.map(r=>[r.date,r.shift,r.dayType,r.workType,r.checkIn,r.checkOut,r.workedHours,r.baseSalary,r.otHours,r.otPay,r.shiftAllowance,r.totalMealAllowance,r.totalSalary].join(",")).join("\n"),a=Object.assign(document.createElement("a"),{href:URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"})),download:`TG_Time_${appState.settings.empId}_${toISO()}.csv`});a.click();URL.revokeObjectURL(a.href)}
-    function renderAnnualWealth(){const sel=$("annualYearSelect"),cy=new Date().getFullYear(),prev=+sel.value||cy,yrs=new Set([cy,cy-1,cy+1,...appState.records.map(r=>+r.date.slice(0,4))]);sel.innerHTML=[...yrs].sort((a,b)=>b-a).map(y=>`<option value="${y}" ${y===prev?"selected":""}>พ.ศ. ${y+543}</option>`).join("");const y=+sel.value||cy,ms=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."],stats=ms.map((lbl,i)=>{const ym=`${y}-${String(i+1).padStart(2,"0")}`,last=String(new Date(y,i+1,0).getDate()).padStart(2,"0"),mr=appState.records.filter(r=>r.date.startsWith(ym)),bm=mr.reduce((s,r)=>s+(+r.baseSalary||0),0),vm=paidVacDays(appState.leaves,`${ym}-01`,`${ym}-${last}`)*400,tm=paidTradDays(`${ym}-01`,`${ym}-${last}`,mr)*400;return{lbl,gross:mr.reduce((s,r)=>s+(+r.totalSalary||0),0)+vm+tm+(mr.length?calcHazard(appState.records,`${ym}-16`).amount+calcDiligence(appState.records,appState.leaves,`${ym}-16`):0),ot:mr.reduce((s,r)=>s+(+r.otHours||0),0),sso:bm>0?Math.min(SSO_CAP,Math.round(bm*.05)):0}}),maxG=Math.max(...stats.map(s=>s.gross),1),peak=[...stats].sort((a,b)=>b.ot-a.ot)[0];$("annual12Bars").innerHTML=stats.map(s=>`<div title="${s.lbl}: ${fmt(s.gross)} ฿" class="h-full flex flex-col items-center justify-end gap-1"><div class="w-full rounded-t-sm" style="height:${s.gross>0?Math.max(12,Math.round((s.gross/maxG)*100)):5}%;background:${s.gross>0?"var(--text)":"var(--border)"}"></div><span class="text-[8.5px] font-mono t-muted">${s.lbl.replace(".","")}</span></div>`).join("");$("peakOtMonth").textContent=peak?.ot>0?`${peak.lbl} ${y+543}`:"-";$("peakOtVal").textContent=`${(peak?.ot||0).toFixed(1)} ชม.`;const annG=stats.reduce((s,x)=>s+x.gross,0),annS=stats.reduce((s,x)=>s+x.sso,0),taxable=Math.max(0,annG-Math.min(100000,annG*.5)-60000-annS);let tax=0,pl=0;for(const[lim,rt]of[[150000,0],[300000,.05],[500000,.1],[750000,.15],[1000000,.2],[2000000,.25],[5000000,.3],[Infinity,.35]]){if(taxable<=pl)break;tax+=(Math.min(taxable,lim)-pl)*rt;pl=lim}$("annGrossVal").textContent=`${Math.round(annG).toLocaleString()} ฿`;$("annSsoVal").textContent=`${Math.round(annS).toLocaleString()} ฿`;$("annTaxVal").textContent=`${Math.round(tax).toLocaleString()} ฿`;$("annTaxFormulaHint").textContent=`เงินได้สุทธิ = ${Math.round(taxable).toLocaleString()} ฿ (${Math.round(tax)===0?"ยกเว้นภาษี":"ขั้นบันได"})`}
+    function renderAnnualWealth(){const sel=$("annualYearSelect"),cy=new Date().getFullYear(),prev=+sel.value||cy,yrs=new Set([cy,cy-1,cy+1,...appState.records.map(r=>+r.date.slice(0,4))]);sel.innerHTML=[...yrs].sort((a,b)=>b-a).map(y=>`<option value="${y}" ${y===prev?"selected":""}>พ.ศ. ${y+543}</option>`).join("");const y=+sel.value||cy,ms=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."],stats=ms.map((lbl,i)=>{const ym=`${y}-${String(i+1).padStart(2,"0")}`,last=String(new Date(y,i+1,0).getDate()).padStart(2,"0"),mr=appState.records.filter(r=>r.date.startsWith(ym)),bm=mr.reduce((s,r)=>s+(+r.baseSalary||0),0),vm=paidVacDays(appState.leaves,`${ym}-01`,`${ym}-${last}`)*400,tm=paidTradDays(`${ym}-01`,`${ym}-${last}`,mr)*400;return{lbl,gross:mr.reduce((s,r)=>s+(+r.totalSalary||0),0)+vm+tm+(mr.length?calcHazard(appState.records,`${ym}-16`).amount+calcDiligence(appState.records,appState.leaves,`${ym}-16`):0),ot:mr.reduce((s,r)=>s+(+r.otHours||0),0),sso:bm>0?Math.min(SSO_CAP,Math.round(bm*.05)):0}}),maxG=Math.max(...stats.map(s=>s.gross),1),peak=[...stats].sort((a,b)=>b.ot-a.ot)[0];$("annual12Bars").innerHTML=stats.map(s=>`<div title="${s.lbl}: ${fmt(s.gross)} ฿" class="h-full flex flex-col items-center justify-end gap-1"><div class="w-full rounded-t-[1px]" style="height:${s.gross>0?Math.max(12,Math.round((s.gross/maxG)*100)):5}%;background:${s.gross>0?"var(--ok)":"var(--border-strong)"}"></div><span class="text-[8.5px] font-mono t-muted">${s.lbl.replace(".","")}</span></div>`).join("");$("peakOtMonth").textContent=peak?.ot>0?`${peak.lbl} ${y+543}`:"-";$("peakOtVal").textContent=`${(peak?.ot||0).toFixed(1)} ชม.`;const annG=stats.reduce((s,x)=>s+x.gross,0),annS=stats.reduce((s,x)=>s+x.sso,0),taxable=Math.max(0,annG-Math.min(100000,annG*.5)-60000-annS);let tax=0,pl=0;for(const[lim,rt]of[[150000,0],[300000,.05],[500000,.1],[750000,.15],[1000000,.2],[2000000,.25],[5000000,.3],[Infinity,.35]]){if(taxable<=pl)break;tax+=(Math.min(taxable,lim)-pl)*rt;pl=lim}$("annGrossVal").textContent=`${Math.round(annG).toLocaleString()} ฿`;$("annSsoVal").textContent=`${Math.round(annS).toLocaleString()} ฿`;$("annTaxVal").textContent=`${Math.round(tax).toLocaleString()} ฿`;$("annTaxFormulaHint").textContent=`เงินได้สุทธิ = ${Math.round(taxable).toLocaleString()} ฿ (${Math.round(tax)===0?"ยกเว้นภาษี":"ขั้นบันได"})`}
 
     const syncRosterToCloud=()=>{clearTimeout(rosterSyncTimer);rosterSyncTimer=setTimeout(()=>sendToGAS({action:"saveRoster",id:appState.settings.empId,rosterPlans:appState.rosterPlans,sendLine:false},true),600)};
     const shiftRosterMonth=d=>{rosterMonth+=d;if(rosterMonth<0){rosterMonth=11;rosterYear--}if(rosterMonth>11){rosterMonth=0;rosterYear++}renderRosterTab()};
@@ -764,30 +860,34 @@
       for(let d=1;d<=days;d++){
         const dt=new Date(rosterYear,rosterMonth,d),iso=toISO(dt),isOff=isNonBiz(dt),ev=EVENT_DAYS.get(iso),calShift=getCalendarShift(iso);
         const p=ROSTER_PRESETS.find(x=>x.key===(appState.rosterPlans[iso]||""))||ROSTER_PRESETS[0];
-        let cellBg="var(--surface-2)",badge="";
+        let cellBg="var(--surface-2)",badge="",numColor=dt.getDay()===0?"var(--brand)":isOff?"var(--warn)":"var(--text)";
         if(actMap.has(iso)){
           cellBg="var(--ok-soft)";
-          badge=`<span class="text-[8.5px] font-semibold px-1 rounded w-full text-center" style="background:var(--ok);color:#fff">ทำจริง</span>`;
+          numColor="var(--ok)";
+          badge=`<span class="text-[8.5px] font-display font-bold px-1 rounded-[2px] w-full text-center" style="background:var(--ok);color:#fff">ทำจริง</span>`;
         }else if(p.key){
-          cellBg=p.key.startsWith("DAY")?"rgba(236,72,153,.14)":p.key.startsWith("NIGHT")?"#ffffff":"var(--brand-soft)";
-          badge=`<span class="text-[8.5px] font-medium px-0.5 rounded w-full text-center truncate" style="background:${p.bg};color:${p.fg}">${p.label}</span>`;
+          cellBg=p.key.startsWith("DAY")?"var(--cal-day-bg)":p.key.startsWith("NIGHT")?"var(--cal-night-bg)":"var(--brand-soft)";
+          numColor=p.key.startsWith("DAY")?"var(--cal-day-num)":p.key.startsWith("NIGHT")?"var(--cal-night-num)":"var(--brand)";
+          badge=`<span class="text-[8.5px] font-display font-bold px-0.5 rounded-[2px] w-full text-center truncate" style="background:${p.bg};color:${p.fg}">${p.label}</span>`;
         }else if(SUB_TRAD_DAYS.has(iso)){
           cellBg="var(--ok-soft)";
-          badge=`<span class="text-[8px] font-medium px-0.5 rounded w-full text-center truncate" style="color:var(--ok)">ประเพณี</span>`;
+          numColor="var(--ok)";
+          badge=`<span class="text-[8px] font-display font-bold px-0.5 rounded-[2px] w-full text-center truncate" style="color:var(--ok)">ประเพณี</span>`;
         }else if(ev){
-          cellBg="rgba(2,132,199,.12)";
-          badge=`<span class="text-[8px] font-medium px-0.5 rounded w-full text-center truncate" style="color:#0284c7">${ev}</span>`;
+          cellBg="var(--cal-ev-bg)";
+          numColor="var(--cal-ev-fg)";
+          badge=`<span class="text-[8px] font-display font-bold px-0.5 rounded-[2px] w-full text-center truncate" style="color:var(--cal-ev-fg)">${ev}</span>`;
         }else if(isOff){
           cellBg="var(--brand-soft)";
-          badge=`<span class="text-[8.5px] font-medium px-0.5 rounded w-full text-center truncate" style="color:var(--brand)">หยุด</span>`;
+          badge=`<span class="text-[8.5px] font-display font-bold px-0.5 rounded-[2px] w-full text-center truncate" style="color:var(--brand)">หยุด</span>`;
         }else{
           const isDay=calShift==="DAY";
-          cellBg=isDay?"rgba(236,72,153,.16)":"#ffffff";
-          badge=`<span class="text-[8.5px] font-semibold px-0.5 rounded w-full text-center" style="color:${isDay?"#be185d":"#111827"}">${isDay?"เช้า":"ดึก"}</span>`;
+          cellBg=isDay?"var(--cal-day-bg)":"var(--cal-night-bg)";
+          numColor=isDay?"var(--cal-day-num)":"var(--cal-night-num)";
+          badge=`<span class="text-[8.5px] font-display font-bold px-0.5 rounded-[2px] w-full text-center" style="color:${isDay?"var(--cal-day-fg)":"var(--cal-night-fg)"}">${isDay?"เช้า":"ดึก"}</span>`;
         }
-        const dayColor=dt.getDay()===0?"var(--brand)":isOff?"var(--warn)":"#111827";
-        const borderStyle=iso===today?"border:1.5px solid var(--text)":"border:1px solid var(--border)";
-        html+=`<button type="button" onclick="cycleRosterCell('${iso}')" class="press-fx h-12 rounded-lg p-1 flex flex-col items-center justify-between" style="background:${cellBg};${borderStyle}"><span class="text-[10px] font-mono font-semibold" style="color:${dayColor}">${d}</span>${badge}</button>`;
+        const borderStyle=iso===today?"border:2px solid var(--brand-solid)":"border:1px solid var(--border-strong)";
+        html+=`<button type="button" onclick="cycleRosterCell('${iso}')" class="press-fx h-12 rounded-[3px] p-1 flex flex-col items-center justify-between cursor-pointer" style="background:${cellBg};${borderStyle}"><span class="text-[10.5px] font-mono font-bold" style="color:${numColor}">${d}</span>${badge}</button>`;
       }
       $("rosterCalendarGrid").innerHTML=html;
       const now=new Date(),cy=now.getFullYear(),cm=now.getMonth()+1,f1=now.getDate()<=15,ym=`${cy}-${String(cm).padStart(2,"0")}`,cs=`${ym}-${f1?"01":"16"}`,ce=`${ym}-${f1?"15":String(new Date(cy,cm,0).getDate()).padStart(2,"0")}`;
@@ -797,8 +897,8 @@
       const plist=[...merged.values()],pool=[...appState.records.filter(r=>r.date<cs||r.date>ce),...plist],haz=calcHazard(pool,cs).amount,dil=calcDiligence(pool,appState.leaves,cs),sso=calcSSO(pool,cs),vac=paidVacDays(appState.leaves,cs,ce)*400,trad=paidTradDays(cs,ce,plist)*400,gross=Math.round((plist.reduce((s,r)=>s+(+r.totalSalary||0),0)+vac+trad+haz+dil)*100)/100,net=Math.max(0,Math.round((gross-sso)*100)/100);
       $("fcGross").textContent=`${fmt(gross)} ฿`;$("fcDaysSplit").textContent=`จริง ${ac} วัน + แผน ${pc} วัน`;$("fcNet").textContent=`${fmt(net)} ฿`;$("fcAllowDed").textContent=`ขยัน+เสี่ยง ${fmt(haz+dil)} / ปกส. -${fmt(sso)}`;
       const tgt=+$("otTargetInput").value||0,gap=tgt-net;
-      $("otSolverResult").innerHTML=tgt<=0?`ระบุเป้าหมาย`:gap<=0?`<span class="font-semibold" style="color:var(--ok)">ถึงเป้าหมายแล้ว</span> เกิน <strong class="font-mono money-val">${fmt(-gap)} ฿</strong>`:`ขาด <strong class="font-mono money-val" style="color:var(--brand)">${fmt(gap)} ฿</strong> · ทำ OT 1.5x เพิ่ม <strong class="font-mono">${(Math.ceil((gap/75)*10)/10).toFixed(1)} ชม.</strong> หรือวันหยุด <strong class="font-mono">${Math.ceil(gap/885)} วัน</strong>`;
-      $("lineFlexPreviewCard").innerHTML=`<div class="bg-zinc-900 text-white px-3 py-2"><div class="text-[10px] text-zinc-400">${APP_BRAND}</div><div class="font-semibold text-xs">สรุปรายได้ประจำงวด</div></div><div class="p-3 space-y-1"><div class="font-semibold">${esc(appState.settings.empName)} (${esc(appState.settings.empId)})</div><div class="text-[11px] text-zinc-500">รวม ${ac+pc} วัน</div><div class="border-t pt-1.5 text-xl font-bold text-emerald-700 font-mono money-val">${fmt(net)} ฿</div></div>`;
+      $("otSolverResult").innerHTML=tgt<=0?`ระบุเป้าหมาย`:gap<=0?`<span class="font-bold" style="color:var(--ok)">ถึงเป้าหมายแล้ว</span> เกิน <strong class="font-mono money-val">${fmt(-gap)} ฿</strong>`:`ขาด <strong class="font-mono money-val" style="color:var(--brand)">${fmt(gap)} ฿</strong> · ทำ OT 1.5x เพิ่ม <strong class="font-mono">${(Math.ceil((gap/75)*10)/10).toFixed(1)} ชม.</strong> หรือวันหยุด <strong class="font-mono">${Math.ceil(gap/885)} วัน</strong>`;
+      $("lineFlexPreviewCard").innerHTML=`<div style="background:#141518;border-top:3px solid #d62828" class="text-white px-3 py-2"><div class="text-[10px] font-mono text-red-400 font-bold tracking-widest">${APP_BRAND} // PAYROLL</div><div class="font-semibold text-xs">สรุปรายได้ประจำงวด</div></div><div class="p-3 space-y-1"><div class="font-semibold">${esc(appState.settings.empName)} (${esc(appState.settings.empId)})</div><div class="text-[11px] text-zinc-500">รวม ${ac+pc} วัน</div><div class="border-t border-dashed border-zinc-300 pt-1.5 text-xl font-bold text-emerald-700 font-mono money-val">${fmt(net)} ฿</div></div>`;
     }
     function downloadRosterICS(){const ym=`${rosterYear}-${String(rosterMonth+1).padStart(2,"0")}-`,items=Object.entries(appState.rosterPlans).filter(([i,k])=>i.startsWith(ym)&&k).sort();if(!items.length)return showToast("เลือกกะก่อน");const stp=dt=>`${dt.getFullYear()}${String(dt.getMonth()+1).padStart(2,"0")}${String(dt.getDate()).padStart(2,"0")}T${String(dt.getHours()).padStart(2,"0")}${String(dt.getMinutes()).padStart(2,"0")}00`,lines=["BEGIN:VCALENDAR","VERSION:2.0","CALSCALE:GREGORIAN"];items.forEach(([iso,k])=>{const p=ROSTER_PRESETS.find(x=>x.key===k);if(!p?.shift)return;const[y,m,d]=iso.split("-").map(Number),isD=p.shift==="DAY";lines.push("BEGIN:VEVENT",`UID:tg-${iso}-${k}@tgtime`,`DTSTAMP:${stp(new Date())}`,`DTSTART:${stp(new Date(y,m-1,d,isD?7:19,15))}`,`DTEND:${stp(new Date(y,m-1,d,isD?8:20,0))}`,`SUMMARY:เข้ากะ ${p.label} (${p.inTime})`,"BEGIN:VALARM","TRIGGER:-PT0M","ACTION:DISPLAY","DESCRIPTION:เข้ากะ","END:VALARM","END:VEVENT")});lines.push("END:VCALENDAR");const a=Object.assign(document.createElement("a"),{href:URL.createObjectURL(new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"})),download:`TG_Roster_${ym.slice(0,7)}.ics`});a.click();URL.revokeObjectURL(a.href);showToast(`สร้าง .ICS (${items.length} กะ) แล้ว`)}
     function sendFlexSummaryToLine(){const{start,end}=getCutoff(),recs=appState.records.filter(r=>r.date>=start&&r.date<=end),sum=recs.reduce((s,r)=>s+(+r.totalSalary||0),0)+paidVacDays(appState.leaves,start,end)*400+paidTradDays(start,end,recs)*400,ot=recs.reduce((s,r)=>s+(+r.otHours||0),0),msg=`📊 [สรุปรายได้ • ${APP_BRAND}]\n${appState.settings.empName} (${appState.settings.empId})\nงวด ${toBE(start)} - ${toBE(end)}\nทำงาน ${recs.length} วัน | OT ${ot.toFixed(1)} ชม.\n💰 ยอดรวม: ${fmt(sum)} ฿`;notifyFastAndSync(msg,{action:"sendFlexSummary",sendLine:true,lineMessage:msg},false)}
@@ -819,7 +919,7 @@
     async function testLineNotification(){appState.settings.gasUrl=$("cfgGasUrl").value.trim()||DEF_GAS;appState.settings.lineTarget=$("cfgLineTarget").value.trim()||DEF_UID;appState.settings.tgToken=$("cfgTgToken").value.trim()||DEF_TG_TOKEN;appState.settings.tgChatId=$("cfgTgChatId").value.trim()||DEF_TG_CHAT_ID;saveState();const btn=$("btnTestLine"),orig=btn.innerHTML;btn.disabled=true;btn.textContent="...";const msg=`🔔 [ทดสอบระบบ • ${APP_BRAND}]\nเชื่อมต่อสำเร็จ\n👤 ${appState.settings.empName} (${appState.settings.empId})\n⏰ ${toBE(toISO())} ${toHHMM()} น.`;const tg=await sendTelegramFast(msg);const res=await sendToGAS({action:"testLine",sendLine:true,lineMessage:msg},true);btn.disabled=false;btn.innerHTML=orig;showToast(`TG (${tg.ms}ms) · ${res.ok?"LINE ปกติ":(res.message||"ส่งไม่สำเร็จ")}`)}
     const requirePin=(desc,cb)=>{if(!appState.settings.pinCode||appState.settings.pinCode.length!==4)return cb();pinBuffer="";pinCallback=cb;$("pinDesc").textContent=desc;renderPinDots();$("pinModal").classList.remove("hidden")};
     const closePinModal=()=>{pinBuffer="";pinCallback=null;$("pinModal").classList.add("hidden")};
-    const renderPinDots=()=>document.querySelectorAll("#pinDots span").forEach((el,i)=>{el.style.background=i<pinBuffer.length?"var(--text)":"transparent";el.style.borderColor="var(--text)"});
+    const renderPinDots=()=>document.querySelectorAll("#pinDots span").forEach((el,i)=>{el.style.background=i<pinBuffer.length?"var(--brand-solid)":"transparent";el.style.borderColor=i<pinBuffer.length?"var(--brand-solid)":"var(--border-strong)"});
     const tapPin=d=>{if(pinBuffer.length>=4)return;pinBuffer+=d;playSound();renderPinDots();if(pinBuffer.length===4){if(pinBuffer===appState.settings.pinCode){const cb=pinCallback;closePinModal();playSound("latch");cb&&cb()}else{showToast("PIN ผิด");setTimeout(()=>{pinBuffer="";renderPinDots()},200)}}};
     const clearPin=()=>{pinBuffer="";renderPinDots()},backPin=()=>{pinBuffer=pinBuffer.slice(0,-1);renderPinDots()};
     const requestClearAllData=()=>requirePin("กรอก PIN เพื่อล้างข้อมูลในเครื่อง",async()=>{if(!(await openConfirm("ยืนยันล้างประวัติทั้งหมดในเครื่อง?")))return;appState.records=[];appState.leaves=[];appState.rosterPlans={};appState.slipAdjustments={};appState.activeSession=null;appState.pendingClearSession=null;saveState();refreshAll();showToast("ล้างข้อมูลแล้ว")});
@@ -867,7 +967,7 @@
 
     document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-lastAutoPull>15000){lastAutoPull=Date.now();pullFromGoogleSheets(true)}});
     window.addEventListener("online",()=>{if(appState.pendingClearSession||appState.records.some(r=>r.unsynced)||appState.activeSession?.synced===false){lastAutoPull=Date.now();pullFromGoogleSheets(true)}});
-    function switchTab(n){document.querySelectorAll(".tab-panel").forEach(el=>el.classList.add("hidden"));$(`tab-${n}`).classList.remove("hidden");for(let i=1;i<=5;i++)$(`nav-${i}`).className=`press-fx py-2 flex flex-col items-center justify-center ${i===n?"nav-active":"nav-idle"}`;playSound();window.scrollTo({top:0,behavior:"smooth"});if(n===2)loadExistingManualDate();if(n===4)renderSummaryTab();if(n===5)renderRosterTab()}
+    function switchTab(n){document.querySelectorAll(".tab-panel").forEach(el=>el.classList.add("hidden"));$(`tab-${n}`).classList.remove("hidden");for(let i=1;i<=5;i++)$(`nav-${i}`).className=`nav-btn-base press-fx py-2 flex flex-col items-center justify-center bg-transparent border-0 cursor-pointer ${i===n?"nav-active":"nav-idle"}`;playSound();window.scrollTo({top:0,behavior:"smooth"});if(n===2)loadExistingManualDate();if(n===4)renderSummaryTab();if(n===5)renderRosterTab()}
     const refreshAll=()=>{refreshLive();renderLeaves();renderSummaryTab();renderRosterTab()};
     window.addEventListener("DOMContentLoaded",()=>{buildDynamicUI();loadState();applyHeader();initSlide();liveShift=appState.settings.autoShift?(getCalendarShift(new Date())||"DAY"):"DAY";if(!appState.activeSession)liveDayType=isNonBiz(new Date())?"HOLIDAY":"REGULAR";renderSwitches();updateSim();const td=toISO();$("manualDate").value=td;$("leaveStart").value=td;$("leaveEnd").value=td;buildCutoffs();refreshAll();loadExistingManualDate();startClock();pullFromGoogleSheets(true)});
   </script>
