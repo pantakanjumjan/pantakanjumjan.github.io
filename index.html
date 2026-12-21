@@ -63,7 +63,7 @@
     @keyframes fadeIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 
     .app-header{padding-top:calc(var(--safe-top) + 4px);background:var(--header-bg);border-bottom:1.5px solid var(--border-strong)}
-    .tg-badge{background:var(--brand-solid);color:#fff;font-family:'Chakra Petch',sans-serif;font-weight:700;border-radius:4px;letter-spacing:.04em;box-shadow:inset 0 -2px 0 rgba(0,0,0,.28)}
+    .tg-badge{background:#ffffff;color:var(--brand-solid);border:1px solid var(--border-strong);font-family:'Chakra Petch',sans-serif;font-weight:700;border-radius:4px;letter-spacing:.04em;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
     .spec-tag{display:inline-flex;align-items:center;padding:1px 5px;border-radius:2px;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.06em;background:var(--surface-2);border:1px solid var(--border-strong);color:var(--text-2)}
 
     .card{background:var(--surface);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow-card)}
@@ -140,27 +140,27 @@
   </style>
 </head>
 <body>
-  <header class="app-header sticky top-0 z-30 px-3.5 pb-2.5">
-    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0 flex-1">
-        <div class="tg-badge w-9 h-9 flex items-center justify-center shrink-0 overflow-hidden text-xs">
-          <img src="./tg_emblem.png" alt="TG" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')" />
+  <header class="app-header sticky top-0 z-30 px-3 pb-2.5">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-1.5">
+      <div class="flex items-center gap-2 min-w-0 flex-1">
+        <div class="tg-badge w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center shrink-0 overflow-hidden text-xs">
+          <img src="./tg_emblem.png" alt="TG" class="w-full h-full object-contain bg-white" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')" />
           <span class="hidden">TG</span>
         </div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5 min-w-0">
-            <span class="font-display font-bold text-[15px] tracking-wider truncate">TG TIME</span>
-            <span class="spec-tag shrink-0">UNIT-A</span>
-            <span id="cloudSyncPill" onclick="pullFromGoogleSheets(false)" class="cursor-pointer px-1.5 py-0.5 rounded-[2px] text-[9.5px] font-mono font-semibold shrink-0 flex items-center gap-1" style="background:var(--surface-2);border:1px solid var(--border-strong);color:var(--muted)"><span id="cloudDot" class="w-1.5 h-1.5 rounded-[1px] bg-emerald-500"></span><span id="cloudPillLabel">พร้อม</span></span>
+            <span class="font-display font-bold text-[14px] sm:text-[15px] tracking-wider whitespace-nowrap shrink-0">TG TIME</span>
+            <span class="spec-tag hidden sm:inline-flex shrink-0">UNIT-A</span>
+            <span id="cloudSyncPill" onclick="pullFromGoogleSheets(false)" class="cursor-pointer px-1.5 py-0.5 rounded-[2px] text-[9.5px] font-mono font-semibold shrink-0 flex items-center gap-1 whitespace-nowrap" style="background:var(--surface-2);border:1px solid var(--border-strong);color:var(--muted)"><span id="cloudDot" class="w-1.5 h-1.5 rounded-[1px] bg-emerald-500"></span><span id="cloudPillLabel">พร้อม</span></span>
           </div>
           <select id="empSwitcher" onchange="switchEmployee(this.value)" class="mt-0.5 bg-transparent text-[11px] t-muted truncate max-w-full outline-none cursor-pointer"></select>
         </div>
       </div>
       <div class="flex items-center gap-1 shrink-0">
-        <button type="button" onclick="togglePrivacyMode()" title="ซ่อนตัวเลขเงิน" class="press-fx icon-btn"><i id="privacyIcon" class="fa-regular fa-eye"></i></button>
-        <button type="button" onclick="toggleThemeMode()" title="สลับโหมดสว่าง/มืด" class="press-fx icon-btn"><i id="themeIcon" class="fa-regular fa-moon"></i></button>
-        <button type="button" onclick="toggleAudioMode()" title="เสียง" class="press-fx icon-btn"><i id="audioIcon" class="fa-solid fa-volume-high"></i></button>
-        <button type="button" onclick="openSettingsModal()" title="ตั้งค่า" class="press-fx icon-btn"><i class="fa-solid fa-sliders"></i></button>
+        <button type="button" onclick="togglePrivacyMode()" title="ซ่อนตัวเลขเงิน" class="press-fx icon-btn !w-8 !h-8 sm:!w-[34px] sm:!h-[34px]"><i id="privacyIcon" class="fa-regular fa-eye"></i></button>
+        <button type="button" onclick="toggleThemeMode()" title="สลับโหมดสว่าง/มืด" class="press-fx icon-btn !w-8 !h-8 sm:!w-[34px] sm:!h-[34px]"><i id="themeIcon" class="fa-regular fa-moon"></i></button>
+        <button type="button" onclick="toggleAudioMode()" title="เสียง" class="press-fx icon-btn !w-8 !h-8 sm:!w-[34px] sm:!h-[34px]"><i id="audioIcon" class="fa-solid fa-volume-high"></i></button>
+        <button type="button" onclick="openSettingsModal()" title="ตั้งค่า" class="press-fx icon-btn !w-8 !h-8 sm:!w-[34px] sm:!h-[34px]"><i class="fa-solid fa-sliders"></i></button>
       </div>
     </div>
   </header>
